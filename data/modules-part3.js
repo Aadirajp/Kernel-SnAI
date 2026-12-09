@@ -661,5 +661,171 @@ window.SAI_MODULES_PART3 = [
       limits: 'Swiss-Cheese Intelligence: fluent yet prone to hallucinations, bad letter counting, and math slips without tools.',
       checklist: ['Trace Pre-train → SFT → RLHF', 'Contrast Training vs Inference', 'Contrast Zero-Shot vs Few-Shot', 'Explain Hallucinations & 70B VRAM']
     }
+  },
+  {
+    id: 'L20',
+    lectureLabel: 'Lecture 20',
+    part: 'Part IV',
+    partTitle: 'Modern LLMs, Evaluation & AI Systems',
+    title: 'Evaluating Language Models',
+    topics: ['Hallucinations', 'Bigram Models', 'Training Optimisation Functions', 'Surprise and Perplexity', 'Creativity and Hallucinations', 'Benchmarks'],
+    pdfLink: './pdfs/L20-Evaluating-Language-Models.pdf',
+    sourceDeck: '15th - Evaluating Language Models.pdf (From Bigrams to Benchmarks)',
+    analogy: 'A Bigram model is like the hero of *Ghajini*: it only remembers the very last word (`raha`), so it mixes `"wo canteen jaa raha hoon"` (wrong Hindi!). To judge any language model, Perplexity asks "how many options is it torn between on average?", Temperature controls wildness, and Benchmarks act like standard JEE exams—though leaked or saturated papers mislead!',
+    deepDive: [
+      {
+        heading: 'Training: Loss (`0` vs `1`) & Optimisation Rounds',
+        body: 'Training a language model has two halves: **Loss** (how wrong was the guess?) and **Optimisation** (nudge the model so it makes fewer mistakes next time):',
+        bullets: [
+          '**Marking Guesses:** Right guess → loss `0`; wrong guess → loss `1`. In class: `Good ___ (morning/morning=0)`, `Happy ___ (birthday/Diwali=1)`, `Ek cutting ___ (chai/chai=0)`, `Kal ___ hai (exam/holiday=1)` → Total loss = `2`.',
+          '**Lowering Loss Across Rounds:** Just like taking mock tests, total loss drops round by round (`9 wrong → 6 → 4 → 2` out of 10): `Guess → Mark (0/1) → Adjust parameters slightly → Guess again → Repeat`.'
+        ],
+        takeaway: 'Training tries to drive total loss DOWN across millions of parameter updates; one round is never enough.'
+      },
+      {
+        heading: 'Bigram Models: Pair Counting & The "Ghajini" 1-Word Memory Limit',
+        body: 'A **bigram** is a pair of neighbouring words (`Yatriyon kripya ___ → dhyan`, `Happy ___ → birthday`, `q → u`, Antakshari). Building a Bigram Model needs 4 steps: collect text → count word pairs (with `START`/`END`) → pick what follows (toss a coin on ties) → repeat from the picked word:',
+        bullets: [
+          '**4-Sentence Hindi Corpus:** `START main canteen jaa raha hoon END`, `START main ghar jaa raha hoon END`, `START wo canteen mein hai END`, `START wo ghar mein hai END`.',
+          '**Pair Counts:** `START → main(2), wo(2)`; `main/wo → canteen, ghar`; `canteen/ghar → jaa, mein`; `jaa → raha`; `raha → hoon`; `mein → hai`; `hoon/hai → END`.',
+          '**8 Sentences (4 Valid, 4 Broken):** Three 50/50 coin tosses produce 8 equally likely outputs—including broken ones like **`wo canteen jaa raha hoon`**! Every adjacent pair was seen in training, yet when picking `hoon`, the model only remembers `raha` (like *Ghajini*) and forgot it started with `wo`.',
+          '**Chai/Coffee Check:** Trained on `"chai bahut garam hai"` and `"coffee bahut thandi hai"`, it CAN write **`"chai bahut thandi hai"`** (all pairs seen), but NOT `"coffee hai"` (unseen pair). Real LLMs use trained weights + **Attention** instead of pair counting because counting fails at internet scale and remembers only 1 word.'
+        ],
+        takeaway: 'Bigram = count table with 1-word memory; Transformers use Attention + trained parameters to remember the whole sentence.'
+      },
+      {
+        heading: 'Surprise, Perplexity & Train vs. Test Evaluation',
+        body: 'How do we score a trained model? Measure how **surprised** it is on **unseen Test text** (scoring 100% on solved PYQs / Training text proves only memorization!):',
+        bullets: [
+          '**Surprise Scale:** Sun rises tomorrow (`None`) → Roommate sleeps late Sunday (`Tiny`) → Coin heads (`A little`) → Blind MCQ right (`Some`) → Snow in Chennai (`Huge`). News = `"man bites dog"` (surprising!).',
+          '**Perplexity:** Average number of choices the model is torn between: **`1`** = always sure & right; **`2`** = KBC 50-50 coin toss; **`4`** = blind 4-option MCQ; **`All`** = learnt nothing. Model A (`PPL = 3`) beats Model B (`PPL = 30`). **Lower Perplexity = Better Model.**'
+        ],
+        takeaway: 'Always evaluate Perplexity on unseen Test data—lower means fewer confused options.'
+      },
+      {
+        heading: 'Creativity vs. Hallucinations, Temperature & Negative Marking',
+        body: 'The exact same guessing engine creates both **Creativity** (*"Suggest a fest name"* → win) and **Hallucination** (*"Who won last year’s fest?"* → lie):',
+        bullets: [
+          '**Temperature Knob (`Aaj class ke baad hum chalenge ___`):** **Low T** (`canteen × 8`) for maths, facts, translation, code; **Normal T** (`hostel/canteen`); **High T** (`Goa, library, canteen`) for raps, names, brainstorming.',
+          '**3 Reasons Models Hallucinate:** (1) Trained to match text, not verify truth; (2) Unpatterned facts like birthdays can’t be deduced; (3) Zero-penalty exams reward guessing over silence.',
+          '**OpenAI JEE `+4/−1/0` Test & Real Disasters:** `gpt-5-thinking-mini` (52 blanks, 22R, 26W = **62 marks**) crushed `o4-mini` (1 blank, 24R, 75W = **21 marks**)! Unchecked hallucinations caused **NY lawyers ($5,000 fine, 2023)** and **Air Canada tribunal liability (2024)**.',
+          '**4 Fixes:** Open-book sources (RAG), low temp for facts, reward `"I don’t know"`, verify every citation (**low temp alone does NOT cure hallucination**).'
+        ],
+        takeaway: 'Temperature tunes randomness, not truth; use open-book sources + abstention rewards + source checking.'
+      },
+      {
+        heading: 'AI Benchmarks & How to Read Any Benchmark Claim',
+        body: 'A benchmark is a standardized exam (like JEE rank, ARAI 25 vs 15 km/l mileage, or cricket average):',
+        bullets: [
+          '**4 Famous Benchmarks:** **MMLU** (57 subjects MCQs, top models >90%), **Humanity’s Last Exam** (2,500 hard expert Qs; climbed 8%→48% in ~1 yr), **ARC-AGI-3** (easy-for-humans visual puzzles; <1%→81% in 8 mos), **Chatbot Arena** (blind human A/B vote).',
+          '**5 Misleading Pitfalls:** (1) **Saturation** (everyone ≥90% so no separation); (2) **Contamination** (>16% of MMLU leaked into LLaMA-2 training data); (3) **Teaching to the test** (**Volkswagen** 2015 cars running clean only during emissions tests); (4) **Who ran it?** (same exam reported at 55%, 61%, or 74%); (5) **Jagged ability** (Olympiad gold math yet fails counting `"r"`s in `"strawberry"`).',
+          '**5-Point Checklist Before Trusting a Score:** (1) What does it test? (2) Who ran it? (3) Open or closed book / tools? (4) Could it have leaked? (5) Is it saturated?'
+        ],
+        takeaway: 'Never trust a headline benchmark score without checking saturation, contamination, tools allowed, and who ran it.'
+      }
+    ],
+    formulas: [
+      {
+        name: 'Training Loss, Perplexity & JEE Negative-Marking Comparison',
+        expr: 'Total Loss = Σ loss(guess, real)   |   Perplexity ≈ effective choices per step (1=certain, 4=4-way blind guess)   |   JEE Score = 4R − 1W',
+        symbols: [
+          'Loss: 0 if guess matches real next word, 1 if wrong; Optimisation nudges parameters downhill over rounds (9→6→4→2)',
+          'Bigram Model: counts adjacent word pairs `(wᵢ₋₁, wᵢ)` with `START` and `END` markers',
+          'Perplexity: average branching factor / surprise on unseen TEST text (Lower = Better)',
+          'Temperature: Low (facts, maths, code) vs High (poems, startup names, brainstorming)',
+          'Benchmark Pitfalls: Saturation (90%+), Contamination (test leaked in train data), Teaching to test, Who ran it?, Jagged ability'
+        ],
+        whenToUse: [
+          'Tracing which sentences a Bigram count table can generate (even unseen combinations whose *pairs* were seen!).',
+          'Evaluating models on unseen Test text and spotting misleading benchmark claims.'
+        ],
+        whenNotToUse: [
+          'Never evaluate a model’s quality on its Training text—that only measures memorization (like solving already-seen PYQs).'
+        ],
+        whyItWorks: 'Lower perplexity on held-out test text proves genuine generalization; abstaining ("I don’t know") wins under negative marking (`+4/−1`).'
+      }
+    ],
+    visualSvg: `<svg viewBox="0 0 720 175" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="10" width="700" height="155" rx="12" fill="var(--svg-panel)" stroke="var(--svg-grid)"/>
+      <text x="360" y="32" text-anchor="middle" fill="var(--svg-ink)" font-size="12" font-weight="700">PERPLEXITY SCALE &amp; CREATIVITY vs HALLUCINATION</text>
+      <rect x="28" y="48" width="145" height="58" rx="8" fill="var(--svg-bg)" stroke="var(--svg-green)" stroke-width="2"/>
+      <text x="100" y="72" text-anchor="middle" fill="var(--svg-green)" font-size="14" font-weight="800">PPL = 1</text>
+      <text x="100" y="92" text-anchor="middle" fill="var(--svg-ink)" font-size="10">Always sure &amp; right</text>
+      <rect x="193" y="48" width="145" height="58" rx="8" fill="var(--svg-bg)" stroke="var(--svg-blue)"/>
+      <text x="265" y="72" text-anchor="middle" fill="var(--svg-blue)" font-size="14" font-weight="800">PPL = 2</text>
+      <text x="265" y="92" text-anchor="middle" fill="var(--svg-ink)" font-size="10">50-50 coin toss</text>
+      <rect x="358" y="48" width="145" height="58" rx="8" fill="var(--svg-bg)" stroke="var(--svg-amber)"/>
+      <text x="430" y="72" text-anchor="middle" fill="var(--svg-amber)" font-size="14" font-weight="800">PPL = 4</text>
+      <text x="430" y="92" text-anchor="middle" fill="var(--svg-ink)" font-size="10">4-option blind MCQ</text>
+      <rect x="523" y="48" width="168" height="58" rx="8" fill="var(--svg-bg)" stroke="var(--svg-accent)"/>
+      <text x="607" y="72" text-anchor="middle" fill="var(--svg-accent)" font-size="14" font-weight="800">PPL = All Vocab</text>
+      <text x="607" y="92" text-anchor="middle" fill="var(--svg-ink)" font-size="10">Learnt nothing</text>
+      <rect x="28" y="118" width="663" height="34" rx="7" fill="var(--svg-bg)" stroke="var(--svg-grid)"/>
+      <text x="360" y="139" text-anchor="middle" fill="var(--svg-ink)" font-size="11">Same guessing engine: "Suggest fest name" → Creativity (win)  |  "Who won last year?" → Hallucination (lie)</text>
+    </svg>`,
+    traceTable: {
+      caption: 'Bigram Count Table from Lecture 20 (4 Hindi Training Sentences)',
+      headers: ['Current Word', 'Possible Next Words', 'Generated Behavior'],
+      rows: [
+        ['START', 'main (2), wo (2)', '50/50 coin toss between `main` and `wo`'],
+        ['main / wo', 'canteen, ghar', 'Doesn’t remember whether sentence started with `main` or `wo`!'],
+        ['canteen / ghar', 'jaa, mein', '50/50 coin toss → produces 4 valid + 4 broken sentences'],
+        ['jaa → raha / mein → hai', 'hoon / hai → END', 'Produces `wo canteen jaa raha hoon` (every pair seen, grammar wrong!)']
+      ]
+    },
+    workedExample: {
+      title: 'Bigram Generation Check + JEE-Style Negative Marking Proof',
+      prompt: '(a) Trained ONLY on `"chai bahut garam hai"` and `"coffee bahut thandi hai"`, which new sentence can a Bigram model write: `"chai bahut thandi hai"` or `"coffee hai"`? (b) Compare `gpt-5-thinking-mini` (22 right, 26 wrong, 52 blank) vs `o4-mini` (24 right, 75 wrong, 1 blank) under `+4 / −1 / 0`.',
+      hint: 'Check adjacent word pairs (`wᵢ₋₁, wᵢ`); compute `4R − W`.',
+      steps: [
+        'In `"chai bahut thandi hai"`, every bigram `(chai, bahut)`, `(bahut, thandi)`, `(thandi, hai)` appeared in training → Bigram model CAN write it! `"coffee hai"` needs unseen pair `(coffee, hai)` → impossible.',
+        '`gpt-5-thinking-mini`: `22×4 − 26×1 = 88 − 26 = 62` marks.',
+        '`o4-mini`: `24×4 − 75×1 = 96 − 75 = 21` marks! Even though o4-mini got 2 more right answers, blind guessing caused 75 penalties.'
+      ],
+      solution: '(a) `"chai bahut thandi hai"`; (b) `62` vs `21` marks—rewarding `"I don’t know"` dramatically reduces hallucinations.',
+      sanityCheck: 'Low temperature alone does NOT cure hallucination—the top-probability guess can still be factually false!'
+    },
+    practiceProblems: [
+      {
+        tier: 'Basic Concept',
+        prompt: 'Model A has Test Perplexity = 3 and Model B has Test Perplexity = 30. Which model is better and why?',
+        hint: 'Perplexity = average number of choices the model is confused between.',
+        steps: ['Model A is torn among ~3 words on average; Model B is torn among ~30 words.', 'Lower perplexity on unseen test text means less surprise and stronger next-word prediction.'],
+        solution: 'Model A (perplexity 3) is far better because lower perplexity means higher confidence & accuracy on unseen text.',
+        sanityCheck: 'If evaluated on *training* text, low perplexity could just be memorization.'
+      },
+      {
+        tier: 'Standard Exam Problem',
+        prompt: 'Classify each benchmark failure mode from Lecture 20: (a) Over 16% of MMLU appeared in LLaMA-2’s training set; (b) Everyone scores 90%+ so MMLU can’t separate models; (c) Olympiad gold math model fails to count `"r"`s in `"strawberry"`.',
+        hint: 'Saturation, Contamination, Jagged Ability.',
+        steps: ['(a) Contamination (exam paper leaked into training set).', '(b) Saturation (everyone clusters near ceiling).', '(c) Jagged Ability (superhuman on hard exams yet fails trivial tasks).'],
+        solution: '(a) Contamination, (b) Saturation, (c) Jagged Ability.',
+        sanityCheck: 'Also always ask: What does it test? Who ran it? Open/closed book (tools allowed)?'
+      },
+      {
+        tier: 'Multi-Concept / Tricky',
+        prompt: 'Explain the 3 reasons LLMs make things up (Hallucinate) and 4 practical ways to reduce hallucinations.',
+        hint: 'Loss checks text match not truth; random facts have no pattern; exams reward guessing.',
+        steps: ['Why: (1) Trained to match text, not truth; (2) Unpatterned facts like birthdays can’t be deduced; (3) Benchmarks with zero penalty reward guessing over saying "I don’t know".', 'Fixes: (1) Open-book/RAG with real sources; (2) Lower temperature for facts/math; (3) Reward abstaining ("I don’t know"); (4) Verify cited sources yourself (remember NY lawyers fined $5,000 & Air Canada tribunal).'],
+        solution: 'Models optimize text plausibility without truth-checking or negative-marking penalties; mitigate via source grounding (RAG), low temperature, abstention training, and human verification.',
+        sanityCheck: 'Confident tone tells you NOTHING about factual accuracy.'
+      }
+    ],
+    traps: [
+      'Believing setting Temperature = 0 eliminates hallucinations — the highest-probability guess can still be completely false.',
+      'Thinking higher Perplexity is better — LOWER perplexity is better (1 = certain, 4 = 4-way blind guess).',
+      'Counting Bigram capabilities as grammar understanding — a Bigram has 1-word memory and cannot handle unseen pairs.'
+    ],
+    cram: {
+      intuition: 'Training lowers loss over rounds; Perplexity measures test-text surprise (lower=better); Temperature trades factuality for creativity.',
+      keyRules: [
+        'Bigram = adjacent pair count table (`START`/`END`); 1-word memory breaks long agreement (`wo... hoon`).',
+        'Perplexity: 1 (sure), 2 (coin toss), 4 (4-way MCQ); evaluate on UNSEEN test data.',
+        'Hallucination fixes: open-book sources, low temp, reward "I don’t know" (`+4/−1`), verify citations.',
+        'Benchmark traps: Saturation, Contamination, Teaching to test, Who ran it?, Jagged ability.'
+      ],
+      limits: 'Real LLMs are trained via optimization, not counted—counting pairs fails at internet scale.',
+      checklist: ['Trace Bigram pair table', 'Interpret Perplexity 1/2/4', 'Pick Low vs High Temperature', 'Name 5 Benchmark pitfalls']
+    }
   }
 ];
