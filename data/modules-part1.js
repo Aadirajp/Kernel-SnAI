@@ -317,5 +317,170 @@ window.SAI_MODULES_PART1 = [
       limits: 'Without software, hardware cannot do anything; without an OS, apps cannot safely share hardware.',
       checklist: ['Distinguish RAM vs SSD/HDD', 'Give 3 System Software examples', 'Contrast CPU vs GPU cores', 'Explain the 3-layer stack']
     }
+  },
+  {
+    id: 'L04',
+    lectureLabel: 'Lecture 4',
+    part: 'Part I',
+    partTitle: 'Computer Systems & OS Foundations',
+    title: 'Command-Line Interface (CLI)',
+    topics: ['Terminal', 'CLI File & Directory Management', 'CLI Package Management', 'CLI Flags, Options & Operators'],
+    pdfLink: './pdfs/L04-Command-Line-Interface-CLI.pdf',
+    sourceDeck: '3rd - Command-Line Interface (CLI).pdf',
+    analogy: 'A GUI (Finder) is like pointing at items on a restaurant picture menu one by one; the CLI (Terminal) is like speaking fluent shorthand to the chef—one typed line can create 1,000 folders or chain tools together in a blink.',
+    deepDive: [
+      {
+        heading: 'Why Terminal Beats Clicking (The 1,000-Folder Challenge)',
+        body: 'In the class activity, creating `terminal-practice` and 10 subfolders (`folder_1` to `folder_10`) manually in Finder quickly feels repetitive—and creating **1,000 folders** by hand would take hours. A **Command-Line Interface (CLI)** lets you drive the OS by typing exact text commands in **Terminal** (`⌘ Command + Space` → type `Terminal` → Enter on macOS).',
+        bullets: [
+          '**`pwd` (Print Working Directory):** Tells you the exact **absolute path** of where you currently stand inside the computer.',
+          '**`mkdir <name>` (Make Directory):** Creates a new folder (or 1,000 folders in a single command/loop!).',
+          '**`cd <folder>` (Change Directory):** Moves you from your current folder into another—like walking into another room in your house.',
+          '**`ls` (List):** Displays files and folders inside the current directory (returns nothing if the folder is empty).'
+        ],
+        code: 'mkdir terminal-practice\ncd terminal-practice\npwd\nls',
+        takeaway: 'CLI turns tedious repetitive GUI clicking into fast, repeatable one-line commands.'
+      },
+      {
+        heading: 'Creating, Writing, Reading, Copying, Moving & Deleting Files',
+        body: 'Once inside a directory, six core commands cover almost all everyday file manipulation:',
+        bullets: [
+          '**`touch hello.txt`:** Creates a new empty file.',
+          '**`echo "Hello" > hello.txt`:** Prints text and redirects (`>`) it into `hello.txt` (note: `>` **overwrites** existing file content; `>>` appends).',
+          '**`cat hello.txt`:** Reads and displays file contents directly in the terminal.',
+          '**`cp a.txt b.txt`:** Copies `a.txt` to `b.txt`, preserving `a.txt` (if `b.txt` exists, its content is overwritten by `a.txt`).',
+          '**`mv` (Move & Rename):** Moves files/folders to a new path OR renames them in place (e.g., `mv alphabets letters`, `mv hello.txt modifiedName.txt`).',
+          '**`rm <file>` (Remove):** Permanently deletes files/directories from the filesystem—there is **no Trash / Recycle Bin** safety net!'
+        ],
+        code: 'touch notes.txt\necho "First line" > notes.txt\ncat notes.txt\ncp notes.txt backup.txt\nmv notes.txt renamed.txt',
+        takeaway: 'Know the crucial difference: `cp` preserves the original, `mv` moves/renames it, and `rm` permanently deletes it.'
+      },
+      {
+        heading: 'Commands Are Programs & Package Managers (`brew`, `apt`, `choco`)',
+        body: 'In class, typing `say "hello"` worked immediately on macOS, while `cowsay "hello"` failed! Why? Because **a command is just an executable program**. `say` ships with macOS, whereas `cowsay` isn’t installed yet, so Terminal can’t find it.',
+        bullets: [
+          '**Package:** A bundled collection of software components ready to install.',
+          '**Package Manager:** Automated CLI tool that finds, downloads, installs, updates, and removes software packages cleanly.',
+          '**Across Operating Systems:** **Homebrew (`brew`)** on macOS (`https://brew.sh/`); **apt**, **yum**, **pacman**, **flatpak** on Linux; **Chocolatey** on Windows.',
+          '**Class Examples:** Installing `fortune`, `cowsay`, `sl`, `lolcat`, and `telnet` via `brew install ...`—even watching Simon Jansen’s 1997 ASCII Star Wars via `telnet towel.blinkenlights.nl`!'
+        ],
+        takeaway: 'Terminal commands are not magic keywords—they are installed programs managed by tools like `brew` or `apt`.'
+      },
+      {
+        heading: 'Command Anatomy (Options/Arguments) & Piping (`|`)',
+        body: 'Every CLI invocation follows a structured grammar, and commands can be chained together so one program feeds the next:',
+        bullets: [
+          '**Structure:** `command` + `option/flag` + `argument`. In `cowsay -f dragon "I am a dragon"`, `cowsay` is the command, `-f` is an option modifying behavior (choose figure), and `dragon` + `"I am a dragon"` are arguments.',
+          '**Piping (`|`):** Passes the standard output of the command on the left directly as the standard input of the command on the right (e.g. `cowsay -f tux "Linux penguin" | lolcat` or `fortune | cowsay | lolcat`).'
+        ],
+        code: 'cowsay -f dragon "I am a dragon"\nfortune | cowsay -f tux | lolcat',
+        takeaway: 'Options (`-f`, `-l`) tune how a command behaves; pipes (`|`) connect small commands into powerful pipelines.'
+      }
+    ],
+    formulas: [
+      {
+        name: 'Command Anatomy & Piping Operator',
+        expr: 'command  [options/flags]  [arguments]   |   command2   >   file.txt',
+        symbols: [
+          'command: program name on PATH (e.g., cowsay, mkdir, ls)',
+          'option/flag: modifies behavior (e.g., -f dragon, -l, -a)',
+          'argument: target input (e.g., "I am a dragon", folder_1)',
+          '| (pipe): sends stdout of left command as stdin of right command',
+          '> (redirect): writes stdout into a file (overwriting); >> appends'
+        ],
+        whenToUse: [
+          'Automating repetitive tasks (creating 1,000 folders, batch renaming, chaining tools).',
+          'Installing CLI software cleanly via package managers (brew on macOS, apt on Ubuntu).'
+        ],
+        whenNotToUse: [
+          'Remember rm permanently deletes files without moving them to Trash!'
+        ],
+        whyItWorks: 'Every CLI command is just an executable program found by the shell; flags customize it, and pipes compose small tools into powerful pipelines.'
+      }
+    ],
+    visualSvg: `<svg viewBox="0 0 720 165" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="10" width="700" height="145" rx="12" fill="var(--svg-panel)" stroke="var(--svg-grid)"/>
+      <text x="30" y="38" fill="var(--svg-muted)" font-size="11" font-weight="700">COMMAND PIPELINE ANATOMY</text>
+      <rect x="28" y="54" width="130" height="54" rx="8" fill="var(--svg-bg)" stroke="var(--svg-accent)" stroke-width="2"/>
+      <text x="93" y="77" text-anchor="middle" fill="var(--svg-accent)" font-size="13" font-family="monospace" font-weight="700">cowsay</text>
+      <text x="93" y="96" text-anchor="middle" fill="var(--svg-muted)" font-size="10">Command</text>
+      <rect x="172" y="54" width="110" height="54" rx="8" fill="var(--svg-bg)" stroke="var(--svg-blue)" stroke-width="2"/>
+      <text x="227" y="77" text-anchor="middle" fill="var(--svg-blue)" font-size="13" font-family="monospace" font-weight="700">-f</text>
+      <text x="227" y="96" text-anchor="middle" fill="var(--svg-muted)" font-size="10">Option / Flag</text>
+      <rect x="296" y="54" width="175" height="54" rx="8" fill="var(--svg-bg)" stroke="var(--svg-green)" stroke-width="2"/>
+      <text x="383" y="77" text-anchor="middle" fill="var(--svg-green)" font-size="12" font-family="monospace" font-weight="700">dragon "Hello"</text>
+      <text x="383" y="96" text-anchor="middle" fill="var(--svg-muted)" font-size="10">Arguments</text>
+      <text x="488" y="88" text-anchor="middle" fill="var(--svg-amber)" font-size="22" font-weight="800">|</text>
+      <rect x="508" y="54" width="180" height="54" rx="8" fill="var(--svg-bg)" stroke="var(--svg-amber)" stroke-width="2"/>
+      <text x="598" y="77" text-anchor="middle" fill="var(--svg-amber)" font-size="13" font-family="monospace" font-weight="700">lolcat</text>
+      <text x="598" y="96" text-anchor="middle" fill="var(--svg-muted)" font-size="10">Receives stdout via Pipe</text>
+      <text x="360" y="136" text-anchor="middle" fill="var(--svg-ink)" font-size="11">Package managers: Homebrew (macOS), apt/yum/pacman/flatpak (Linux), Chocolatey (Windows)</text>
+    </svg>`,
+    traceTable: {
+      caption: 'Essential CLI Commands from Lecture 4',
+      headers: ['Command', 'Meaning', 'Example', 'Effect'],
+      rows: [
+        ['pwd', 'Print Working Directory', 'pwd', 'Shows exact current path (e.g. /Users/dev/Desktop)'],
+        ['ls / cd', 'List / Change Directory', 'cd terminal-practice && ls', 'Enters folder and lists contents'],
+        ['mkdir / touch', 'Make Folder / Empty File', 'mkdir proj && touch a.txt', 'Creates directory & empty file'],
+        ['echo / cat', 'Write / Read File', 'echo "hi" > a.txt && cat a.txt', 'Writes text into a.txt, prints it'],
+        ['cp / mv / rm', 'Copy / Move-Rename / Delete', 'mv hello.txt run.txt', 'Renames or moves; rm deletes permanently'],
+        ['brew install', 'Package Manager (macOS)', 'brew install cowsay', 'Finds, downloads & installs CLI program']
+      ]
+    },
+    workedExample: {
+      title: 'Why "say" Worked Out-of-the-Box While "cowsay" Failed Initially',
+      prompt: 'On macOS Terminal, typing `say "hi"` works immediately, whereas `cowsay "hi"` prints `command not found`. Why, and how does Homebrew fix it?',
+      hint: 'A command is just a program file installed on the machine.',
+      steps: [
+        'Every terminal command is simply an executable program.',
+        'macOS bundles `say` by default, so the terminal finds it right away.',
+        '`cowsay` is not pre-installed, so the shell fails to locate it.',
+        'Running `brew install cowsay` uses Homebrew (macOS package manager) to find, download, and install `cowsay` into a directory the terminal searches.'
+      ],
+      solution: 'Commands are programs; `say` is built into macOS while `cowsay` must be installed via Homebrew (`brew install cowsay`).',
+      sanityCheck: 'Verify: Does `brew` work on Ubuntu? No — Ubuntu uses `apt`, Arch uses `pacman`, Windows uses `chocolatey`/`winget`.'
+    },
+    practiceProblems: [
+      {
+        tier: 'Basic Concept',
+        prompt: 'What is the difference between `cp a.txt b.txt` and `mv a.txt b.txt`?',
+        hint: 'Does `a.txt` still exist afterward?',
+        steps: ['`cp` duplicates `a.txt` into `b.txt`, keeping `a.txt` intact.', '`mv` moves/renames `a.txt` to `b.txt`, so `a.txt` no longer exists at the old path.', 'In both cases, if `b.txt` already existed, its contents are overwritten.'],
+        solution: '`cp` copies (original preserved); `mv` moves/renames (original path removed).',
+        sanityCheck: 'Use `mv` to rename folders too: `mv alphabets letters`.'
+      },
+      {
+        tier: 'Standard Exam Problem',
+        prompt: 'Trace the output of: `touch notes.txt && echo "Line 1" > notes.txt && echo "Line 2" > notes.txt && cat notes.txt`.',
+        hint: 'Notice `>` vs `>>`!',
+        steps: ['`touch notes.txt` creates an empty file.', '`>` redirects and overwrites `notes.txt` with "Line 1".', 'The second `>` overwrites `notes.txt` again with "Line 2".', '`cat notes.txt` prints only "Line 2". (To keep both, use `>>`.)'],
+        solution: 'Output is only `Line 2` because single `>` overwrites the file.',
+        sanityCheck: 'Use `>>` whenever you want to append rather than overwrite.'
+      },
+      {
+        tier: 'Multi-Concept / Tricky',
+        prompt: 'Break down `fortune | cowsay -f tux | lolcat` into commands, options, arguments, and operators.',
+        hint: 'Look at each `|` boundary separately.',
+        steps: ['`fortune`: command generating a random quote (stdout).', '`|`: pipe passing `fortune` output as stdin to `cowsay`.', '`cowsay -f tux`: command=`cowsay`, option=`-f`, argument=`tux` (penguin).', '`| lolcat`: pipe coloring the ASCII art rainbow.'],
+        solution: 'Three chained programs connected by two `|` pipes; `-f` is an option taking `tux` as its argument.',
+        sanityCheck: 'Piping avoids creating temporary files between commands.'
+      }
+    ],
+    traps: [
+      'Confusing `>` (overwrite) with `>>` (append) when writing text via `echo`.',
+      'Assuming `rm` sends files to Trash/Recycle Bin — `rm` deletes permanently.',
+      'Thinking `say` or `cowsay` is "magic syntax" rather than a normal program installed on disk.'
+    ],
+    cram: {
+      intuition: 'Terminal lets you drive the OS with text commands that scale effortlessly (1,000 folders in 1 command) and chain via pipes.',
+      keyRules: [
+        'Navigation/files: `pwd`, `ls`, `cd`, `mkdir`, `touch`, `echo`, `cat`, `cp`, `mv`, `rm`.',
+        'Structure: `command [options/flags] [arguments]`; `|` pipes stdout → stdin.',
+        'Package Managers: Homebrew (macOS), apt/yum/pacman/flatpak (Linux), Chocolatey (Windows).'
+      ],
+      limits: '`rm` has no undo; typing errors in paths or flags fail immediately.',
+      checklist: ['Know cp vs mv vs rm', 'Know > vs >> vs |', 'Label command/option/argument', 'Name OS package managers']
+    }
   }
 ];
