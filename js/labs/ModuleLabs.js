@@ -535,6 +535,128 @@
         ctx.fillText(`Mesh cables for N devices = N(N-1)/2. Routers forward ${st.packets} independent packets across ${st.hops} hops.`, 20, 212);
         return `Data split into ${st.packets} packets routed across ${st.hops} routers to IP:Port 443.`;
       }
+    },
+
+    L13: {
+      title: 'Russell & Norvig 2×2 AI Matrix & Hardware Parallelism',
+      sliders: [
+        { key: 'quad', label: 'AI Approach', min: 0, max: 3, step: 1, val: 3, labels: ['Thinking Humanly', 'Acting Humanly', 'Thinking Rationally', 'Acting Rationally'] }
+      ],
+      draw(canvas, st) {
+        const { ctx, w, h, c } = setupCanvas(canvas, 250);
+        const quads = [
+          { t: 'Thinking Humanly', d: 'Cognitive modeling — mimic human brain steps', x: 0, y: 0 },
+          { t: 'Thinking Rationally', d: 'Pure formal logic — often too slow for real world', x: 1, y: 0 },
+          { t: 'Acting Humanly', d: 'Turing Test (1950) — imitate human behaviour', x: 0, y: 1 },
+          { t: 'Acting Rationally (Modern AI)', d: 'Rational Agent — pick best action to achieve goal', x: 1, y: 1 }
+        ];
+        const cw = (w - 60) / 2, ch = 82;
+        quads.forEach((q, idx) => {
+          const x = 20 + q.x * (cw + 20);
+          const y = 34 + q.y * (ch + 16);
+          const active = idx === st.quad;
+          roundBox(ctx, x, y, cw, ch, 10, active ? c.panel : c.bg, active ? c.accent : c.grid);
+          ctx.fillStyle = active ? c.accent : c.ink;
+          ctx.font = '700 12px sans-serif';
+          ctx.fillText(q.t, x + 12, y + 28);
+          ctx.fillStyle = c.muted;
+          ctx.font = '11px sans-serif';
+          ctx.fillText(q.d.slice(0, 44), x + 12, y + 52);
+        });
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px sans-serif';
+        ctx.fillText('Left col: Human-measured  |  Right col: Rationality-measured  |  Modern AI focuses on Rational Agents.', 20, h - 14);
+        return `${quads[st.quad].t}: ${quads[st.quad].d}`;
+      }
+    },
+
+    L14: {
+      title: 'How AI Actually Works: The Ten-Paper Relay (1936 → 2020)',
+      sliders: [
+        { key: 'idx', label: 'Milestone Paper', min: 1, max: 10, step: 1, val: 9 }
+      ],
+      draw(canvas, st) {
+        const { ctx, w, h, c } = setupCanvas(canvas, 240);
+        const papers = [
+          '1936 Turing: General-purpose tape + rules machine',
+          '1948 Shannon: Digital information as bits (0 & 1)',
+          '1958 Rosenblatt: Perceptron adjusts weights from mistakes',
+          '1969 Minsky & Papert: Single line fails XOR → AI Winter',
+          '1978 Lamport: Logical clocks order distributed compute',
+          '1986 Rumelhart/Hinton: Backprop trains deep layers',
+          '1998 Page & Brin: PageRank organizes web text',
+          '2012 AlexNet: Deep net + ImageNet + GPUs (26%→15% err)',
+          '2017 Vaswani et al.: Attention & Transformer architecture',
+          '2020 Brown et al.: GPT-3 (175B params) few-shot learning'
+        ];
+        ctx.strokeStyle = c.grid;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(30, 82);
+        ctx.lineTo(w - 30, 82);
+        ctx.stroke();
+
+        const step = (w - 60) / 9;
+        for (let i = 0; i < 10; i++) {
+          const x = 30 + i * step;
+          const active = (i + 1) === st.idx;
+          ctx.fillStyle = active ? c.accent : (i + 1 < st.idx ? c.blue : c.panel);
+          ctx.beginPath();
+          ctx.arc(x, 82, active ? 11 : 7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = c.ink;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.fillStyle = c.muted;
+          ctx.font = '10px monospace';
+          ctx.fillText(papers[i].slice(0, 4), x - 12, 108);
+        }
+
+        roundBox(ctx, 20, 130, w - 40, 74, 10, c.panel, c.accent);
+        ctx.fillStyle = c.accent;
+        ctx.font = '700 13px sans-serif';
+        ctx.fillText(`Paper ${st.idx} of 10`, 34, 155);
+        ctx.fillStyle = c.ink;
+        ctx.font = '13px sans-serif';
+        ctx.fillText(papers[st.idx - 1], 34, 180);
+        return papers[st.idx - 1];
+      }
+    },
+
+    L15: {
+      title: 'Coding 1.0 (Explicit Rules) vs Coding 2.0 (Learned Patterns)',
+      sliders: [
+        { key: 'mode', label: 'Paradigm', min: 0, max: 1, step: 1, val: 1, labels: ['Coding 1.0 (Rules)', 'Coding 2.0 (ML)'] },
+        { key: 'ex', label: 'Training Examples', min: 5, max: 5000, step: 250, val: 1005 }
+      ],
+      draw(canvas, st) {
+        const { ctx, w, h, c } = setupCanvas(canvas, 240);
+        roundBox(ctx, 20, 32, w - 40, 118, 10, c.panel, st.mode === 0 ? c.blue : c.accent);
+        ctx.fillStyle = st.mode === 0 ? c.blue : c.accent;
+        ctx.font = '700 14px sans-serif';
+        if (st.mode === 0) {
+          ctx.fillText('Coding 1.0 — Human Writes the "How" (Rule-Follower)', 34, 60);
+          ctx.fillStyle = c.ink;
+          ctx.font = '12px monospace';
+          ctx.fillText('if digits >= 5 and length >= 100: return "SPAM"', 34, 92);
+          ctx.fillStyle = c.muted;
+          ctx.font = '12px sans-serif';
+          ctx.fillText('Great for tax/math; breaks on cats in photos or messy real-world spam.', 34, 124);
+        } else {
+          ctx.fillText('Coding 2.0 — Machine Finds the "How" (Pattern-Predictor)', 34, 60);
+          ctx.fillStyle = c.ink;
+          ctx.font = '12px monospace';
+          ctx.fillText(`Inputs + Labels (${st.ex} examples) → Learning Algorithm → Weights/Rules`, 34, 92);
+          ctx.fillStyle = c.muted;
+          ctx.font = '12px sans-serif';
+          ctx.fillText('Performance (P) on Task (T) improves with Experience (E) — Tom Mitchell (1997).', 34, 124);
+        }
+        const acc = st.mode === 0 ? 72 : Math.min(97, 65 + Math.log10(st.ex) * 8.5);
+        ctx.fillStyle = c.ink;
+        ctx.font = '700 12px monospace';
+        ctx.fillText(`Estimated Cat/Spam Generalization: ${acc.toFixed(1)}%`, 20, 190);
+        return st.mode === 0 ? 'Coding 1.0: deterministic rules written by humans.' : `Coding 2.0: learns rules from ${st.ex} labeled examples.`;
+      }
     }
   };
 
