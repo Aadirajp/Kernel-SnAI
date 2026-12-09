@@ -827,5 +827,165 @@ window.SAI_MODULES_PART3 = [
       limits: 'Real LLMs are trained via optimization, not counted—counting pairs fails at internet scale.',
       checklist: ['Trace Bigram pair table', 'Interpret Perplexity 1/2/4', 'Pick Low vs High Temperature', 'Name 5 Benchmark pitfalls']
     }
+  },
+  {
+    id: 'L21',
+    lectureLabel: 'Lecture 21',
+    part: 'Part IV',
+    partTitle: 'Modern LLMs, Evaluation & AI Systems',
+    title: 'The AI Landscape',
+    topics: ['Machine Learning', 'Supervised Machine Learning', 'Unsupervised Machine Learning', 'Reinforcement Learning', 'Deep Learning', 'Generative AI', 'Stable Diffusion', 'Model', 'ChatGPT/Claude', 'Agents'],
+    pdfLink: './pdfs/L21-The-AI-Landscape.pdf',
+    sourceDeck: '16th - The AI Landscape.pdf (Lecture 20· The Whole Map of AI)',
+    analogy: 'Picture 5 nested Russian dolls: AI (the whole goal) contains Machine Learning (finds rules from data), which contains Deep Learning (many-layer neural nets), which contains Generative AI (creates new content), which contains LLMs (text loop) & Diffusion models (de-noises static into images like Stable Diffusion). And remember: ChatGPT is a *Product* wrapped around a *Model*, whereas an *Agent* adds tools and an action loop!',
+    deepDive: [
+      {
+        heading: 'The Whole Map of AI in Five Concentric Rings',
+        body: 'Every AI headline—code chatbots, bank fraud detection, AI image generators—fits inside one nested map: **`LLM ⊂ Generative AI ⊂ Deep Learning ⊂ Machine Learning ⊂ AI`**:',
+        bullets: [
+          '**1. AI (Artificial Intelligence):** Broadest field—machines doing tasks seeming to require human intelligence. *Inside AI, outside ML:* **Deep Blue (1997)** beat chess champion Kasparov using hand-written chess rules + search without learning.',
+          '**2. Machine Learning (ML):** Systems finding rules from examples (`Coding 2.0`) rather than human-written rules (`Coding 1.0`).',
+          '**3. Deep Learning (DL):** ML using many-layer neural networks that learn their own features.',
+          '**4. Generative AI:** Systems creating new content (text, images, audio, code). *Note:* Old Markov chains are generative too, even outside Deep Learning.',
+          '**5. LLMs & Diffusion:** **LLMs** generate text token-by-token; **Stable Diffusion** creates images by removing random noise step-by-step.'
+        ],
+        takeaway: 'ML is a kind of AI (never the reverse); Deep Blue sits inside AI yet outside ML.'
+      },
+      {
+        heading: 'Inside a Model: Weights, Loss, Gradient Descent & Overfitting / Shortcuts',
+        body: 'A model is simply a function with **adjustable knobs (parameters/weights)** followed by a fixed **activation**: `output = activation(Σ xᵢ · wᵢ)`. A "7B-parameter model" simply has 7 billion knobs:',
+        bullets: [
+          '**Loss & Gradient Descent ("Walking Downhill in Fog"):** Loss scores wrongness (e.g., rickshaw fare predicts `₹56` vs real `₹50` → miss `6` → squared miss `36`). Training repeats 4 words—**Model, Loss, Slope, Update**: feel steepest slope → step downhill (`knobs = knobs − step_size × slopes`) → repeat.',
+          '**Overfitting vs. Generalizing:** Model A (`98%` on 200 training matches, `55%` on 50 unseen matches) memorized last year’s answer key (**overfitting**); Model B (`76%` train, **`74%` unseen**) actually **learned**! Keep a **sealed Test Set** and peek ONLY once at the end.',
+          '**Shortcut Learning:** Models chase low loss via any lazy clue—**Husky vs Wolf (2016)** learned snow background; **COVID X-ray (2021)** models memorized hospital text markers and collapsed on new hospitals.'
+        ],
+        takeaway: 'Training turns knobs downhill via gradient descent; only unseen test performance (free of shortcuts) proves real learning.'
+      },
+      {
+        heading: 'The Four Ways a Machine Learns (+ ChatGPT’s 3-Family Recipe)',
+        body: 'The neural network inside stays the same—only the **feedback signal** changes across four learning families:',
+        bullets: [
+          '**1. Supervised Learning:** Learns from human-labeled examples (`Flashcards with answers`). **Classification** picks categories (Gmail blocks 100M extra spam/day; rain/no rain) while **Regression** predicts numbers (tomorrow’s temperature, rent, Swiggy ETA). Catch: labels are expensive (14M+ ImageNet images, ~50K workers; Meta paid $14.3B for 49% of Scale AI).',
+          '**2. Unsupervised Learning:** Finds structure with **zero labels** (`Sort a mixed drawer`)—**Clustering** buyer segments, **Anomaly Detection** (`₹49,999 at 3am` among normal `₹60–250` daytime spends), and **Dimensionality Reduction**.',
+          '**3. Self-Supervised Learning:** Creates free labels by hiding part of raw data and predicting it (`"Mere paas maa ___"`, `"Kitne aadmi ___"`, `"2,4,6,8,___"`). **Yann LeCun’s cake:** self-supervised learning is the huge cake bulk turning the whole internet into free labels!',
+          '**4. Reinforcement Learning (RL):** Learns by trying actions and getting outcome rewards/penalties with no answer key (like a toddler taking `2,368 steps` & `17 falls/hr`). **Reward** (immediate points) ≠ **Value** (long-term future goodness); figuring out which of 40 moves won chess is the **Credit-Assignment Problem**. Landmarks: **Samuel’s checkers (1959)**, **AlphaGo Move 37 (2016)**, **AlphaGo Zero 100–0 (2017)**, **DeepSeek-R1 (2025)**.',
+          '**How ChatGPT Combines Three Families:** `1. Self-Supervised Pre-training` (~98% compute—teaches facts/language) → `2. Supervised Fine-Tuning (SFT)` → `3. RLHF` (<2% compute in 2022; **RLHF shapes behaviour, NOT factual knowledge**! Note: Claude also uses an AI judge, and since 2025 reasoning models run larger RL).'
+        ],
+        takeaway: 'Pre-training (~98% compute) teaches ChatGPT its facts; SFT & RLHF (<2%) unlock helpful/safe behaviour.'
+      },
+      {
+        heading: 'Model vs. Product vs. Agent',
+        body: 'Never confuse the three layers users talk about casually:',
+        bullets: [
+          '**Model:** The raw trained neural weights called via API (`GPT`, `Claude`).',
+          '**Product:** Model + chat window + system prompt + memory + safety guardrails (`ChatGPT`, `claude.ai`). When someone says *"the AI refused"*, usually the *Product* guardrails refused!',
+          '**Agent:** Product + external tools + action loop (reads inbox, drafts replies, books meetings autonomously).'
+        ],
+        takeaway: '`ChatGPT ≠ GPT`: Model = weights, Product = UI + guardrails, Agent = Product + tools in a loop.'
+      }
+    ],
+    formulas: [
+      {
+        name: 'The Nested AI Map, Training Loop & Product vs Agent Stack',
+        expr: 'AI ⊃ ML ⊃ Deep Learning ⊃ Generative AI ⊃ {LLMs, Diffusion}   |   w_new = w − η · slope(loss)   |   Model → Product → Agent',
+        symbols: [
+          'Inside AI, Outside ML: Deep Blue (1997 chess) used hand-written rules + search, no learning',
+          '4 Ways of Learning: Supervised (labels), Unsupervised (clusters/anomalies), Self-Supervised (hide & predict), Reinforcement (reward/penalty)',
+          'Gradient Descent: feel slope of loss on foggy hillside → step steepest downhill (`w − step_size × slope`)',
+          'Overfitting & Shortcut Learning: memorizing training set (98% train / 55% test) or snow/hospital markers',
+          'Stable Diffusion: creates images by removing random noise step-by-step guided by text',
+          'Model vs Product vs Agent: Raw weights → Chat window/guardrails/prompt → Tools + Action Loop'
+        ],
+        whenToUse: [
+          'Classifying any AI news headline onto the exact ring and learning family.',
+          'Separating Supervised Regression (predict temperature) vs Classification (rain or no rain), and Unsupervised Anomaly Detection (₹49,999 at 3am).'
+        ],
+        whenNotToUse: [
+          'Do not confuse Reward (immediate points) with Value (long-term game win) in Reinforcement Learning.'
+        ],
+        whyItWorks: 'The internal neural knobs and downhill loss update stay the same across families—only the feedback signal changes (labels vs data vs reward).'
+      }
+    ],
+    visualSvg: `<svg viewBox="0 0 720 185" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="10" width="700" height="165" rx="12" fill="var(--svg-panel)" stroke="var(--svg-grid)"/>
+      <rect x="24" y="22" width="350" height="140" rx="14" fill="var(--svg-bg)" stroke="var(--svg-ink)"/>
+      <text x="38" y="42" fill="var(--svg-ink)" font-size="11" font-weight="700">AI (Goal · e.g. Deep Blue)</text>
+      <rect x="44" y="50" width="310" height="102" rx="12" fill="var(--svg-panel)" stroke="var(--svg-blue)"/>
+      <text x="58" y="68" fill="var(--svg-blue)" font-size="11" font-weight="700">Machine Learning (Data → Rules)</text>
+      <rect x="64" y="76" width="270" height="68" rx="10" fill="var(--svg-bg)" stroke="var(--svg-green)"/>
+      <text x="78" y="94" fill="var(--svg-green)" font-size="11" font-weight="700">Deep Learning (Many layers)</text>
+      <rect x="84" y="102" width="230" height="34" rx="8" fill="var(--svg-panel)" stroke="var(--svg-accent)" stroke-width="2"/>
+      <text x="199" y="123" text-anchor="middle" fill="var(--svg-accent)" font-size="10" font-weight="700">GenAI: LLMs &amp; Stable Diffusion</text>
+
+      <rect x="394" y="22" width="300" height="42" rx="8" fill="var(--svg-bg)" stroke="var(--svg-blue)"/>
+      <text x="408" y="47" fill="var(--svg-ink)" font-size="11"><tspan font-weight="700" fill="var(--svg-blue)">1. MODEL:</tspan> Raw trained weights (GPT / Claude)</text>
+      <rect x="394" y="72" width="300" height="42" rx="8" fill="var(--svg-bg)" stroke="var(--svg-green)"/>
+      <text x="408" y="97" fill="var(--svg-ink)" font-size="11"><tspan font-weight="700" fill="var(--svg-green)">2. PRODUCT:</tspan> Model + UI + Guardrails + Memory</text>
+      <rect x="394" y="122" width="300" height="42" rx="8" fill="var(--svg-bg)" stroke="var(--svg-accent)" stroke-width="2"/>
+      <text x="408" y="147" fill="var(--svg-ink)" font-size="11"><tspan font-weight="700" fill="var(--svg-accent)">3. AGENT:</tspan> Product + Tools + Action Loop</text>
+    </svg>`,
+    traceTable: {
+      caption: 'The Four Ways a Machine Learns (Lecture 21)',
+      headers: ['Learning Type', 'Feedback / Human Cost', 'Real Example from Course'],
+      rows: [
+        ['Supervised', 'Correct label on every item (expensive: 14M ImageNet, $14.3B Scale AI)', 'Classification (Gmail spam) & Regression (Swiggy ETA / rickshaw fare)'],
+        ['Unsupervised', 'No labels; finds structure itself', 'Clustering buyer types, Anomaly Detection (₹49,999 at 3am), Dim. Reduction'],
+        ['Self-Supervised', 'Free labels from raw data (hide & predict)', 'LLM pre-training ("Mere paas maa ___" — Yann LeCun’s cake bulk!)'],
+        ['Reinforcement', 'Reward/penalty on outcomes (credit-assignment hard)', 'AlphaGo (2016), AlphaGo Zero (2017), DeepSeek-R1 (2025), RLHF (<2% compute)']
+      ]
+    },
+    workedExample: {
+      title: 'Spotting Overfitting, Shortcut Learning & RLHF Compute Myth',
+      prompt: '(a) Model A scores 98% on 200 training cricket matches and 55% on 50 unseen matches; Model B scores 76% train / 74% unseen. Which learned? (b) Why did a Husky-vs-Wolf detector fail on a Husky sitting on snow?',
+      hint: 'Unseen test score decides generalization; models exploit any easy shortcut in training photos.',
+      steps: [
+        'Model B learned (74% vs 55% on unseen data)! Model A memorized the training matches (Overfitting).',
+        'In the 2016 Husky vs Wolf study, every wolf photo had snow behind it—so the model took a shortcut and became a "snow detector" (just like 2021 COVID X-ray models memorized hospital text borders).',
+        'Also note: In the 2022 ChatGPT recipe, ~98% of compute went to Self-Supervised pre-training and <2% to SFT+RLHF—RLHF shapes behaviour, not factual knowledge.'
+      ],
+      solution: 'Model B learned (generalizes better on unseen matches); Shortcut Learning happens when models latch onto background snow/markers instead of the real concept.',
+      sanityCheck: 'Look at the sealed Test Set ONLY once at the end—peeking invalidates the score.'
+    },
+    practiceProblems: [
+      {
+        tier: 'Basic Concept',
+        prompt: 'Label each as Model, Product, or Agent: (1) Raw neural weights called via API, (2) ChatGPT web app you type into, (3) Bot that reads inbox, drafts replies, and books meetings.',
+        hint: 'Weights vs UI+guardrails vs tools+loop.',
+        steps: ['(1) Raw trained weights = Model.', '(2) ChatGPT app (chat window, system prompt, guardrails, memory) = Product.', '(3) Inbox-reading, meeting-booking bot running tools in a loop = Agent.'],
+        solution: '1 = Model, 2 = Product, 3 = Agent.',
+        sanityCheck: 'When ChatGPT says "I cannot do that", usually the *Product* guardrails refused, not just the raw weights.'
+      },
+      {
+        tier: 'Standard Exam Problem',
+        prompt: 'Why is Deep Blue (1997 chess champion) placed inside AI yet OUTSIDE Machine Learning on the Whole Map?',
+        hint: 'Did Deep Blue learn rules from chess games or execute hand-written chess evaluation rules + search?',
+        steps: ['Deep Blue displayed intelligent chess behaviour (AI goal).', 'However, programmers hand-wrote its chess evaluation rules and tree search—it did not learn rules from data while playing.', 'Therefore it sits inside AI, outside ML.'],
+        solution: 'Deep Blue used hand-coded rules and search (Coding 1.0) rather than learning rules from data (ML).',
+        sanityCheck: 'Conversely, AlphaGo (2016) & AlphaGo Zero (2017) used Deep Learning + Reinforcement Learning!'
+      },
+      {
+        tier: 'Multi-Concept / Tricky',
+        prompt: 'Compare how an LLM generates text vs how Stable Diffusion generates an image, and explain the Credit-Assignment Problem in RL.',
+        hint: 'Next-token loop vs step-by-step noise removal; which of 40 chess moves won the game?',
+        steps: ['LLMs generate text one token at a time in an auto-regressive loop.', 'Stable Diffusion starts from pure random noise and removes noise step-by-step guided by your text prompt.', 'In Reinforcement Learning, Reward is immediate points while Value is long-term future goodness; working out which of 40 earlier chess moves earned the final win is the Credit-Assignment Problem.'],
+        solution: 'LLMs predict tokens sequentially; Diffusion iteratively denoises noise into images; RL’s credit-assignment problem figures out which past actions drove final rewards.',
+        sanityCheck: 'In ChatGPT (2022), all three families work together: Self-supervised pre-training → Supervised SFT → RLHF.'
+      }
+    ],
+    traps: [
+      'Saying "AI is a subset of Machine Learning" — ML is inside AI (`LLM ⊂ GenAI ⊂ DL ⊂ ML ⊂ AI`).',
+      'Believing RLHF teaches ChatGPT its world facts — facts come from Pre-training (~98% compute); RLHF shapes behaviour (<2%).',
+      'Confusing ChatGPT (Product) with GPT (Model), or thinking high *training* accuracy means a good model.'
+    ],
+    cram: {
+      intuition: 'AI ⊃ ML ⊃ DL ⊃ GenAI ⊃ LLMs/Diffusion; models learn via loss + gradient descent across 4 feedback families.',
+      keyRules: [
+        'Gradient descent: `w_new = w − η · slope`; guard against Overfitting & Shortcut Learning.',
+        '4 Learning Families: Supervised (Class/Reg), Unsupervised (Cluster/Anomaly), Self-Supervised (LLMs), RL (Reward vs Value).',
+        'Stable Diffusion denoises images; ChatGPT = Pre-train + SFT + RLHF; Model ≠ Product ≠ Agent.'
+      ],
+      limits: 'Labels are expensive ($14.3B Scale AI); RL struggles with delayed credit assignment.',
+      checklist: ['Draw 5 concentric AI rings', 'Distinguish 4 learning types', 'Explain Overfitting & Shortcuts', 'Contrast Model/Product/Agent']
+    }
   }
 ];
