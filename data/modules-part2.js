@@ -460,5 +460,158 @@ window.SAI_MODULES_PART2 = [
       limits: 'Editing the same file on two branches can cause merge conflicts that require careful review.',
       checklist: ['Explain Git vs GitHub', 'Know origin & -u flag', 'Distinguish clone vs pull vs push', 'Describe PR workflow']
     }
+  },
+  {
+    id: 'L12',
+    lectureLabel: 'Lecture 12',
+    part: 'Part II',
+    partTitle: 'Version Control & Computer Networks',
+    title: 'Computer Networks',
+    topics: ['LAN, MAN, WAN', 'DNS', 'Packet Switching', 'Network Protocols', 'Router', 'Network Tools'],
+    pdfLink: './pdfs/L12-Computer-Networks.pdf',
+    sourceDeck: '11th - Computer Networks.pdf',
+    analogy: 'Sending a large file across the internet is like mailing an encyclopedia via postcards: you chop it into numbered Packets, put the recipient’s street address (IPv4) + room door (Port 443) using the phonebook (DNS), and Routers pass each postcard hop-by-hop.',
+    deepDive: [
+      {
+        heading: 'From Mesh Wiring Explosion to Switches, Routers & LAN / MAN / WAN',
+        body: 'When you run `git push`, your code leaves your laptop and travels to GitHub servers across real physical hardware (including undersea fiber cables—see `cable-atlas.nstsdc.org`), NOT magic clouds:',
+        bullets: [
+          '**Why Direct Wiring Fails:** Connecting `N` devices pairwise requires **`N(N − 1) / 2` cables**: 3 devices = 3 cables, 10 devices = **45 cables**, 100 devices = **4,950 cables**! Solution: connect everyone to a central **Hub, Switch, Router, or Wireless Access Point**.',
+          '**Three Network Scales:** **LAN** (Local Area Network: home, school, office sharing files/printers), **MAN** (Metropolitan Area Network: city or large campus connecting multiple LANs), **WAN** (Wide Area Network: Pune–Delhi–New York spanning cities/countries).',
+          '**The Internet:** A vast global "network of networks" interconnecting thousands of LANs, MANs, and WANs.'
+        ],
+        takeaway: 'Central networking devices solve the `N(N−1)/2` cable explosion; LAN → MAN → WAN scales combine into the Internet.'
+      },
+      {
+        heading: 'IPv4 Addressing, DNS, Ports & `ping`',
+        body: 'To deliver data to the exact app on the exact computer worldwide, networks rely on three addressing layers:',
+        bullets: [
+          '**IPv4 Address:** A **32-bit** identifier written as **four 8-bit decimal octets (`0–255`)** separated by dots (e.g., `192.168.1.1`)—like `[Country].[State].[City].[Street]`.',
+          '**DNS (Domain Name System):** Acts like an Internet contact list translating human names (`www.google.com`, `github.com`) into numeric IP addresses (`8.8.8.8`, `192.0.2.1`).',
+          '**Ports:** Act like doors on a house so multiple apps share one IP safely: e.g., `Your Laptop IP : Random Port ↔ Google IP : 443` (`443` = HTTPS web traffic).',
+          '**`ping` Tool:** Sends echo checks to test basic IP reachability—remember **no reply does NOT always mean a site is down**, because many servers block `ping` requests.'
+        ],
+        takeaway: 'DNS finds the IP (house), Port picks the app (door, e.g. `:443`), and `ping` checks reachability.'
+      },
+      {
+        heading: 'Packet Switching, Network Protocols, URLs & Internet vs. WWW History',
+        body: 'Data is chopped into small **packets** rather than sent in one huge continuous stream, allowing routers to forward packets step-by-step across multiple hops:',
+        bullets: [
+          '**Protocols:** Standardized rules governing formatting, error handling, and delivery—**IP** (addressing/routing), **TCP** (reliable 3-way handshake delivery), **UDP** (low-latency), **HTTP / HTTPS** (web pages; **HTTPS encrypts data and verifies server identity**), **SMTP** (email), **FTP** (files).',
+          '**URL Anatomy:** In `https://www.newton.com/dogs/cat.jpg?size=64#new` or `https://github.com/newton-school/project`, parts identify **Protocol** (`https`), **Domain** (`github.com`), **Path** (`/newton-school/project`), plus optional `?query` and `#fragment`. A browser fetches the HTML first, then makes follow-up requests for CSS, JS, images, fonts, and API data.',
+          '**ARPANET vs. World Wide Web:** **ARPANET** (late **1960s**, U.S. DARPA) pioneered long-distance packet communication—the precursor to the **Internet** (infrastructure). **Tim Berners-Lee** invented the **World Wide Web (WWW)** in **1989 at CERN**—a hypertext service running *on top of* the Internet.'
+        ],
+        takeaway: 'Packets hop router-to-router using IP + TCP + HTTPS; ARPANET (1960s) started the Internet while Tim Berners-Lee (1989) created the WWW.'
+      }
+    ],
+    formulas: [
+      {
+        name: 'Mesh Cabling Formula, IPv4 Structure & URL/Port Addressing',
+        expr: 'Mesh links = N(N−1)/2   |   IPv4 = 4 × 8-bit octets (0–255, 32 bits total)   |   URL = Protocol://Domain:Port/Path',
+        symbols: [
+          'LAN / MAN / WAN: Local (home/office) → Metropolitan (city/campus) → Wide (cities/global)',
+          'IPv4: 32-bit address written as 4 decimal octets 0–255 (e.g. 192.168.1.1)',
+          'DNS: translates human domain names (github.com) → IP addresses (like a contact list)',
+          'Ports: specific doors on a device/server (e.g. HTTPS uses port 443)',
+          'Protocols: TCP (reliable), UDP (fast), HTTP / HTTPS (encrypted web), IP (routing), SMTP, FTP'
+        ],
+        whenToUse: [
+          'Explaining why switches/routers beat direct full-mesh wiring (10 devices = 45 cables!).',
+          'Tracing every step when running `git push` or opening `https://github.com/newton-school/project`.'
+        ],
+        whenNotToUse: [
+          'Do not confuse the Internet (global network of networks, from 1960s ARPANET) with the World Wide Web (service running on it, Tim Berners-Lee 1989).'
+        ],
+        whyItWorks: 'Packet switching shares links efficiently across many users, while layered protocols (DNS + IP + TCP + HTTPS) guarantee packets reach the right app safely.'
+      }
+    ],
+    visualSvg: `<svg viewBox="0 0 720 175" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="10" width="700" height="155" rx="12" fill="var(--svg-panel)" stroke="var(--svg-grid)"/>
+      <rect x="24" y="42" width="120" height="72" rx="10" fill="var(--svg-bg)" stroke="var(--svg-blue)" stroke-width="2"/>
+      <text x="84" y="72" text-anchor="middle" fill="var(--svg-blue)" font-size="12" font-weight="700">Your Laptop</text>
+      <text x="84" y="92" text-anchor="middle" fill="var(--svg-muted)" font-size="10">Random Port</text>
+      <path d="M148 78 L190 78" stroke="var(--svg-ink)" stroke-width="2"/>
+      <rect x="194" y="28" width="140" height="44" rx="8" fill="var(--svg-bg)" stroke="var(--svg-amber)"/>
+      <text x="264" y="48" text-anchor="middle" fill="var(--svg-amber)" font-size="11" font-weight="700">1. DNS Lookup</text>
+      <text x="264" y="64" text-anchor="middle" fill="var(--svg-ink)" font-size="10">github.com → IP</text>
+      <rect x="194" y="84" width="140" height="44" rx="8" fill="var(--svg-bg)" stroke="var(--svg-green)"/>
+      <text x="264" y="104" text-anchor="middle" fill="var(--svg-green)" font-size="11" font-weight="700">2. Packet Split</text>
+      <text x="264" y="120" text-anchor="middle" fill="var(--svg-ink)" font-size="10">TCP + HTTPS (:443)</text>
+      <path d="M338 78 L374 78" stroke="var(--svg-ink)" stroke-width="2"/>
+      <rect x="378" y="42" width="145" height="72" rx="10" fill="var(--svg-bg)" stroke="var(--svg-accent)" stroke-width="2"/>
+      <text x="450" y="70" text-anchor="middle" fill="var(--svg-accent)" font-size="12" font-weight="700">Router Hops</text>
+      <text x="450" y="90" text-anchor="middle" fill="var(--svg-ink)" font-size="10">LAN → MAN → WAN</text>
+      <text x="450" y="105" text-anchor="middle" fill="var(--svg-muted)" font-size="9">Next-hop forwarding</text>
+      <path d="M527 78 L560 78" stroke="var(--svg-ink)" stroke-width="2"/>
+      <rect x="564" y="42" width="130" height="72" rx="10" fill="var(--svg-bg)" stroke="var(--svg-green)" stroke-width="2"/>
+      <text x="629" y="72" text-anchor="middle" fill="var(--svg-green)" font-size="12" font-weight="700">GitHub Server</text>
+      <text x="629" y="92" text-anchor="middle" fill="var(--svg-muted)" font-size="10">IP : Port 443</text>
+      <text x="360" y="150" text-anchor="middle" fill="var(--svg-muted)" font-size="11">Network tool: ping tests basic reachability (no reply ≠ always down; some servers block ICMP ping).</text>
+    </svg>`,
+    traceTable: {
+      caption: 'Network Scales & Key Protocols (Lecture 12)',
+      headers: ['Term / Protocol', 'Full Name / Scope', 'Role in Modern Networking'],
+      rows: [
+        ['LAN / MAN / WAN', 'Local / Metropolitan / Wide Area', 'Room/building → City/campus → Cross-country/global; Internet connects them all'],
+        ['DNS', 'Domain Name System', 'Converts domain names (`www.google.com`) into IP addresses'],
+        ['IPv4', '32-bit Internet Protocol v4', '4 octets `0–255` (e.g. `192.168.1.1`) identifying host location'],
+        ['Port', 'Endpoint Door Number', 'Routes packet to exact service (e.g. HTTPS = `:443`)'],
+        ['HTTP vs HTTPS', 'HyperText Transfer Protocol (Secure)', 'HTTPS encrypts data & verifies server identity'],
+        ['TCP / UDP / SMTP / FTP', 'Transport & App Protocols', 'TCP reliable, UDP fast, SMTP email, FTP file transfer']
+      ]
+    },
+    workedExample: {
+      title: 'Mesh Cabling Scaling & Diagnosing `ping` Silence',
+      prompt: '(a) How many direct cables are needed to connect 10 computers pairwise without a switch? (b) You `ping` a live website and get 100% timeout—is the server guaranteed down?',
+      hint: 'Use `N(N−1)/2` for pairwise mesh links; remember firewall rules on ICMP ping.',
+      steps: [
+        'Pairwise mesh cables: `10 × (10 − 1) / 2 = 90 / 2 = 45` cables (for 100 devices, 4,950 cables!). Connecting everyone to a central Switch/Router fixes this.',
+        '`ping` checks basic IP reachability using echo requests.',
+        'Many production servers intentionally block `ping` requests for security—so no reply does NOT always mean the website is down.'
+      ],
+      solution: '(a) 45 cables; (b) Not necessarily—servers often block ping requests even while serving HTTPS traffic normally.',
+      sanityCheck: 'Check `N=3`: `3×2/2 = 3` cables (matches Lecture 12 slide 7!).'
+    },
+    practiceProblems: [
+      {
+        tier: 'Basic Concept',
+        prompt: 'Distinguish between the Internet and the World Wide Web (WWW), and name who created each precursor.',
+        hint: 'Infrastructure network vs hypertext service.',
+        steps: ['The Internet is the global physical network of interconnected LANs/MANs/WANs (evolved from ARPANET in the late 1960s by DARPA).', 'The World Wide Web (created in 1989 by Tim Berners-Lee at CERN) is a service running *on* the Internet for linking and viewing web pages over HTTP/HTTPS.'],
+        solution: 'Internet = global network of networks (ARPANET, 1960s); WWW = web-page/hypertext system running on top of it (Tim Berners-Lee, 1989).',
+        sanityCheck: 'Email (SMTP) and `git push` use the Internet without being web pages.'
+      },
+      {
+        tier: 'Standard Exam Problem',
+        prompt: 'Label every component of the URL `https://github.com:443/newton-school/project` and explain whether `300.10.1.5` is a valid IPv4 address.',
+        hint: 'Protocol, Domain, Port, Path; IPv4 octets are 8-bit (`0–255`).',
+        steps: ['`https` = Protocol (encrypted web); `github.com` = Domain; `443` = Port; `/newton-school/project` = Path.', 'IPv4 has four 8-bit octets, each strictly `0–255`. `300 > 255`, so `300.10.1.5` is INVALID.'],
+        solution: 'Protocol=`https`, Domain=`github.com`, Port=`443`, Path=`/newton-school/project`. `300.10.1.5` is invalid because 300 exceeds 255.',
+        sanityCheck: 'Max 8-bit unsigned integer is 2⁸−1 = 255 (connects back to Lecture 9!).'
+      },
+      {
+        tier: 'Multi-Concept / Tricky',
+        prompt: 'Trace how a webpage with HTML, CSS, JS, and an image reaches your browser after you press Enter.',
+        hint: 'DNS → Packets → Routers → Server Port → Multiple HTTP requests.',
+        steps: ['DNS resolves the domain name to the server’s IPv4 address.', 'Browser sends HTTP/HTTPS request packets through local LAN → Router → WAN hops to ServerIP:443.', 'After receiving the HTML, the browser discovers CSS, JS, images, fonts, and API URLs inside it and fires additional requests to fetch each piece.'],
+        solution: 'DNS resolves IP → packets hop via routers to port 443 → HTML returns → browser requests linked CSS/JS/images/APIs.',
+        sanityCheck: 'Even "the cloud" relies on real undersea/terrestrial fiber cables and physical routers.'
+      }
+    ],
+    traps: [
+      'Equating the Internet (1960s ARPANET network) with the World Wide Web (1989 Tim Berners-Lee service).',
+      'Assuming `ping` timeout always means a server is offline — servers frequently drop ICMP echo requests.',
+      'Forgetting that IPv4 octets cap at `255` (8 bits each, 32 bits total).'
+    ],
+    cram: {
+      intuition: 'Networks connect LAN→MAN→WAN via switches/routers; DNS finds the IP, ports pick the app, and packet switching carries chunks over protocols.',
+      keyRules: [
+        'Mesh cables = `N(N−1)/2` → Switches/Routers eliminate wire explosion.',
+        'IPv4 = 4 octets (`0–255`, 32 bits); DNS maps `domain → IP`; Ports target apps (`:443` HTTPS).',
+        'Packets travel router-by-router; Protocols: TCP, UDP, IP, HTTP/HTTPS, SMTP, FTP; `ping` checks reachability.'
+      ],
+      limits: 'No `ping` reply doesn’t guarantee downtime; unencrypted HTTP leaks payload in transit (use HTTPS).',
+      checklist: ['Compute N(N-1)/2 cables', 'Validate IPv4 octets (0-255)', 'Explain DNS + Ports + Routers', 'Contrast Internet vs WWW']
+    }
   }
 ];
