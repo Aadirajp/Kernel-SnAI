@@ -593,9 +593,387 @@
     });
   }
 
-  function openVault() {}
-  function openQuizBuilder() {}
-  function closeQuizModal() {}
+  // ==================== FORMULA & CONCEPT VAULT MODAL ====================
+  function openVault() {
+    $('#vault-modal').classList.add('open');
+    renderVault($('#vault-search').value);
+  }
+
+  function renderVault(query = '') {
+    const q = query.trim().toLowerCase();
+    const rows = [];
+    MODULES.forEach((m) => {
+      m.formulas.forEach((f) => {
+        const hay = `${m.lectureLabel} ${m.title} ${f.name} ${f.expr} ${f.symbols.join(' ')}`.toLowerCase();
+        if (!q || hay.includes(q)) {
+          rows.push({ mod: m, f });
+        }
+      });
+    });
+
+    $('#vault-content').innerHTML = rows.length ? rows.map(({ mod, f }) => `
+      <div class="formula-box">
+        <div class="formula-head">
+          <span><strong>${esc(mod.lectureLabel)}: ${esc(mod.title)}</strong> — ${esc(f.name)}</span>
+          <span style="display:flex;gap:0.4rem;">
+            <a class="reveal-btn" href="${esc(mod.pdfLink)}" target="_blank" rel="noopener">📄 PDF</a>
+            <button type="button" class="reveal-btn" data-vault-jump="${mod.id}">Open Lesson</button>
+          </span>
+        </div>
+        <code class="formula-expr" data-copy="${esc(f.expr)}">${esc(f.expr)}</code>
+        <div style="font-size:0.82rem;color:var(--ink-muted);margin-top:0.35rem;">${esc(f.symbols.slice(0, 3).join(' · '))}</div>
+      </div>
+    `).join('') : '<p style="color:var(--ink-muted);">No matching formulas or concepts found.</p>';
+
+    $$('[data-copy]', $('#vault-content')).forEach((el) => {
+      el.addEventListener('click', () => {
+        navigator.clipboard?.writeText(el.dataset.copy).catch(() => {});
+        showToast('Copied!');
+      });
+    });
+    $$('[data-vault-jump]', $('#vault-content')).forEach((b) => {
+      b.addEventListener('click', () => {
+        $('#vault-modal').classList.remove('open');
+        openModule(b.dataset.vaultJump);
+      });
+    });
+  }
+
+  // ==================== QUIZ BUILDER MODAL ====================
+  function openQuizBuilder(preselectModuleId = null) {
+    $('#quiz-modal').classList.add('open');
+    renderQuizConfig(preselectModuleId);
+  }
+
+  function renderQuizConfig(preselectModuleId = null) {
+    const scope = preselectModuleId ? 'single' : 'all';
+    const selectedIds = new Set(preselectModuleId ? [preselectModuleId] : []);
+    const weakMods = MODULES.filter((m) => {
+      const acc = getModAccuracy(m.id);
+      return acc !== null && acc < 70;
+    });
+
+    const card = $('#quiz-modal-card');
+    card.innerHTML = `
+      <div class="modal-head">
+        <h2>📝 Custom Quiz Builder (126-Question Bank)</h2>
+        <button type="button" class="icon-btn" id="close-quiz-btn">✕</button>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label>Scope</label>
+          <select id="qb-scope">
+            <option value="all" ${scope === 'all' ? 'selected' : ''}>Full Syllabus / Mixed (L2–L22)</option>
+            <option value="single" ${scope === 'single' ? 'selected' : ''}>Single Chapter</option>
+            <option value="multi">Specific Chapters (Pick Below)</option>
+          </select>
+        </div>
+        <div class="form-field" id="qb-single-wrap" style="display:${scope === 'single' ? 'block' : 'none'};">
+          <label>Select Chapter</label>
+          <select id="qb-single-select">
+            ${MODULES.map((m) => `<option value="${m.id}" ${m.id === preselectModuleId ? 'selected' : ''}>${esc(m.lectureLabel)}: ${esc(m.title)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Question Count</label>
+          <select id="qb-count">
+            <option value="5">5 Questions</option>
+            <option value="10" selected>10 Questions</option>
+            <option value="15">15 Questions</option>
+            <option value="20">20 Questions</option>
+            <option value="all">All Matching</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="qb-multi-wrap" style="display:none;margin-bottom:0.9rem;">
+        <div style="font-size:0.76rem;font-weight:700;color:var(--ink-muted);margin-bottom:0.35rem;">Select Chapters:</div>
+        <div class="chip-grid" id="qb-chips">
+          ${MODULES.map((m) => `<button type="button" class="filter-chip ${selectedIds.has(m.id) ? 'active' : ''}" data-chip-mod="${m.id}">${esc(m.id)} · ${esc(m.title)}</button>`).join('')}
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label>Difficulty Filter</label>
+          <select id="qb-diff">
+            <option value="mixed">Mixed (Basic + Standard + Tricky)</option>
+            <option value="basic">Basic / Conceptual</option>
+            <option value="standard">Standard Exam Numerical / Trace</option>
+            <option value="tricky">Multi-Concept / Tricky</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Timer</label>
+          <select id="qb-timer">
+            <option value="0">Untimed Practice</option>
+            <option value="5">Timed Exam (5 min)</option>
+            <option value="10">Timed Exam (10 min)</option>
+            <option value="20">Timed Exam (20 min)</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Reveal Mode</label>
+          <select id="qb-reveal">
+            <option value="instant">Instant Check (per question)</option>
+            <option value="end">Exam Mode — Submit at End</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;margin-top:0.5rem;">
+        ${weakMods.length ? `<button type="button" class="pill-btn" id="qb-weak-btn">⚡ Practice Weakest Chapters (${weakMods.length})</button>` : '<span style="font-size:0.8rem;color:var(--ink-muted);">All options Fisher–Yates shuffled each attempt.</span>'}
+        <button type="button" class="pill-btn primary" id="qb-start-btn">Start Quiz →</button>
+      </div>
+    `;
+
+    $('#close-quiz-btn', card).addEventListener('click', closeQuizModal);
+    const scopeSel = $('#qb-scope', card);
+    scopeSel.addEventListener('change', () => {
+      $('#qb-single-wrap', card).style.display = scopeSel.value === 'single' ? 'block' : 'none';
+      $('#qb-multi-wrap', card).style.display = scopeSel.value === 'multi' ? 'block' : 'none';
+    });
+    $$('[data-chip-mod]', card).forEach((ch) => {
+      ch.addEventListener('click', () => ch.classList.toggle('active'));
+    });
+
+    if (weakMods.length) {
+      $('#qb-weak-btn', card).addEventListener('click', () => {
+        startQuizSession({
+          moduleIds: weakMods.map((m) => m.id),
+          count: '15',
+          diff: 'mixed',
+          minutes: 0,
+          reveal: 'instant'
+        });
+      });
+    }
+
+    $('#qb-start-btn', card).addEventListener('click', () => {
+      let moduleIds = MODULES.map((m) => m.id);
+      if (scopeSel.value === 'single') moduleIds = [$('#qb-single-select', card).value];
+      else if (scopeSel.value === 'multi') {
+        const picked = $$('[data-chip-mod].active', card).map((x) => x.dataset.chipMod);
+        if (picked.length) moduleIds = picked;
+      }
+      startQuizSession({
+        moduleIds,
+        count: $('#qb-count', card).value,
+        diff: $('#qb-diff', card).value,
+        minutes: parseInt($('#qb-timer', card).value, 10) || 0,
+        reveal: $('#qb-reveal', card).value
+      });
+    });
+  }
+
+  function closeQuizModal() {
+    if (state.quizSession?.timerId) clearInterval(state.quizSession.timerId);
+    $('#quiz-modal').classList.remove('open');
+  }
+
+  function startQuizSession(cfg, customQuestions = null) {
+    let pool = customQuestions || QUIZ_BANK.filter((q) =>
+      cfg.moduleIds.includes(q.moduleId) && (cfg.diff === 'mixed' || q.difficulty === cfg.diff)
+    );
+    pool = shuffleArray(pool);
+    if (cfg.count !== 'all') {
+      const n = parseInt(cfg.count, 10);
+      if (!Number.isNaN(n)) pool = pool.slice(0, n);
+    }
+    if (!pool.length) {
+      showToast('No questions matched that filter.');
+      return;
+    }
+
+    const questions = pool.map(prepareQuestion);
+    if (state.quizSession?.timerId) clearInterval(state.quizSession.timerId);
+    state.quizSession = {
+      cfg,
+      questions,
+      answers: {}, // qId -> chosenIdx
+      submitted: false,
+      secondsLeft: cfg.minutes > 0 ? cfg.minutes * 60 : null,
+      timerId: null
+    };
+
+    if (state.quizSession.secondsLeft !== null) {
+      state.quizSession.timerId = setInterval(() => {
+        if (!state.quizSession || state.quizSession.submitted) return;
+        state.quizSession.secondsLeft -= 1;
+        const tel = $('#quiz-timer-readout');
+        if (tel) {
+          const m = Math.floor(state.quizSession.secondsLeft / 60);
+          const s = String(state.quizSession.secondsLeft % 60).padStart(2, '0');
+          tel.textContent = `⏱ ${m}:${s}`;
+        }
+        if (state.quizSession.secondsLeft <= 0) {
+          submitQuizSession();
+        }
+      }, 1000);
+    }
+
+    renderActiveQuiz();
+  }
+
+  function renderActiveQuiz() {
+    const sess = state.quizSession;
+    const card = $('#quiz-modal-card');
+    const timeStr = sess.secondsLeft !== null
+      ? `⏱ ${Math.floor(sess.secondsLeft / 60)}:${String(sess.secondsLeft % 60).padStart(2, '0')}`
+      : 'Untimed';
+
+    card.innerHTML = `
+      <div class="modal-head">
+        <div>
+          <h2 style="margin:0;">Active Quiz (${sess.questions.length} Qs)</h2>
+          <small style="color:var(--ink-muted);" id="quiz-timer-readout">${timeStr} · ${sess.cfg.reveal === 'instant' ? 'Instant Check' : 'Exam Mode'}</small>
+        </div>
+        <div style="display:flex;gap:0.4rem;">
+          <button type="button" class="pill-btn" id="quiz-back-cfg">⚙ Settings</button>
+          <button type="button" class="icon-btn" id="close-quiz-btn">✕</button>
+        </div>
+      </div>
+
+      <div id="quiz-q-list">
+        ${sess.questions.map((q, i) => {
+          const chosen = sess.answers[q.id];
+          const revealed = sess.submitted || (sess.cfg.reveal === 'instant' && chosen !== undefined);
+          return `
+            <div class="quiz-q-card" data-aq="${q.id}">
+              <div style="display:flex;justify-content:space-between;gap:0.5rem;">
+                <strong>Q${i + 1} [${esc(q.moduleId)}]. ${esc(q.question)}</strong>
+                <span class="tier-badge ${q.difficulty === 'basic' ? 'tier-basic' : q.difficulty === 'tricky' ? 'tier-tricky' : 'tier-standard'}">${esc(q.difficulty)}</span>
+              </div>
+              <div class="quiz-options">
+                ${q.shuffledOptions.map((opt, oi) => {
+                  let cls = '';
+                  if (revealed) {
+                    if (oi === q.correctIdx) cls = 'correct';
+                    else if (oi === chosen) cls = 'wrong';
+                  } else if (oi === chosen) {
+                    cls = 'selected';
+                  }
+                  return `<button type="button" class="quiz-opt ${cls}" ${revealed ? 'disabled' : ''} data-qoi="${oi}">${String.fromCharCode(65 + oi)}. ${esc(opt)}</button>`;
+                }).join('')}
+              </div>
+              ${revealed ? `
+                <div class="quiz-expl">
+                  <strong style="color:${chosen === q.correctIdx ? 'var(--green)' : 'var(--red)'};">${chosen === q.correctIdx ? '✓ Correct!' : chosen === undefined ? '— Unanswered' : '✕ Incorrect'}</strong>
+                  <div style="margin-top:0.2rem;"><strong>Rule:</strong> <code>${esc(q.rule)}</code></div>
+                  <div>${esc(q.explanation)} <em>(${esc(q.sanityCheck)})</em></div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;margin-top:1rem;">
+        ${sess.submitted ? '' : `<button type="button" class="pill-btn primary" id="quiz-submit-btn">Submit &amp; View Breakdown →</button>`}
+      </div>
+      <div id="quiz-results"></div>
+    `;
+
+    $('#close-quiz-btn', card).addEventListener('click', closeQuizModal);
+    $('#quiz-back-cfg', card).addEventListener('click', () => renderQuizConfig());
+
+    sess.questions.forEach((q) => {
+      const qEl = $(`[data-aq="${q.id}"]`, card);
+      $$('[data-qoi]', qEl).forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const oi = parseInt(btn.dataset.qoi, 10);
+          sess.answers[q.id] = oi;
+          if (sess.cfg.reveal === 'instant') {
+            saveProgress(q.moduleId, oi === q.correctIdx);
+          }
+          renderActiveQuiz();
+        });
+      });
+    });
+
+    const subBtn = $('#quiz-submit-btn', card);
+    if (subBtn) subBtn.addEventListener('click', submitQuizSession);
+    if (sess.submitted) renderQuizResults();
+  }
+
+  function submitQuizSession() {
+    const sess = state.quizSession;
+    if (!sess || sess.submitted) return;
+    sess.submitted = true;
+    if (sess.timerId) clearInterval(sess.timerId);
+    if (sess.cfg.reveal === 'end') {
+      sess.questions.forEach((q) => {
+        const chosen = sess.answers[q.id];
+        if (chosen !== undefined) saveProgress(q.moduleId, chosen === q.correctIdx);
+      });
+    }
+    renderActiveQuiz();
+  }
+
+  function renderQuizResults() {
+    const sess = state.quizSession;
+    const total = sess.questions.length;
+    let right = 0;
+    const wrongList = [];
+    const byChap = {};
+    const byDiff = {};
+
+    sess.questions.forEach((q) => {
+      const ok = sess.answers[q.id] === q.correctIdx;
+      if (ok) right += 1;
+      else wrongList.push(q);
+
+      byChap[q.moduleId] = byChap[q.moduleId] || { ok: 0, tot: 0 };
+      byChap[q.moduleId].tot += 1;
+      if (ok) byChap[q.moduleId].ok += 1;
+
+      byDiff[q.difficulty] = byDiff[q.difficulty] || { ok: 0, tot: 0 };
+      byDiff[q.difficulty].tot += 1;
+      if (ok) byDiff[q.difficulty].ok += 1;
+    });
+
+    const pct = Math.round((right / total) * 100);
+    const weakChaps = Object.keys(byChap).filter((k) => byChap[k].ok / byChap[k].tot < 0.7);
+    const resEl = $('#quiz-results');
+    resEl.innerHTML = `
+      <div class="lesson-card" style="margin-top:1rem;background:var(--bg-subtle);">
+        <h3 style="margin-top:0;">Results: ${right} / ${total} (${pct}%)</h3>
+        <div class="grid-2" style="margin-bottom:0.8rem;">
+          <div>
+            <strong>By Difficulty:</strong>
+            <ul style="margin:0.3rem 0;padding-left:1.1rem;font-size:0.85rem;">
+              ${Object.entries(byDiff).map(([d, v]) => `<li>${esc(d)}: ${v.ok}/${v.tot} (${Math.round((v.ok / v.tot) * 100)}%)</li>`).join('')}
+            </ul>
+          </div>
+          <div>
+            <strong>By Chapter:</strong>
+            <ul style="margin:0.3rem 0;padding-left:1.1rem;font-size:0.85rem;">
+              ${Object.entries(byChap).map(([c, v]) => `<li>${esc(c)}: ${v.ok}/${v.tot}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+          ${wrongList.length ? `<button type="button" class="pill-btn primary" id="retry-wrong-btn">↻ Retry Incorrect (${wrongList.length})</button>` : ''}
+          ${weakChaps.length ? `<button type="button" class="pill-btn" id="practice-weak-btn">⚡ Practice Weakest Chapters (${weakChaps.length})</button>` : ''}
+          <button type="button" class="pill-btn" id="new-quiz-btn">New Quiz</button>
+        </div>
+      </div>
+    `;
+
+    const rw = $('#retry-wrong-btn', resEl);
+    if (rw) {
+      rw.addEventListener('click', () => {
+        startQuizSession({ ...sess.cfg, count: 'all', minutes: 0, reveal: 'instant' }, wrongList);
+      });
+    }
+    const pw = $('#practice-weak-btn', resEl);
+    if (pw) {
+      pw.addEventListener('click', () => {
+        startQuizSession({ moduleIds: weakChaps, count: '10', diff: 'mixed', minutes: 0, reveal: 'instant' });
+      });
+    }
+    $('#new-quiz-btn', resEl).addEventListener('click', () => renderQuizConfig());
+  }
 
   // ==================== INITIALIZATION ====================
   function init() {
