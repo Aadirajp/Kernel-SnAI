@@ -657,6 +657,111 @@
         ctx.fillText(`Estimated Cat/Spam Generalization: ${acc.toFixed(1)}%`, 20, 190);
         return st.mode === 0 ? 'Coding 1.0: deterministic rules written by humans.' : `Coding 2.0: learns rules from ${st.ex} labeled examples.`;
       }
+    },
+
+    L16: {
+      title: 'Perceptron Boundary, XOR Wall & Lamport Logical Clock',
+      sliders: [
+        { key: 'wD', label: 'Dial w_D (Digits)', min: -1, max: 3, step: 0.5, val: 1 },
+        { key: 'wL', label: 'Dial w_L (Length)', min: -1, max: 3, step: 0.5, val: 1 },
+        { key: 'bunty', label: 'Bunty Local Clock', min: 1, max: 8, step: 1, val: 1 }
+      ],
+      draw(canvas, st) {
+        const { ctx, w, h, c } = setupCanvas(canvas, 250);
+        // Left: Perceptron square
+        const ox = 36, oy = 185, sz = 135;
+        ctx.strokeStyle = c.grid;
+        ctx.strokeRect(ox, oy - sz, sz, sz);
+        const toX = (x) => ox + ((x + 0.25) / 1.5) * sz;
+        const toY = (y) => oy - ((y + 0.25) / 1.5) * sz;
+        const th = 2.0;
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        if (Math.abs(st.wL) > 0.1) {
+          ctx.moveTo(toX(-0.25), toY((th - st.wD * (-0.25)) / st.wL));
+          ctx.lineTo(toX(1.25), toY((th - st.wD * 1.25) / st.wL));
+        }
+        ctx.stroke();
+        [[0,0,0],[0,1,0],[1,0,0],[1,1,1]].forEach(([x,y,lbl]) => {
+          ctx.fillStyle = lbl ? c.accent : c.blue;
+          ctx.beginPath();
+          ctx.arc(toX(x), toY(y), 6, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.fillStyle = c.ink;
+        ctx.font = '700 11px sans-serif';
+        ctx.fillText(`Perceptron: ${st.wD}D + ${st.wL}L ≥ 2`, 24, 28);
+
+        // Right: Lamport Clock (Amit slip=3)
+        const rx = Math.max(220, w * 0.45);
+        const slip = 3;
+        const newClk = Math.max(st.bunty, slip) + 1;
+        roundBox(ctx, rx, 36, w - rx - 20, 165, 10, c.panel, c.blue);
+        ctx.fillStyle = c.blue;
+        ctx.font = '700 12px sans-serif';
+        ctx.fillText('Lamport Logical Clock (1978)', rx + 14, 62);
+        ctx.fillStyle = c.ink;
+        ctx.font = '12px monospace';
+        ctx.fillText(`Amit sends slip timestamp = ${slip}`, rx + 14, 92);
+        ctx.fillText(`Bunty local counter       = ${st.bunty}`, rx + 14, 116);
+        ctx.fillStyle = c.accent;
+        ctx.font = '700 13px monospace';
+        ctx.fillText(`New = max(${st.bunty}, ${slip}) + 1 = ${newClk}`, rx + 14, 150);
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px sans-serif';
+        ctx.fillText('Guarantees receive > send causally.', rx + 14, 178);
+        return `Perceptron fires at (1,1) if ${st.wD + st.wL >= 2 ? 'YES' : 'NO'}. Lamport clock jumps to ${newClk}.`;
+      }
+    },
+
+    L17: {
+      title: 'Backpropagation Blame Flow & PageRank Vote Concentrator',
+      sliders: [
+        { key: 'helperA', label: 'Helper A Points', min: 1, max: 6, step: 1, val: 3 },
+        { key: 'round', label: 'PageRank Round', min: 1, max: 2, step: 1, val: 2 }
+      ],
+      draw(canvas, st) {
+        const { ctx, w, h, c } = setupCanvas(canvas, 250);
+        // Backprop credit assignment (A, B=0, C=1)
+        const total = st.helperA + 1;
+        const shareA = st.helperA / total;
+        const shareC = 1 / total;
+
+        roundBox(ctx, 20, 26, (w - 56) / 2, 185, 10, c.panel, c.accent);
+        ctx.fillStyle = c.accent;
+        ctx.font = '700 12px sans-serif';
+        ctx.fillText('Backprop Blame Share (1986)', 34, 52);
+        ctx.fillStyle = c.ink;
+        ctx.font = '12px monospace';
+        ctx.fillText(`Boss wrong total = ${st.helperA} + 0 + 1 = ${total}`, 34, 84);
+        ctx.fillText(`Helper A blame: ${st.helperA}/${total} (${(shareA * 100).toFixed(0)}%)`, 34, 112);
+        ctx.fillText(`Helper B blame: 0/${total} (0%)`, 34, 136);
+        ctx.fillText(`Helper C blame: 1/${total} (${(shareC * 100).toFixed(0)}%)`, 34, 160);
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px sans-serif';
+        ctx.fillText('Blame flows backward layer by layer.', 34, 190);
+
+        // PageRank (A->C, B->C, C->D, D->C)
+        const rx = 20 + (w - 56) / 2 + 16;
+        roundBox(ctx, rx, 26, (w - 56) / 2, 185, 10, c.panel, c.blue);
+        ctx.fillStyle = c.blue;
+        ctx.font = '700 12px sans-serif';
+        ctx.fillText(`PageRank Votes (Round ${st.round})`, rx + 14, 52);
+        ctx.fillStyle = c.ink;
+        ctx.font = '12px monospace';
+        if (st.round === 1) {
+          ctx.fillText('A=0  B=0  C=3  D=1', rx + 14, 92);
+          ctx.fillText('Winner: C (Slice House)', rx + 14, 122);
+        } else {
+          ctx.fillText('A=0  B=0  C=1  D=3', rx + 14, 92);
+          ctx.fillText('Winner: D (Raju!) — 1 big vote', rx + 14, 122);
+        }
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px sans-serif';
+        ctx.fillText('Who recommends you > how many.', rx + 14, 190);
+        return `Backprop: Helper A takes ${(shareA * 100).toFixed(0)}% blame. PageRank Round ${st.round}: ${st.round === 1 ? 'C=3, D=1' : 'D=3, C=1'}.`;
+      }
     }
   };
 
