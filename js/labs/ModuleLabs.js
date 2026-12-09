@@ -206,6 +206,189 @@
         });
         return `Selected: ${layers[st.layer].name} → ${st.err ? layers[st.layer].fail : layers[st.layer].ok}`;
       }
+    },
+
+    L06: {
+      title: 'CPU Timeslicing Scheduler & Process Memory Isolation',
+      sliders: [
+        { key: 'slice', label: 'Time Slice (ms)', min: 2, max: 20, step: 2, val: 6 },
+        { key: 'procs', label: 'Active Processes', min: 2, max: 5, step: 1, val: 4 }
+      ],
+      draw(canvas, st) {
+        const { ctx, w, h, c } = setupCanvas(canvas, 250);
+        const names = ['Chrome', 'VS Code', 'Spotify', 'Slack', 'Python'];
+        const cols = [c.accent, c.blue, c.green, c.amber, c.ink];
+        const active = names.slice(0, st.procs);
+
+        ctx.fillStyle = c.ink;
+        ctx.font = '700 13px sans-serif';
+        ctx.fillText(`Single-Core CPU Timeline (Quantum = ${st.slice} ms per turn)`, 20, 28);
+
+        const slots = 8;
+        const sw = (w - 40) / slots;
+        for (let i = 0; i < slots; i++) {
+          const pIdx = i % active.length;
+          const x = 20 + i * sw;
+          roundBox(ctx, x + 2, 46, sw - 4, 48, 6, c.panel, cols[pIdx]);
+          ctx.fillStyle = cols[pIdx];
+          ctx.font = '700 11px sans-serif';
+          ctx.fillText(active[pIdx], x + 8, 68);
+          ctx.fillStyle = c.muted;
+          ctx.font = '10px monospace';
+          ctx.fillText(`${i * st.slice}ms`, x + 8, 84);
+        }
+
+        ctx.fillStyle = c.ink;
+        ctx.font = '700 12px sans-serif';
+        ctx.fillText('Isolated RAM Regions (OS prevents cross-process access):', 20, 132);
+        const mw = (w - 40 - (active.length - 1) * 8) / active.length;
+        active.forEach((n, i) => {
+          const x = 20 + i * (mw + 8);
+          roundBox(ctx, x, 148, mw, 64, 8, c.bg, cols[i]);
+          ctx.fillStyle = cols[i];
+          ctx.font = '700 11px sans-serif';
+          ctx.fillText(`${n} RAM`, x + 8, 170);
+          ctx.fillStyle = c.muted;
+          ctx.font = '10px monospace';
+          ctx.fillText(`PID ${1200 + i * 73}`, x + 8, 190);
+        });
+        return `1 cycle across ${st.procs} processes takes ${st.procs * st.slice} ms. Each process gets isolated RAM; SIGKILL (kill -9) terminates immediately.`;
+      }
+    },
+
+    L07: {
+      title: 'Unix chmod Permission Bitmask Calculator (r=4, w=2, x=1)',
+      sliders: [
+        { key: 'owner', label: 'Owner (u)', min: 0, max: 7, step: 1, val: 7 },
+        { key: 'group', label: 'Group (g)', min: 0, max: 7, step: 1, val: 5 },
+        { key: 'other', label: 'Others (o)', min: 0, max: 7, step: 1, val: 4 }
+      ],
+      draw(canvas, st) {
+        const { ctx, w, h, c } = setupCanvas(canvas, 240);
+        const toRwx = (n) => ((n & 4) ? 'r' : '-') + ((n & 2) ? 'w' : '-') + ((n & 1) ? 'x' : '-');
+        const permStr = `-${toRwx(st.owner)}${toRwx(st.group)}${toRwx(st.other)}`;
+        const oct = `${st.owner}${st.group}${st.other}`;
+
+        ctx.fillStyle = c.ink;
+        ctx.font = '700 18px monospace';
+        ctx.fillText(`chmod ${oct} script.sh   →   ${permStr}`, 20, 42);
+
+        const groups = [
+          { title: 'Owner', val: st.owner, col: c.accent },
+          { title: 'Group', val: st.group, col: c.blue },
+          { title: 'Others', val: st.other, col: c.green }
+        ];
+        const gw = (w - 64) / 3;
+        groups.forEach((g, idx) => {
+          const x = 20 + idx * (gw + 12);
+          roundBox(ctx, x, 68, gw, 112, 10, c.panel, g.col);
+          ctx.fillStyle = g.col;
+          ctx.font = '700 13px sans-serif';
+          ctx.fillText(`${g.title} (${g.val})`, x + 12, 92);
+          ctx.fillStyle = c.ink;
+          ctx.font = '12px monospace';
+          ctx.fillText(`r (4): ${(g.val & 4) ? 'ON ' : 'OFF'}`, x + 12, 118);
+          ctx.fillText(`w (2): ${(g.val & 2) ? 'ON ' : 'OFF'}`, x + 12, 140);
+          ctx.fillText(`x (1): ${(g.val & 1) ? 'ON ' : 'OFF'}`, x + 12, 162);
+        });
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '12px sans-serif';
+        ctx.fillText('Note: Even with valid script content, OS blocks ./script.sh if x bit is 0!', 20, h - 22);
+        return `Numeric: ${oct} | Symbolic: ${permStr} | Owner executable: ${(st.owner & 1) ? 'YES' : 'NO (Permission denied)'}`;
+      }
+    },
+
+    L08: {
+      title: 'Compiler vs Interpreter vs JIT Execution Latency',
+      sliders: [
+        { key: 'runs', label: 'Program Runs', min: 1, max: 50, step: 1, val: 10 },
+        { key: 'lines', label: 'Code Lines', min: 50, max: 1000, step: 50, val: 200 }
+      ],
+      draw(canvas, st) {
+        const { ctx, w, h, c } = setupCanvas(canvas, 240);
+        // Model: Compiled = high compile once + tiny run each; Interpreted = 0 compile + high run each; JIT = medium warmup + fast run
+        const compTotal = st.lines * 0.4 + st.runs * (st.lines * 0.005);
+        const interpTotal = st.runs * (st.lines * 0.12);
+        const jitTotal = st.lines * 0.12 + st.runs * (st.lines * 0.025);
+        const maxV = Math.max(compTotal, interpTotal, jitTotal, 10);
+        const bw = w - 190;
+
+        const rows = [
+          { name: 'Compiled (C)', val: compTotal, col: c.green },
+          { name: 'JIT (V8 / PyPy)', val: jitTotal, col: c.blue },
+          { name: 'Interpreted (CPython)', val: interpTotal, col: c.accent }
+        ];
+        ctx.fillStyle = c.ink;
+        ctx.font = '700 13px sans-serif';
+        ctx.fillText(`Total Time across ${st.runs} executions (${st.lines} lines)`, 20, 30);
+
+        rows.forEach((r, i) => {
+          const y = 56 + i * 48;
+          ctx.fillStyle = c.ink;
+          ctx.font = '600 12px monospace';
+          ctx.fillText(r.name, 20, y + 18);
+          roundBox(ctx, 175, y, bw, 26, 6, c.panel, c.grid);
+          roundBox(ctx, 175, y, Math.max(10, (r.val / maxV) * bw), 26, 6, r.col, null);
+          ctx.fillStyle = c.ink;
+          ctx.fillText(`${r.val.toFixed(1)} ms`, 183, y + 18);
+        });
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px sans-serif';
+        ctx.fillText('1972 (C): machine time scarce → compile once. 1989 (Python): developer time scarce → interpret line-by-line.', 20, h - 22);
+        return `Across ${st.runs} runs: Compiled=${compTotal.toFixed(1)}ms, JIT=${jitTotal.toFixed(1)}ms, Interpreted=${interpTotal.toFixed(1)}ms.`;
+      }
+    },
+
+    L09: {
+      title: '8-Bit Binary ↔ Decimal ↔ Hex & RGB Pixel Lab',
+      sliders: [
+        { key: 'val', label: '8-bit Value', min: 0, max: 256, step: 1, val: 25 },
+        { key: 'green', label: 'Pixel Green', min: 0, max: 255, step: 5, val: 120 }
+      ],
+      draw(canvas, st) {
+        const { ctx, w, h, c } = setupCanvas(canvas, 250);
+        const overflow = st.val === 256;
+        const wrapped = st.val % 256;
+        const bin = wrapped.toString(2).padStart(8, '0');
+        const hex = wrapped.toString(16).toUpperCase().padStart(2, '0');
+        const hi = bin.slice(0, 4), lo = bin.slice(4);
+
+        ctx.fillStyle = c.ink;
+        ctx.font = '700 15px monospace';
+        ctx.fillText(`Decimal: ${st.val}${overflow ? ' → OVERFLOW (8-bit wraps to 0!)' : ''}   |   Hex: 0x${hex}`, 20, 36);
+
+        // 8 bit boxes (2 nibbles)
+        const boxW = Math.min(48, (w - 80) / 8);
+        for (let i = 0; i < 8; i++) {
+          const x = 20 + i * (boxW + 4) + (i >= 4 ? 14 : 0);
+          const bit = bin[i];
+          roundBox(ctx, x, 58, boxW, 48, 6, bit === '1' ? c.accent : c.panel, c.grid);
+          ctx.fillStyle = bit === '1' ? '#FFF' : c.ink;
+          ctx.font = '700 16px monospace';
+          ctx.fillText(bit, x + boxW / 2 - 5, 86);
+          ctx.fillStyle = c.muted;
+          ctx.font = '10px monospace';
+          ctx.fillText(Math.pow(2, 7 - i), x + 6, 122);
+        }
+
+        // Nibble hex labels
+        ctx.fillStyle = c.blue;
+        ctx.font = '700 12px monospace';
+        ctx.fillText(`Nibble 1: ${hi} = 0x${hex[0]}`, 20, 148);
+        ctx.fillText(`Nibble 2: ${lo} = 0x${hex[1]}`, 200, 148);
+
+        // RGB Pixel preview
+        const pxCol = `rgb(${wrapped}, ${st.green}, 180)`;
+        roundBox(ctx, 20, 168, 56, 56, 8, pxCol, c.ink);
+        ctx.fillStyle = c.ink;
+        ctx.font = '600 12px monospace';
+        ctx.fillText(`RGB(${wrapped}, ${st.green}, 180) = #${hex}${st.green.toString(16).toUpperCase().padStart(2, '0')}B4`, 90, 192);
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px sans-serif';
+        ctx.fillText('1 byte = 2 nibbles = 2 hex digits (3 bytes per RGB pixel)', 90, 214);
+        return `Value ${wrapped}₁₀ = ${bin}₂ = 0x${hex}₁₆. ${overflow ? '8-bit overflow: 256 needs 9 bits so 8 bits wrap to 00000000!' : ''}`;
+      }
     }
   };
 
