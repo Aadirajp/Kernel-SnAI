@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cream" data-font="sans" data-scale="standard">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kernel — System &amp; AI Essentials · Interactive Exam Portal</title>
+  <meta name="description" content="Zero-build interactive learning and exam preparation portal for 03 System & AI Essentials (Lectures 2–22).">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Sticky Topbar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle syllabus sidebar">☰</button>
+      <button type="button" class="brand-btn" id="brand-home-btn" title="Return to Kernel Homepage">
+        <span class="brand-mark">K_</span>
+        <span class="brand-text">
+          <span class="brand-name">Kernel</span>
+          <span class="brand-sub">03 System &amp; AI Essentials</span>
+        </span>
+      </button>
+    </div>
+
+    <div class="topbar-right">
+      <button type="button" class="pill-btn" id="open-vault-btn" title="Formula & Concept Vault">
+        <span>Σ</span><span class="hide-sm">Vault</span>
+      </button>
+      <button type="button" class="pill-btn" id="open-quiz-btn" title="Customizable Quiz Builder">
+        <span>📝</span><span class="hide-sm">Quiz</span>
+      </button>
+      <button type="button" class="pill-btn primary" id="open-tutor-btn" title="Ask Groq AI S&AI Tutor">
+        <span>✦</span><span class="hide-sm">AI Tutor</span>
+      </button>
+
+      <!-- Segmented Theme Switcher -->
+      <div class="theme-seg" role="group" aria-label="Theme switcher">
+        <button type="button" data-set-theme="light">Light</button>
+        <button type="button" data-set-theme="cream" class="active">Cream</button>
+        <button type="button" data-set-theme="dark">Noir</button>
+      </div>
+
+      <!-- Aa Typography Popover -->
+      <div class="aa-wrap">
+        <button type="button" class="icon-btn" id="aa-btn" aria-label="Reading preferences">Aa</button>
+        <div class="aa-popover" id="aa-popover">
+          <div class="aa-group">
+            <div class="aa-label">Font Family</div>
+            <div class="aa-options">
+              <button type="button" data-set-font="sans" class="active">Modern Sans</button>
+              <button type="button" data-set-font="serif">Academic Serif</button>
+            </div>
+          </div>
+          <div class="aa-group">
+            <div class="aa-label">Text Scale</div>
+            <div class="aa-options three">
+              <button type="button" data-set-scale="compact">Compact</button>
+              <button type="button" data-set-scale="standard" class="active">Standard</button>
+              <button type="button" data-set-scale="comfortable">Comfort</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- PART 1: ANIMATED S&AI HOMEPAGE -->
+  <main id="home-view" class="home-view">
+    <section class="hero-section">
+      <canvas id="hero-canvas" class="hero-canvas"></canvas>
+      <div id="floating-concepts" class="floating-concepts"></div>
+
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <div class="hero-badge">NST PUNE / ADYPU · SEM 1 END-SEM PORTAL</div>
+          <h1 class="hero-title">From <em>Operating Systems</em> to <em>Software 3.0</em> — built for intuition.</h1>
+          <p class="hero-subtitle">
+            All 21 syllabus modules (Lectures 2–22) mapped 1:1 from your course decks—with trace tables, live Canvas simulators, last-20-min cram sheets, 126 exam MCQs, and a crisp Groq AI tutor.
+          </p>
+
+          <div class="hero-ctas">
+            <button type="button" class="cta-btn primary" id="hero-explore-btn">Explore All Modules →</button>
+            <button type="button" class="cta-btn" id="hero-tutor-btn">✦ Ask AI S&amp;AI Tutor</button>
+            <button type="button" class="cta-btn" id="hero-vault-btn">Σ Open Formula &amp; Concept Vault</button>
+          </div>
+
+          <div class="hero-stats" id="hero-stats">
+            <span><strong>21</strong> Syllabus Modules</span>
+            <span><strong>126</strong> Offline Exam MCQs</span>
+            <span><strong>21</strong> Interactive Canvas Labs</span>
+            <span id="hero-mastery-stat"><strong>0%</strong> Mastery Tracked</span>
+          </div>
+
+          <div class="subject-pills" id="subject-pills"></div>
+        </div>
+
+        <div class="hero-card" id="hero-widget-root"></div>
+      </div>
+    </section>
+
+    <section class="roadmap-section" id="roadmap-section">
+      <div class="section-head">
+        <div>
+          <h2>Syllabus Part Roadmap</h2>
+          <p>Jump straight to any lecture unit or track your quiz accuracy and weak topics automatically.</p>
+        </div>
+        <button type="button" class="pill-btn primary" id="roadmap-quiz-btn">📝 Launch Mixed Syllabus Quiz</button>
+      </div>
+      <div id="roadmap-container"></div>
+    </section>
+  </main>
+
+  <!-- PART 2: MODULE WORKSPACE VIEW -->
+  <div id="workspace-view" class="workspace-view">
+    <aside class="sidebar" id="sidebar">
+      <input type="search" class="sidebar-search" id="sidebar-search" placeholder="Filter lectures or topics...">
+      <div id="sidebar-nav"></div>
+    </aside>
+
+    <section class="main-stage" id="main-stage"></section>
+  </div>
+
+  <!-- FORMULA & CONCEPT VAULT MODAL -->
+  <div class="modal-backdrop" id="vault-modal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Σ Formula, Command &amp; Concept Vault</h2>
+        <button type="button" class="icon-btn" id="close-vault-btn">✕</button>
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label for="vault-search">Search formulas, CLI/Git commands, papers, or PDFs</label>
+          <input type="search" id="vault-search" placeholder="e.g. chmod, Lamport, Perplexity, 0.9^N, IPv4...">
+        </div>
+      </div>
+      <div id="vault-content"></div>
+    </div>
+  </div>
+
+  <!-- QUIZ BUILDER MODAL -->
+  <div class="modal-backdrop" id="quiz-modal" aria-hidden="true">
+    <div class="modal-card" id="quiz-modal-card"></div>
+  </div>
+
+  <!-- GROQ AI TUTOR SLIDE-OVER DRAWER -->
+  <aside class="tutor-drawer" id="tutor-drawer" aria-label="Groq AI S&AI Tutor"></aside>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Zero-build static scripts -->
+  <script src="data/modules-part1.js"></script>
+  <script src="data/modules-part2.js"></script>
+  <script src="data/modules-part3.js"></script>
+  <script src="data/modules.js"></script>
+  <script src="data/quiz-bank.js"></script>
+  <script src="js/hero/HeroCanvas.js"></script>
+  <script src="js/hero/FloatingConcepts.js"></script>
+  <script src="js/hero/InteractiveAiWidget.js"></script>
+  <script src="js/labs/ModuleLabs.js"></script>
+  <script src="js/tutor/GroqTutor.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
