@@ -968,5 +968,159 @@ window.SAI_MODULES_PART1 = [
       limits: 'New files never have `x` bit set by default; empty `PATH` breaks bare commands unless full path (`/bin/ls`) is given.',
       checklist: ['Convert rwx ↔ 3-digit octal', 'Know chmod vs chown', 'Trace PATH lookup & which', 'Know Python os module role']
     }
+  },
+  {
+    id: 'L08',
+    lectureLabel: 'Lecture 8',
+    part: 'Part I',
+    partTitle: 'Computer Systems & OS Foundations',
+    title: 'Computer Software: Compilers and Interpreters',
+    topics: ['Compiler', 'Interpreter'],
+    pdfLink: './pdfs/L08-Computer-Software-Compilers-and-Interpreters.pdf',
+    sourceDeck: '7th - Computer Software - Compilers and Interpreters.pdf',
+    analogy: 'A Compiler is like translating an entire novel into Japanese once, printing the book, and letting readers read it instantly forever. An Interpreter is like hiring a live translator who translates one sentence at a time every single time you re-read the book.',
+    deepDive: [
+      {
+        heading: 'What the CPU Understands & Grace Hopper’s Translation Insight',
+        body: 'No matter whether you code in Python, JavaScript, or C, **the CPU only understands binary machine code** (`add these`, `move this`, `jump to address`). Every program ends up as binary on a CPU—the only question is **when** and **who** translates it.',
+        bullets: [
+          '**Grace Hopper’s Breakthrough:** People initially told Rear Admiral Grace Hopper that programming closer to English with automatic translation was impossible—she proved them wrong by pioneering compilation.',
+          '**Two Programs Running Python:** When you run `python3 hello.py`, two programs are involved: `/usr/bin/python3` (the compiled interpreter sitting on disk) and `hello.py` (your script).'
+        ],
+        takeaway: 'Translation ALWAYS happens before CPU execution; compilers and interpreters differ only in *when*.'
+      },
+      {
+        heading: 'The Compiled Path (C) vs. The Interpreted Path (Python)',
+        body: 'Compare how source code reaches the CPU in both models:',
+        bullets: [
+          '**Compiled Path (e.g., C):** (1) Write source code → (2) Compiler translates the **entire** source file ahead of time → (3) Outputs a standalone **binary executable** (non-human-readable machine code; inspecting it shows binary symbols) → (4) CPU executes the binary directly. Translated once; runs fast forever.',
+          '**Interpreted Path (e.g., Python):** (1) Source file stays human-readable → (2) Interpreter reads line 1 and translates it → (3) CPU executes line 1 immediately → (4) Repeat for line 2, 3... on **every single run**.',
+          '**Hopper’s Wires & Speed Gap:** Light/electricity travels ~**30 cm per nanosecond**. In class, C ran a task in **0.001 s** while Python took **0.1 s**—a difference of **100,000,000 nanoseconds** (~30,000 km of wire, ¾ around Earth!).',
+          '**Why Both Exist (1972 vs 1989):** In **1972**, computer/machine time was scarce and expensive while programmers were cheap → Dennis Ritchie built **C** (compiled speed). By **1989**, hardware had become cheap while programmer time was expensive → Guido van Rossum built **Python** (human productivity).'
+        ],
+        takeaway: 'C (1972) optimizes scarce machine time; Python (1989) optimizes scarce human developer time.'
+      },
+      {
+        heading: 'Deep Dive: Bootstrap Problem, JIT (`V8` / `PyPy`), and Linking',
+        body: 'The lecture’s Deep Dive explains three foundational systems concepts that bridge theory and real runtimes:',
+        bullets: [
+          '**The Bootstrap Problem:** Python cannot interpret itself before an interpreter exists on the machine. Something already compiled natively to machine code must run underneath—**C** fills that role, which is why the reference Python interpreter is called **CPython**.',
+          '**Language vs. Implementation:** Python is a specification; **CPython** (written in C) and **PyPy** (written in Python itself using JIT) are two separate implementations of the same language.',
+          '**Just-In-Time (JIT) Compilation:** Engines like JavaScript’s **V8** (Chrome & Node.js) and **PyPy** start by interpreting for fast launch, then compile frequently executed ("hot") code to native binary on the fly—making interpreted languages fast enough for complex web apps.',
+          '**Static vs. Dynamic Linking:** **Static linking** embeds all libraries inside one larger, self-contained binary that never breaks if external files change. **Dynamic linking** creates smaller binaries sharing system libraries—which saves space, though deleting a shared library can break several programs at once.'
+        ],
+        takeaway: 'CPython solves the bootstrap problem using C; V8 & PyPy use JIT to combine startup speed with compiled hot loops.'
+      }
+    ],
+    formulas: [
+      {
+        name: 'The Translation Law (Machine Code Constraint)',
+        expr: 'High-Level Source → [Compiler (ahead-of-time) OR Interpreter (line-by-line) OR JIT (hybrid)] → CPU Machine Code',
+        symbols: [
+          'Machine Code: raw binary patterns the CPU chip natively executes',
+          'Compiler: translates entire source file into a binary executable once before execution (e.g. C)',
+          'Interpreter: translates & runs source code line-by-line during execution (e.g. CPython)',
+          'JIT (Just-In-Time): starts interpreting, compiles hot code to native binary on the fly (V8, PyPy)',
+          'Bootstrap Problem: CPython is written in compiled C because Python needs an already-running engine'
+        ],
+        whenToUse: [
+          'Compiled (C): when raw CPU speed/machine time matters most (OS kernels, interpreters, games).',
+          'Interpreted (Python): when programmer speed, rapid iteration, and readability matter most.'
+        ],
+        whenNotToUse: [
+          'Never claim Python runs without binary translation—every program ends up as CPU binary; only *when* and *who* translates differs.'
+        ],
+        whyItWorks: 'Grace Hopper pioneered translation so humans write readable code; 1972 C optimized scarce hardware time, while 1989 Python optimized expensive developer time.'
+      }
+    ],
+    visualSvg: `<svg viewBox="0 0 720 175" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="10" width="700" height="155" rx="12" fill="var(--svg-panel)" stroke="var(--svg-grid)"/>
+      <text x="28" y="36" fill="var(--svg-green)" font-size="12" font-weight="700">COMPILED PATH (e.g., C — Translate once ahead of time)</text>
+      <rect x="28" y="46" width="130" height="36" rx="7" fill="var(--svg-bg)" stroke="var(--svg-grid)"/>
+      <text x="93" y="69" text-anchor="middle" fill="var(--svg-ink)" font-size="11">Source (app.c)</text>
+      <path d="M162 64 L196 64" stroke="var(--svg-green)" stroke-width="2"/>
+      <rect x="200" y="46" width="145" height="36" rx="7" fill="var(--svg-bg)" stroke="var(--svg-green)"/>
+      <text x="272" y="69" text-anchor="middle" fill="var(--svg-green)" font-size="11" font-weight="700">Compiler (once)</text>
+      <path d="M349 64 L383 64" stroke="var(--svg-green)" stroke-width="2"/>
+      <rect x="387" y="46" width="135" height="36" rx="7" fill="var(--svg-bg)" stroke="var(--svg-grid)"/>
+      <text x="454" y="69" text-anchor="middle" fill="var(--svg-ink)" font-size="11">Binary Output</text>
+      <path d="M526 64 L560 64" stroke="var(--svg-green)" stroke-width="2"/>
+      <rect x="564" y="46" width="128" height="36" rx="7" fill="var(--svg-bg)" stroke="var(--svg-green)"/>
+      <text x="628" y="69" text-anchor="middle" fill="var(--svg-ink)" font-size="11">CPU runs directly</text>
+
+      <text x="28" y="106" fill="var(--svg-accent)" font-size="12" font-weight="700">INTERPRETED PATH (e.g., Python — Translate every run, line by line)</text>
+      <rect x="28" y="116" width="150" height="36" rx="7" fill="var(--svg-bg)" stroke="var(--svg-grid)"/>
+      <text x="103" y="139" text-anchor="middle" fill="var(--svg-ink)" font-size="11">Script (hello.py)</text>
+      <path d="M182 134 L220 134" stroke="var(--svg-accent)" stroke-width="2"/>
+      <rect x="224" y="116" width="225" height="36" rx="7" fill="var(--svg-bg)" stroke="var(--svg-accent)"/>
+      <text x="336" y="139" text-anchor="middle" fill="var(--svg-accent)" font-size="11" font-weight="700">Interpreter (/usr/bin/python3)</text>
+      <path d="M453 134 L490 134" stroke="var(--svg-accent)" stroke-width="2"/>
+      <rect x="494" y="116" width="198" height="36" rx="7" fill="var(--svg-bg)" stroke="var(--svg-accent)"/>
+      <text x="593" y="139" text-anchor="middle" fill="var(--svg-ink)" font-size="11">Translates &amp; runs line 1, 2...</text>
+    </svg>`,
+    traceTable: {
+      caption: 'Compiler vs Interpreter vs JIT (from Lecture 8)',
+      headers: ['Dimension', 'Compiler (C)', 'Interpreter (CPython)', 'JIT (V8 / PyPy)'],
+      rows: [
+        ['When translated', 'Ahead of time, once', 'On the fly, every run, line by line', 'Interprets first, compiles hot code live'],
+        ['Runtime speed', 'Fastest (e.g. 0.001 s)', 'Slower (~0.1 s for same task)', 'Near-compiled on hot loops'],
+        ['Files involved', 'Produces standalone binary', 'Two programs: `python3` + `hello.py`', 'Runtime engine + source'],
+        ['Historical driver', '1972: machine time was scarce', '1989: human developer time is scarce', 'Modern web/runtime balance']
+      ]
+    },
+    workedExample: {
+      title: 'The Bootstrap Problem & Why CPython Has "C" in Its Name',
+      prompt: 'When you run `python3 hello.py`, how many programs are running, and why couldn’t Python originally be written solely in Python?',
+      hint: 'Think: what translates Python before Python exists?',
+      steps: [
+        'Running `python3 hello.py` involves TWO programs: `/usr/bin/python3` (the compiled interpreter) and `hello.py` (your script).',
+        'Python cannot interpret itself before an interpreter exists on the machine.',
+        'Something already compiled to native CPU machine code must sit underneath—C fills that role, so the reference implementation is called CPython.',
+        'Once an ecosystem exists, alternative implementations like PyPy (written in Python with JIT) can also implement the Python specification.'
+      ],
+      solution: 'Two programs run (`python3` + `hello.py`); CPython is written in compiled C to solve the bootstrap problem.',
+      sanityCheck: 'Language specification (Python) ≠ implementation (CPython, PyPy).'
+    },
+    practiceProblems: [
+      {
+        tier: 'Basic Concept',
+        prompt: 'True or False: An interpreted Python script never turns into binary machine code on the CPU.',
+        hint: 'What is the ONLY thing a CPU chip actually understands?',
+        steps: ['CPUs only understand binary machine code instructions.', 'Every program—C, Python, or JavaScript—ends up as binary on the CPU.', 'The only difference is *when* translation happens (before running vs while running).'],
+        solution: 'False. All programs execute as binary machine code on the CPU; an interpreter performs that translation dynamically during execution.',
+        sanityCheck: 'Grace Hopper’s insight: translation always happens between human code and CPU instructions.'
+      },
+      {
+        tier: 'Standard Exam Problem',
+        prompt: 'In the lecture benchmark, C took 0.001 s and Python took 0.1 s. Using Grace Hopper’s 30 cm = 1 nanosecond wire analogy, how much extra time (and equivalent light-distance) did Python spend?',
+        hint: '0.1 s − 0.001 s ≈ 0.1 s = 100,000,000 ns.',
+        steps: ['Difference ≈ 0.1 s = 100,000,000 nanoseconds.', '100 million × 30 cm = 30,000 km (¾ of the way around Earth).', 'That extra time goes into reading, interpreting, and executing line by line on every run.'],
+        solution: '~100,000,000 nanoseconds (~30,000 km of Hopper’s light-nanosecond wire) spent translating dynamically.',
+        sanityCheck: 'Remember: 1 nanosecond ≈ 30 cm (about 1 foot) at the speed of light.'
+      },
+      {
+        tier: 'Multi-Concept / Tricky',
+        prompt: 'Compare Static vs Dynamic Linking and explain how JavaScript’s V8 engine blurs the compiler/interpreter line.',
+        hint: 'Self-contained binary vs shared libraries; JIT compilation.',
+        steps: ['Static linking bundles libraries inside the binary (larger file, self-contained, won’t break if system libs change).', 'Dynamic linking keeps the binary small by sharing system libraries (deleting a shared lib can break multiple apps).', 'V8 uses JIT (Just-In-Time) compilation: starts interpreting JS immediately, then compiles frequently executed functions to native machine code on the fly.'],
+        solution: 'Static linking embeds libraries; dynamic linking shares them. V8 uses JIT to get fast startup plus compiled speed on hot paths.',
+        sanityCheck: 'PyPy uses JIT for Python just like V8 does for JavaScript.'
+      }
+    ],
+    traps: [
+      'Believing compiled vs interpreted is "good vs bad" — C optimizes machine time (1972) while Python optimizes human time (1989).',
+      'Confusing Python (the language specification) with CPython (the C-based interpreter).',
+      'Forgetting that V8 (Chrome/Node.js) and PyPy use JIT compilation rather than pure line-by-line interpretation.'
+    ],
+    cram: {
+      intuition: 'CPUs only run binary; compilers translate once ahead-of-time, interpreters translate live per run, and JIT compiles hot paths dynamically.',
+      keyRules: [
+        'Compiler (C): fast runtime, translates once into binary output.',
+        'Interpreter (`python3`): translates line-by-line every run; `python3 hello.py` runs 2 programs.',
+        'Bootstrap Problem: CPython is written in C; PyPy & V8 use JIT; Static vs Dynamic linking.'
+      ],
+      limits: 'Dynamic linking saves disk space but breaks apps if shared libraries go missing.',
+      checklist: ['Contrast Compiler vs Interpreter', 'Explain 1972 C vs 1989 Python', 'Explain Bootstrap & CPython/PyPy', 'Define JIT & Static/Dynamic linking']
+    }
   }
 ];
