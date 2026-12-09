@@ -987,5 +987,166 @@ window.SAI_MODULES_PART3 = [
       limits: 'Labels are expensive ($14.3B Scale AI); RL struggles with delayed credit assignment.',
       checklist: ['Draw 5 concentric AI rings', 'Distinguish 4 learning types', 'Explain Overfitting & Shortcuts', 'Contrast Model/Product/Agent']
     }
+  },
+  {
+    id: 'L22',
+    lectureLabel: 'Lecture 22',
+    part: 'Part IV',
+    partTitle: 'Modern LLMs, Evaluation & AI Systems',
+    title: 'From LLM to Harness (Software 3.0)',
+    topics: ['Making the Model Answer: Prompting, Context and RAG', 'Making the Model Act: Tools, Agents and MCP', 'Building the Harness'],
+    pdfLink: './pdfs/L22-From-LLM-to-Harness.pdf',
+    sourceDeck: '17th - From LLM to Harness (Software 3.0).pdf',
+    analogy: 'An LLM alone is like a brilliant car engine sitting on a garage floor—powerful, yet it stops after emitting one burst of text. The Harness (prompts, RAG library lookup, tools, MCP connectors, verification loops, and guardrails) is the steering wheel, wheels, and brakes that turn the engine into a drivable car (an Agent)!',
+    deepDive: [
+      {
+        heading: 'Making the Model Answer: Two Failure Gaps & The Cheapest-First Ladder',
+        body: 'When you ask a chatbot about your college’s attendance rules and it answers wrongly, **name the gap before fixing anything**:',
+        bullets: [
+          '**Knowledge Gap vs. Behaviour Gap:** **Knowledge Gap** = it doesn’t know (college rules, last week’s news, private files) → **give it the facts**. **Behaviour Gap** = it knows, yet replies in the wrong format, tone, or length → **show it what you want**.',
+          '**Weights vs. Context Window:** Knowledge in **weights** is permanent yet frozen at cutoff and blurry (like JEE prep in your head); text in the **context window** is temporary, updatable, and exact (like open-book notes in front of you!).',
+          '**Three Techniques, Cheapest First:** `1. Prompting` (minutes) → `2. Context Engineering` (hours) → `3. RAG` (days). Start cheapest; escalate only when needed.',
+          '**Prompting’s 5 Moves:** (1) Be specific, (2) Give a role & audience, (3) Show 2–3 input→output examples, (4) State exact format (`5 bullets under 80 words`), (5) Don’t leave choices for the model to guess (`"write about climate change"` → `"You are a science teacher. In 5 bullets under 80 words, explain to Class 8 students how climate change affects the monsoon..."`).',
+          '**Context Engineering:** The context window holds far more than your prompt—**System prompt + chat history + examples + documents + tool descriptions + tool results + current question**.'
+        ],
+        takeaway: 'Diagnose Knowledge vs Behaviour gap first, then climb Cheapest-First: Prompting → Context Engineering → RAG.'
+      },
+      {
+        heading: 'RAG (Retrieval-Augmented Generation): The Library Pipeline',
+        body: 'Suppose a student asks about your college’s **180-page academic regulations**. Retraining is slow/costly/blurry; pasting all 180 pages is expensive/slow and gets **"lost in the middle"**. **RAG** fetches only the exact right page:',
+        bullets: [
+          '**Phase 1 — Setup the Library (Once in Advance):** Collect documents → cut into small chunks → shelve/index them by meaning (embeddings).',
+          '**Phase 2 — Answer Every Question:** User asks *"Will my days in hospital count towards attendance?"* → semantic search grabs **top 3 matching chunks** (e.g. **Section 7.2, p.46**: *"Up to 10 days of medical leave count toward attendance with a doctor’s certificate within 7 days"*) → prompt instructs model: *"Answer using only the text below. If not there, say you don’t know."* → crisp grounded reply!'
+        ],
+        takeaway: 'RAG turns a static model into an accurate open-book assistant over private/large PDFs without retraining.'
+      },
+      {
+        heading: 'Making the Model Act: Chatbot vs. Agent, ReAct Loop, Tools & MCP',
+        body: 'A chatbot can *explain* how to book a train ticket on IRCTC and stop; an **Agent** can *actually book it* by running tools in a loop:',
+        bullets: [
+          '**ReAct Loop (`Reasoning + Acting`):** **`1. Think`** (plan next step) → **`2. Act`** (call a tool) → **`3. Observe`** (read tool output) → **`Repeat`** until goal completes.',
+          '**2030 Commonwealth Games Weather Trace:** Goal: *"Weather in host city of 2030 CWG?"* → Think "need city" → Act `search(...)` → Observe `Ahmedabad` → Think "get weather" → Act `weather("Ahmedabad")` → Observe `31°C, sunny` → Final Answer.',
+          '**MCP (Model Context Protocol):** Standardized protocol letting harnesses plug cleanly into external tools, files, APIs, and data sources.',
+          '**Workflow vs. Agent:** In a **Workflow**, steps are fixed in advance (`summarise → translate → email` — predictable, cheap, easy to debug, e.g., daily 6pm email summary or Monday attendance reports). In an **Agent**, the **model chooses steps dynamically** (flexible for researching new topics or fixing a failing test, yet harder to predict).'
+        ],
+        takeaway: 'ReAct = Think → Act → Observe → Repeat; start with deterministic Workflows before reaching for autonomous Agents.'
+      },
+      {
+        heading: 'When Agents Fail (`p^N`) & Building the Harness (Software 3.0)',
+        body: 'Even if each step succeeds **90%** of the time, errors compound exponentially because a multi-step run succeeds **only if every single step succeeds (`P = p^N`)**:',
+        bullets: [
+          '**The `0.9^N` Collapse:** `1` step = **`90%`**, `3` steps = **`73%`**, `5` steps = **`59%`**, `10` steps = **`35%`**, `20` steps = **`12%`**! Two ways out: **(1) use fewer steps** and **(2) verify/check every step**.',
+          '**Building the Harness (`Agent = Model + Harness`):** Two coding apps using the *same* LLM behave completely differently—one only explains a bug fix, while the other edits code and runs tests because of its **Harness**. *"If you’re not the model, you’re the harness."* Like an engine vs. a complete car!'
+        ],
+        takeaway: 'Software 3.0 isn’t just prompts—engineering reliable AI means building the **Harness** (context, RAG, tools/MCP, step limits, and verification).'
+      }
+    ],
+    formulas: [
+      {
+        name: 'The Harness Equation & Agent Compound Reliability Law',
+        expr: 'Agent = Model + Harness   |   P(full run right) = pᴺ   |   ReAct Loop: Think → Act (Tool) → Observe → Repeat',
+        symbols: [
+          'Knowledge Gap vs Behaviour Gap: "Doesn’t know" (fix: give facts via Context/RAG) vs "Acts wrong format/tone" (fix: Prompting)',
+          'Cheapest-First Ladder: 1. Prompting (minutes) → 2. Context Engineering (hours) → 3. RAG (days)',
+          'RAG Pipeline: Chunk docs → Embed/Index by meaning → Search top-K relevant chunks → Ground answer',
+          'ReAct (Reasoning + Acting): Think → Act (call tool/MCP) → Observe result → Repeat until goal met',
+          'Workflow vs Agent: Workflow = fixed steps in advance (predictable); Agent = model picks steps dynamically',
+          'pᴺ Reliability Trap: At p = 90% per step, 1 step = 90%, 3 steps = 73%, 5 steps = 59%, 10 steps = 35%, 20 steps = 12%!'
+        ],
+        whenToUse: [
+          'Diagnosing why an AI failed (Knowledge Gap vs Behaviour Gap) before picking Prompting, Context, or RAG.',
+          'Deciding between a fixed Workflow (daily 6pm email summary) vs an Agent (researching or fixing a failing test).'
+        ],
+        whenNotToUse: [
+          'Never build an open-ended 20-step Agent when a deterministic 3-step Workflow solves the job cheaper and more reliably.'
+        ],
+        whyItWorks: 'Grounding answers in retrieved RAG chunks bridges the Knowledge Gap without retraining, while keeping steps small and verified defeats the `p^N` reliability collapse.'
+      }
+    ],
+    visualSvg: `<svg viewBox="0 0 720 180" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="10" width="700" height="160" rx="12" fill="var(--svg-panel)" stroke="var(--svg-grid)"/>
+      <text x="360" y="32" text-anchor="middle" fill="var(--svg-ink)" font-size="12" font-weight="700">AGENT = MODEL + HARNESS (Software 3.0)</text>
+      <rect x="26" y="48" width="205" height="96" rx="10" fill="var(--svg-bg)" stroke="var(--svg-blue)" stroke-width="2"/>
+      <text x="128" y="70" text-anchor="middle" fill="var(--svg-blue)" font-size="12" font-weight="700">1. Make It Answer</text>
+      <text x="128" y="90" text-anchor="middle" fill="var(--svg-ink)" font-size="10">Prompting (5 moves)</text>
+      <text x="128" y="106" text-anchor="middle" fill="var(--svg-ink)" font-size="10">Context Window</text>
+      <text x="128" y="122" text-anchor="middle" fill="var(--svg-ink)" font-size="10">RAG (Chunk → Top-K)</text>
+      <path d="M235 96 L262 96" stroke="var(--svg-ink)" stroke-width="2"/>
+      <rect x="266" y="48" width="205" height="96" rx="10" fill="var(--svg-bg)" stroke="var(--svg-accent)" stroke-width="2"/>
+      <text x="368" y="70" text-anchor="middle" fill="var(--svg-accent)" font-size="12" font-weight="700">2. Make It Act (ReAct)</text>
+      <text x="368" y="90" text-anchor="middle" fill="var(--svg-ink)" font-size="10">Think → Act → Observe</text>
+      <text x="368" y="106" text-anchor="middle" fill="var(--svg-ink)" font-size="10">Tools + MCP Connectors</text>
+      <text x="368" y="122" text-anchor="middle" fill="var(--svg-muted)" font-size="10">IRCTC / Search / Weather</text>
+      <path d="M475 96 L502 96" stroke="var(--svg-ink)" stroke-width="2"/>
+      <rect x="506" y="48" width="188" height="96" rx="10" fill="var(--svg-bg)" stroke="var(--svg-green)" stroke-width="2"/>
+      <text x="600" y="70" text-anchor="middle" fill="var(--svg-green)" font-size="12" font-weight="700">3. Guard &amp; Verify</text>
+      <text x="600" y="90" text-anchor="middle" fill="var(--svg-ink)" font-size="10">Beat p^N failure:</text>
+      <text x="600" y="106" text-anchor="middle" fill="var(--svg-ink)" font-size="10">Fewer steps + check each</text>
+      <text x="600" y="122" text-anchor="middle" fill="var(--svg-green)" font-size="10">0.9^10 = 35% vs 0.9^1 = 90%</text>
+      <text x="360" y="160" text-anchor="middle" fill="var(--svg-muted)" font-size="10">"If you're not the model, you're the harness." — Start with Prompting → Context → RAG before fine-tuning.</text>
+    </svg>`,
+    traceTable: {
+      caption: 'Cheapest-First Engineering Ladder & Workflow vs Agent Guide',
+      headers: ['Technique / Pattern', 'Effort & Role', 'Concrete Example from Lecture'],
+      rows: [
+        ['1. Prompting (5 Moves)', 'Minutes · Fixes Behaviour Gap', 'Specificity, Role/Audience, Few-shot Examples, Format ("5 bullets <80w")'],
+        ['2. Context Engineering', 'Hours · Shapes Context Window', 'System prompt + chat + examples + docs + tool descriptions/results'],
+        ['3. RAG Pipeline', 'Days · Fixes Knowledge Gap', '180-page regulations → chunk → search top-3 → Section 7.2 (10 days medical leave)'],
+        ['Workflow vs Agent', 'Fixed Steps vs Dynamic Loop', 'Workflow: 6pm email summary; Agent: fix failing test / multi-hop search+weather']
+      ]
+    },
+    workedExample: {
+      title: 'Tracing RAG + Multi-Step ReAct Agent + Calculating `p^N` Collapse',
+      prompt: '(a) A user asks: "What’s the weather in the city hosting the 2030 Commonwealth Games?" Trace the ReAct Agent steps. (b) If each tool step succeeds 90% of the time, what is the chance a 10-step vs 20-step agent finishes error-free?',
+      hint: 'ReAct alternates Think → Act → Observe; multiply probabilities `0.9^N`.',
+      steps: [
+        'Step 1 (Think→Act→Observe): Think "need host city first" → `search("2030 Commonwealth Games host city")` → Observe `"Ahmedabad"`.',
+        'Step 2 (Think→Act→Observe): Think "get weather there" → `weather("Ahmedabad")` → Observe `"31°C, sunny"` → Final Answer.',
+        'Reliability check: `0.9¹⁰ ≈ 0.3487` (**35%**) for 10 steps; `0.9²⁰ ≈ 0.1216` (**12%**) for 20 steps! Only fewer steps + step verification saves it.'
+      ],
+      solution: 'ReAct chains `search` then `weather` via Think–Act–Observe. Compounding 90% accuracy drops to 35% at 10 steps and 12% at 20 steps.',
+      sanityCheck: 'Check Slide 73: 1 step=90%, 3 steps=73%, 5 steps=59%, 10 steps=35%, 20 steps=12%.'
+    },
+    practiceProblems: [
+      {
+        tier: 'Basic Concept',
+        prompt: 'Why does Lecture 22 recommend RAG over (a) retraining the model and (b) pasting all 180 pages of college regulations into the prompt?',
+        hint: 'Compare cost, memory blurriness, speed, and "lost in the middle".',
+        steps: ['Retraining is slow, costly, and still leaves only blurry weight memory.', 'Pasting 180 pages is expensive, slow, and key details get lost in the middle of a giant context.', 'RAG pre-chunks the PDF once and retrieves only the top ~3 exact chunks per question—fast, cheap, and exact.'],
+        solution: 'RAG is cheaper and fresher than retraining, and sharper/faster than stuffing all 180 pages into context.',
+        sanityCheck: 'RAG = Retrieval-Augmented Generation ("trip to the library").'
+      },
+      {
+        tier: 'Standard Exam Problem',
+        prompt: 'Classify each task as Workflow or Agent: (1) Every Monday send attendance report to each mentor; (2) Research a new topic and figure out how to explain it; (3) Fix a failing code test; (4) Every night at 6 pm summarise today’s emails.',
+        hint: 'Who picks the steps: programmer in advance (Workflow) or model dynamically (Agent)?',
+        steps: ['(1) Monday attendance report → Workflow (fixed steps).', '(2) Research & figure out explanation → Agent (adaptive steps).', '(3) Fix failing test → Agent (read error, edit, re-run loop).', '(4) 6pm email summary → Workflow (fixed pipeline).'],
+        solution: 'Workflow: (1), (4); Agent: (2), (3).',
+        sanityCheck: 'Start with the simplest Workflow that works—many "agents" are just workflows with one LLM step.'
+      },
+      {
+        tier: 'Multi-Concept / Tricky',
+        prompt: 'What is MCP (Model Context Protocol) and how does "Agent = Model + Harness" explain why two apps using the exact same LLM behave completely differently?',
+        hint: 'Engine vs car; standardized USB-C plug for tools/data.',
+        steps: ['MCP provides a standard protocol connecting LLM harnesses cleanly to external tools, databases, and services.', 'Two apps with the same LLM differ entirely because of their Harness: system prompt, RAG index, available tools/MCP servers, verification checks, and retry loops.', 'One app only explains how to fix a bug (chatbot); the other reads files, edits code, and runs tests via its harness (agent).'],
+        solution: 'MCP standardizes tool/context connections; the Harness wraps the raw engine (Model) with context, tools, verification, and loops to turn text generation into real action.',
+        sanityCheck: 'Name the gap (Knowledge vs Behaviour) before choosing Prompting vs Context vs RAG vs Tools.'
+      }
+    ],
+    traps: [
+      'Calling an Agent when a predictable Workflow is needed — Workflows are cheaper, deterministic, and easier to debug.',
+      'Assuming 90% per-step accuracy is "pretty reliable" for a 20-step agent — `0.9²⁰` is only 12%!',
+      'Trying to fix a Knowledge Gap (private college rules) with Prompting tricks instead of giving facts via Context/RAG.'
+    ],
+    cram: {
+      intuition: 'Alone, an LLM emits text and stops; the Harness adds Prompting, Context, RAG, Tools/MCP, and ReAct loops with verification.',
+      keyRules: [
+        'Knowledge Gap (needs facts → Context/RAG) vs Behaviour Gap (needs format/tone → Prompting).',
+        'Cheapest first: Prompting (5 moves) → Context Engineering → RAG (chunk → search top-K → answer).',
+        'ReAct = Think → Act → Observe; `P(run) = p^N` (0.9¹⁰=35%, 0.9²⁰=12%) → fewer steps + check every step.'
+      ],
+      limits: 'Agents are harder to predict and compound errors exponentially with step count `N`.',
+      checklist: ['Contrast Knowledge vs Behaviour gap', 'Trace RAG 2-phase pipeline', 'Trace ReAct + MCP role', 'Compute 0.9^N reliability']
+    }
   }
 ];
