@@ -2,9 +2,10 @@
 (function () {
   const MODULES = window.SAI_MODULES || [];
   const QUIZ_BANK = window.SAI_QUIZ_BANK || [];
+  const MOCK_PAPER = window.SAI_MOCK_PAPER || null;
 
   const state = {
-    view: 'home', // 'home' | 'module'
+    view: 'home', // 'home' | 'module' | 'mock'
     activeModuleId: MODULES[0]?.id || 'L02',
     lessonMode: 'guided', // 'guided' | 'cram'
     chapterQuizView: 'interactive', // 'interactive' | 'all'
@@ -13,6 +14,9 @@
     scale: localStorage.getItem('sai_scale') || 'standard',
     progress: JSON.parse(localStorage.getItem('sai_progress') || '{}'),
     checklist: JSON.parse(localStorage.getItem('sai_checklist') || '{}'),
+    mockScores: JSON.parse(localStorage.getItem('sai_mock_scores') || '{}'),
+    mockTimer: { running: false, secondsLeft: 120 * 60, id: null },
+    mockRevealAll: false,
     activeLabRedraw: null,
     heroCanvas: null,
     heroWidget: null,
@@ -212,7 +216,7 @@
       const acc = getModAccuracy(m.id);
       const statusCls = acc === null ? '' : acc >= 70 ? 'done' : 'weak';
       html += `
-        <button type="button" class="nav-item ${m.id === state.activeModuleId ? 'active' : ''}" data-nav-mod="${m.id}">
+        <button type="button" class="nav-item ${state.view === 'module' && m.id === state.activeModuleId ? 'active' : ''}" data-nav-mod="${m.id}">
           <span class="nav-num">${esc(m.id)}</span>
           <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(m.title)}</span>
           <span class="nav-status ${statusCls}" title="${acc === null ? 'Not quizzed' : acc + '%'}"></span>
@@ -220,9 +224,190 @@
       `;
     });
 
+    if (MOCK_PAPER && (!q || 'mock exam paper 50 marks'.includes(q))) {
+      html += `
+        <div class="sidebar-divider">
+          <div class="sidebar-part" style="padding-left:0;">End-Sem Practice</div>
+          <button type="button" class="nav-item mock-nav ${state.view === 'mock' ? 'active' : ''}" id="sidebar-mock-btn">
+            <span class="nav-num">50M</span>
+            <span style="flex:1;">Mock Exam Paper</span>
+          </button>
+        </div>
+      `;
+    }
+
     $('#sidebar-nav').innerHTML = html || '<p style="padding:0.75rem;font-size:0.82rem;color:var(--ink-muted);">No matching lectures.</p>';
     $$('#sidebar-nav [data-nav-mod]').forEach((b) => {
       b.addEventListener('click', () => openModule(b.dataset.navMod));
+    });
+    const mockBtn = $('#sidebar-mock-btn');
+    if (mockBtn) mockBtn.addEventListener('click', openMockPaper);
+  }
+
+  // ==================== 50-MARK MOCK EXAM PAPER VIEW ====================
+  function openMockPaper() {
+    if (!MOCK_PAPER) return;
+    state.view = 'mock';
+    state.activeLabRedraw = null;
+    $('#home-view').classList.add('hidden');
+    $('#workspace-view').classList.add('active');
+    $('#sidebar').classList.remove('open');
+    renderSidebar($('#sidebar-search').value);
+    renderMockPaper();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (state.tutor) state.tutor.updateContext();
+  }
+
+  function formatClock(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function renderMockPaper() {
+    const stage = $('#main-stage');
+    const totalAwarded = Object.values(state.mockScores).reduce((sum, v) => sum + (parseFloat(v) || 0), 0);
+
+    stage.innerHTML = `
+      <div class="module-hero">
+        <div class="module-meta">
+          <span class="module-kicker">END-SEMESTER PRACTICE · ${MOCK_PAPER.totalMarks} MARKS</span>
+          <span class="lec-badge">Duration: ${MOCK_PAPER.durationMinutes} min</span>
+        </div>
+        <h1 class="module-title">${esc(MOCK_PAPER.title)}</h1>
+        <p style="margin:0 0 0.65rem;color:var(--ink-muted);font-size:0.92rem;">${esc(MOCK_PAPER.subtitle)}</p>
+        <ul style="margin:0;padding-left:1.2rem;font-size:0.86rem;color:var(--ink-muted);">
+          ${MOCK_PAPER.instructions.map((ins) => `<li>${fmt(ins)}</li>`).join('')}
+        </ul>
+        <div class="mock-toolbar">
+          <div class="mock-timer-box">
+            <span id="mock-clock">⏱ ${formatClock(state.mockTimer.secondsLeft)}</span>
+            <button type="button" class="reveal-btn" id="mock-timer-toggle">${state.mockTimer.running ? 'Pause' : 'Start Timer'}</button>
+            <button type="button" class="reveal-btn" id="mock-timer-reset">Reset</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+            <span class="mastery-dot good" id="mock-total-badge">Self-Score: ${totalAwarded} / ${MOCK_PAPER.totalMarks}</span>
+            <button type="button" class="pill-btn ${state.mockRevealAll ? 'primary' : ''}" id="mock-reveal-all-btn">
+              ${state.mockRevealAll ? 'Hide All Answers' : 'Reveal All Answers'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      ${MOCK_PAPER.sections.map((sec) => `
+        <article class="lesson-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.85rem;">
+            <h3 style="margin:0;">${esc(sec.title)}</h3>
+            <span class="part-tag">${esc(sec.marksNote)}</span>
+          </div>
+          ${sec.questions.map((q) => {
+            const savedScore = state.mockScores[q.num] ?? '';
+            return `
+              <div class="problem-card" data-mq="${q.num}">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.4rem;">
+                  <span>
+                    <strong style="color:var(--accent);font-family:var(--font-mono);">${esc(q.num)}</strong>
+                    <span class="topic-tag" style="margin-left:0.35rem;">${esc(q.topic)}</span>
+                  </span>
+                  <span style="display:inline-flex;align-items:center;gap:0.4rem;font-size:0.8rem;">
+                    <strong>[${q.marks} Marks]</strong>
+                    <label style="color:var(--ink-muted);">Score:</label>
+                    <input type="number" min="0" max="${q.marks}" step="0.5" class="score-input" data-score-q="${q.num}" value="${esc(savedScore)}" placeholder="0">
+                  </span>
+                </div>
+                <div style="font-size:0.94rem;margin-bottom:0.5rem;">${fmt(q.prompt)}</div>
+                <div class="reveal-actions" style="margin-bottom:0.4rem;">
+                  <button type="button" class="reveal-btn" data-toggle-q="${q.num}">Show Answer / Step-by-Step Solution (All Parts)</button>
+                </div>
+                ${q.subparts.map((sp, spIdx) => `
+                  <div class="subpart-box">
+                    <div class="subpart-head">
+                      <div style="font-size:0.88rem;font-weight:650;">${fmt(sp.label)}</div>
+                      <button type="button" class="reveal-btn" data-toggle-sp="${q.num}-${spIdx}">Show Answer / Step-by-Step Solution</button>
+                    </div>
+                    <div class="reveal-panel ${state.mockRevealAll ? 'open' : ''}" data-sp-ans="${q.num}-${spIdx}">
+                      <strong>Step-by-Step Solution:</strong> ${fmt(sp.answer)}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `;
+          }).join('')}
+        </article>
+      `).join('')}
+    `;
+
+    // Timer controls
+    $('#mock-timer-toggle', stage).addEventListener('click', () => {
+      if (state.mockTimer.running) {
+        clearInterval(state.mockTimer.id);
+        state.mockTimer.running = false;
+      } else {
+        state.mockTimer.running = true;
+        state.mockTimer.id = setInterval(() => {
+          if (state.mockTimer.secondsLeft > 0) {
+            state.mockTimer.secondsLeft -= 1;
+            const clk = $('#mock-clock');
+            if (clk) clk.textContent = `⏱ ${formatClock(state.mockTimer.secondsLeft)}`;
+          } else {
+            clearInterval(state.mockTimer.id);
+            state.mockTimer.running = false;
+            showToast('Time is up! Review your answers.');
+          }
+        }, 1000);
+      }
+      renderMockPaper();
+    });
+
+    $('#mock-timer-reset', stage).addEventListener('click', () => {
+      clearInterval(state.mockTimer.id);
+      state.mockTimer.running = false;
+      state.mockTimer.secondsLeft = MOCK_PAPER.durationMinutes * 60;
+      renderMockPaper();
+    });
+
+    // Confirmation-gated Reveal All Answers toggle
+    $('#mock-reveal-all-btn', stage).addEventListener('click', () => {
+      if (!state.mockRevealAll) {
+        const ok = window.confirm('Reveal ALL 50-mark Mock Exam solutions at once? (Attempt questions first for best exam prep!)');
+        if (!ok) return;
+      }
+      state.mockRevealAll = !state.mockRevealAll;
+      renderMockPaper();
+    });
+
+    // Per-subpart reveal
+    $$('[data-toggle-sp]', stage).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const panel = $(`[data-sp-ans="${btn.dataset.toggleSp}"]`, stage);
+        panel.classList.toggle('open');
+        btn.textContent = panel.classList.contains('open') ? 'Hide Answer' : 'Show Answer / Step-by-Step Solution';
+      });
+    });
+
+    // Per-question reveal all subparts
+    $$('[data-toggle-q]', stage).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const card = $(`[data-mq="${btn.dataset.toggleQ}"]`, stage);
+        const panels = $$('[data-sp-ans]', card);
+        const anyClosed = panels.some((p) => !p.classList.contains('open'));
+        panels.forEach((p) => p.classList.toggle('open', anyClosed));
+        btn.textContent = anyClosed ? 'Hide All Parts' : 'Show Answer / Step-by-Step Solution (All Parts)';
+      });
+    });
+
+    // Self-score inputs
+    $$('[data-score-q]', stage).forEach((inp) => {
+      inp.addEventListener('input', () => {
+        const qn = inp.dataset.scoreQ;
+        const max = parseFloat(inp.max);
+        let val = parseFloat(inp.value);
+        if (Number.isNaN(val)) delete state.mockScores[qn];
+        else state.mockScores[qn] = Math.max(0, Math.min(max, val));
+        localStorage.setItem('sai_mock_scores', JSON.stringify(state.mockScores));
+        const tot = Object.values(state.mockScores).reduce((s, v) => s + (parseFloat(v) || 0), 0);
+        $('#mock-total-badge').textContent = `Self-Score: ${tot} / ${MOCK_PAPER.totalMarks}`;
+      });
     });
   }
 
@@ -982,9 +1167,19 @@
     state.heroCanvas = new window.HeroCanvas($('#hero-canvas'));
     new window.FloatingConcepts($('#floating-concepts'));
     state.heroWidget = new window.InteractiveAiWidget($('#hero-widget-root'));
-    state.tutor = new window.GroqTutor($('#tutor-drawer'), () =>
-      state.view === 'module' ? MODULES.find((m) => m.id === state.activeModuleId) : null
-    );
+    state.tutor = new window.GroqTutor($('#tutor-drawer'), () => {
+      if (state.view === 'module') return MODULES.find((m) => m.id === state.activeModuleId);
+      if (state.view === 'mock' && MOCK_PAPER) {
+        return {
+          lectureLabel: 'Mock Exam (50 Marks)',
+          title: MOCK_PAPER.title,
+          topics: ['Full Syllabus L02–L22', 'Section A (20M)', 'Section B (16M)', 'Section C (14M)'],
+          formulas: [],
+          traps: ['Check bases, chmod octal sums, lazy baseline, p^N, and RAG vs Prompting']
+        };
+      }
+      return null;
+    });
 
     renderHomepage();
     renderSidebar('');
@@ -997,6 +1192,8 @@
     });
     $('#open-vault-btn').addEventListener('click', openVault);
     $('#hero-vault-btn').addEventListener('click', openVault);
+    const heroMockBtn = $('#hero-mock-btn');
+    if (heroMockBtn) heroMockBtn.addEventListener('click', openMockPaper);
     $('#close-vault-btn').addEventListener('click', () => $('#vault-modal').classList.remove('open'));
     $('#vault-search').addEventListener('input', (e) => renderVault(e.target.value));
 

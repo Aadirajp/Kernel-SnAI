@@ -733,6 +733,71 @@ button {
 .nav-status.done { background: var(--green); }
 .nav-status.weak { background: var(--amber); }
 
+.sidebar-divider {
+  margin: 0.75rem 0.55rem 0.4rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.55rem;
+}
+.nav-item.mock-nav {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-weight: 650;
+  color: var(--ink);
+}
+.nav-item.mock-nav.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.mock-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border);
+}
+.mock-timer-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.subpart-box {
+  margin-top: 0.7rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+.subpart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.score-input {
+  width: 66px;
+  padding: 0.25rem 0.45rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
 /* Main Content Stage */
 .main-stage {
   padding: 1.75rem 2rem 4rem;
