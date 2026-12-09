@@ -428,11 +428,171 @@
     renderChapterQuiz($('#chapter-quiz-mount', container), mod.id);
   }
 
+  function renderProgressiveProblem(prob, label, badgeCls, uid) {
+    return `
+      <div class="problem-card" data-prob="${uid}" data-step-idx="0">
+        <span class="tier-badge ${badgeCls}">${esc(label)}</span>
+        ${prob.title ? `<div style="font-weight:700;margin-bottom:0.25rem;">${esc(prob.title)}</div>` : ''}
+        <div style="font-size:0.92rem;">${fmt(prob.prompt)}</div>
+        <div class="reveal-actions">
+          <button type="button" class="reveal-btn" data-act="hint">Show Hint</button>
+          <button type="button" class="reveal-btn" data-act="step">Reveal Step 1 / ${prob.steps.length}</button>
+          <button type="button" class="reveal-btn" data-act="sol">Show Full Solution</button>
+          <button type="button" class="reveal-btn" data-act="sanity">Sanity Check</button>
+        </div>
+        <div class="reveal-panel" data-panel="hint"><strong>Hint:</strong> ${fmt(prob.hint)}</div>
+        <div class="reveal-panel" data-panel="steps">
+          <strong>Step-by-Step:</strong>
+          <ol style="margin:0.35rem 0 0;padding-left:1.2rem;">
+            ${prob.steps.map((s, idx) => `<li data-step-li="${idx}" style="display:none;margin-bottom:0.25rem;">${fmt(s)}</li>`).join('')}
+          </ol>
+        </div>
+        <div class="reveal-panel" data-panel="sol"><strong>Final Answer:</strong> ${fmt(prob.solution)}</div>
+        <div class="reveal-panel" data-panel="sanity"><strong>Sanity / Edge-Case Check:</strong> ${fmt(prob.sanityCheck)}</div>
+      </div>
+    `;
+  }
 
-  function renderProgressiveProblem() { return ""; }
-  function wireProgressiveProblems() {}
-  function renderChapterQuiz() {}
-  function renderCramSheet() {}
+  function wireProgressiveProblems(root) {
+    $$('[data-prob]', root).forEach((card) => {
+      const stepLis = $$('[data-step-li]', card);
+      const stepBtn = $('[data-act="step"]', card);
+      const stepsPanel = $('[data-panel="steps"]', card);
+
+      $('[data-act="hint"]', card).addEventListener('click', () => {
+        $('[data-panel="hint"]', card).classList.toggle('open');
+      });
+      $('[data-act="sol"]', card).addEventListener('click', () => {
+        stepsPanel.classList.add('open');
+        stepLis.forEach((li) => { li.style.display = 'list-item'; });
+        card.dataset.stepIdx = String(stepLis.length);
+        stepBtn.textContent = `All ${stepLis.length} Steps Shown`;
+        $('[data-panel="sol"]', card).classList.toggle('open');
+      });
+      $('[data-act="sanity"]', card).addEventListener('click', () => {
+        $('[data-panel="sanity"]', card).classList.toggle('open');
+      });
+      stepBtn.addEventListener('click', () => {
+        let cur = parseInt(card.dataset.stepIdx || '0', 10);
+        stepsPanel.classList.add('open');
+        if (cur < stepLis.length) {
+          stepLis[cur].style.display = 'list-item';
+          cur += 1;
+          card.dataset.stepIdx = String(cur);
+          stepBtn.textContent = cur < stepLis.length
+            ? `Reveal Step ${cur + 1} / ${stepLis.length}`
+            : `All ${stepLis.length} Steps Shown`;
+        }
+      });
+    });
+  }
+
+  function renderChapterQuiz(mount, moduleId) {
+    const raw = QUIZ_BANK.filter((q) => q.moduleId === moduleId);
+    if (state.chapterQuizView === 'all') {
+      mount.innerHTML = raw.map((q, idx) => `
+        <div class="quiz-q-card">
+          <div style="display:flex;justify-content:space-between;gap:0.5rem;margin-bottom:0.35rem;">
+            <strong>Q${idx + 1}. ${fmt(q.question)}</strong>
+            <span class="tier-badge ${q.difficulty === 'basic' ? 'tier-basic' : q.difficulty === 'tricky' ? 'tier-tricky' : 'tier-standard'}">${esc(q.difficulty)}</span>
+          </div>
+          <div style="font-size:0.86rem;color:var(--green);font-weight:700;margin-bottom:0.3rem;">✓ Answer: ${fmt(q.options[q.answerIndex])}</div>
+          <div style="font-size:0.83rem;color:var(--ink-muted);"><strong>Rule:</strong> <code>${esc(q.rule)}</code></div>
+          <div style="font-size:0.84rem;margin-top:0.25rem;">${fmt(q.explanation)} <em>(${fmt(q.sanityCheck)})</em></div>
+        </div>
+      `).join('');
+      return;
+    }
+
+    const prepared = raw.map(prepareQuestion);
+    mount.innerHTML = prepared.map((q, idx) => `
+      <div class="quiz-q-card" data-cq="${q.id}">
+        <div style="display:flex;justify-content:space-between;gap:0.5rem;">
+          <strong>Q${idx + 1}. ${fmt(q.question)}</strong>
+          <span class="tier-badge ${q.difficulty === 'basic' ? 'tier-basic' : q.difficulty === 'tricky' ? 'tier-tricky' : 'tier-standard'}">${esc(q.difficulty)}</span>
+        </div>
+        <div class="quiz-options">
+          ${q.shuffledOptions.map((opt, oi) => `<button type="button" class="quiz-opt" data-oi="${oi}">${String.fromCharCode(65 + oi)}. ${fmt(opt)}</button>`).join('')}
+        </div>
+        <div class="quiz-expl" style="display:none;"></div>
+      </div>
+    `).join('');
+
+    prepared.forEach((q) => {
+      const card = $(`[data-cq="${q.id}"]`, mount);
+      const opts = $$('.quiz-opt', card);
+      const expl = $('.quiz-expl', card);
+      opts.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (card.dataset.answered) return;
+          card.dataset.answered = '1';
+          const chosen = parseInt(btn.dataset.oi, 10);
+          const ok = chosen === q.correctIdx;
+          opts.forEach((b, idx) => {
+            b.disabled = true;
+            if (idx === q.correctIdx) b.classList.add('correct');
+            else if (idx === chosen) b.classList.add('wrong');
+          });
+          expl.style.display = 'block';
+          expl.innerHTML = `
+            <strong style="color:${ok ? 'var(--green)' : 'var(--red)'};">${ok ? '✓ Correct!' : '✕ Incorrect'}</strong>
+            <div style="margin-top:0.25rem;"><strong>Rule:</strong> <code>${esc(q.rule)}</code></div>
+            <div style="margin-top:0.25rem;">${fmt(q.explanation)}</div>
+            <div style="margin-top:0.2rem;color:var(--ink-muted);"><em>Sanity check: ${fmt(q.sanityCheck)}</em></div>
+          `;
+          saveProgress(moduleId, ok);
+        });
+      });
+    });
+  }
+
+  function renderCramSheet(container, mod) {
+    const savedChecks = state.checklist[mod.id] || {};
+    container.innerHTML = `
+      <div class="cram-grid">
+        <article class="lesson-card">
+          <h3><span class="section-icon">⚡</span>Core Intuition (10-Second Summary)</h3>
+          <p style="margin:0;font-size:0.96rem;">${fmt(mod.cram.intuition)}</p>
+        </article>
+        <article class="lesson-card">
+          <h3><span class="section-icon">Σ</span>Key Equations, Commands &amp; Rules</h3>
+          <ul style="margin:0;padding-left:1.2rem;">
+            ${mod.cram.keyRules.map((r) => `<li style="margin-bottom:0.35rem;">${fmt(r)}</li>`).join('')}
+          </ul>
+        </article>
+        <div class="grid-2">
+          <article class="lesson-card" style="margin:0;">
+            <h3><span class="section-icon">!</span>Assumptions &amp; Limits</h3>
+            <p style="margin:0;font-size:0.9rem;">${fmt(mod.cram.limits)}</p>
+          </article>
+          <article class="lesson-card" style="margin:0;">
+            <h3><span class="section-icon">⚠</span>Top Exam Traps</h3>
+            <ul style="margin:0;padding-left:1.1rem;font-size:0.88rem;">
+              ${mod.traps.map((t) => `<li style="margin-bottom:0.3rem;">${fmt(t)}</li>`).join('')}
+            </ul>
+          </article>
+        </div>
+        <article class="lesson-card">
+          <h3><span class="section-icon">✓</span>4-Point Quick Exam Checklist</h3>
+          ${mod.cram.checklist.map((item, i) => `
+            <label class="cram-check">
+              <input type="checkbox" data-chk="${i}" ${savedChecks[i] ? 'checked' : ''}>
+              <span>${esc(item)}</span>
+            </label>
+          `).join('')}
+        </article>
+      </div>
+    `;
+    $$('[data-chk]', container).forEach((cb) => {
+      cb.addEventListener('change', () => {
+        const cur = state.checklist[mod.id] || {};
+        cur[cb.dataset.chk] = cb.checked;
+        state.checklist[mod.id] = cur;
+        localStorage.setItem('sai_checklist', JSON.stringify(state.checklist));
+      });
+    });
+  }
+
   function openVault() {}
   function openQuizBuilder() {}
   function closeQuizModal() {}
