@@ -162,5 +162,160 @@ window.SAI_MODULES_PART1 = [
       limits: 'Quantum computers only beat classical ones on specific problem classes; avoid One-Tool-ism.',
       checklist: ['Explain reprogrammability vs juicer', 'Contrast CPU vs GPU vs TPU', 'Name 4 types of computers', 'Recall 1940s ENIAC & 1981/1984 PCs']
     }
+  },
+  {
+    id: 'L03',
+    lectureLabel: 'Lecture 3',
+    part: 'Part I',
+    partTitle: 'Computer Systems & OS Foundations',
+    title: 'Computer Hardware and Software',
+    topics: ['Computer Hardware', 'Computer Software', 'Operating System'],
+    pdfLink: './pdfs/L03-Computer-Hardware-and-Software.pdf',
+    sourceDeck: '2nd - Computer Hardware and Software.pdf',
+    analogy: 'Hardware is the physical kitchen (stove, knives, fridge, counter), Software is the recipe book, and the Operating System is the Head Chef who coordinates which dish gets burner time and counter space without chefs colliding.',
+    deepDive: [
+      {
+        heading: 'Hardware: Input, Internal Compute, Output & Storage',
+        body: '**Hardware** is the physical "body" of the computer—every part you can see and touch. Without software, hardware sits idle because the CPU doesn’t know what to compute and the monitor doesn’t know what to draw.',
+        bullets: [
+          '**Input Devices:** Send data or commands into the machine—keyboard, mouse, webcam, microphone, digital pen, touchscreen, scanner, game controller.',
+          '**Output Devices:** Show results or feedback—monitor, printer, speakers, headset, projector.',
+          '**Internal Hardware (on the Motherboard):** **CPU** (Central Processing Unit, mounted in a motherboard **socket**, acts as the brain for calculations and decisions), **GPU** (Graphics Processing Unit, handles high-speed visuals, 3D modeling, VR, video editing, and AI), **RAM** (primary memory), and **HDD / SSD** (secondary storage).'
+        ],
+        takeaway: 'Hardware falls into 4 functional buckets: Input, Compute (CPU/GPU + Motherboard), Memory/Storage (RAM + SSD/HDD), and Output.'
+      },
+      {
+        heading: 'CPU vs. GPU and RAM vs. Secondary Storage (HDD / SSD)',
+        body: 'Exam questions frequently test whether you confuse **memory** with **storage**, or **CPU** with **GPU**:',
+        bullets: [
+          '**CPU vs. GPU:** The **CPU** has a **few powerful cores** optimized for sequential logic, branching, and general OS decisions. The **GPU** has **thousands of smaller cores** optimized for doing massive parallel calculations at once (screen pixels, games, AI matrices).',
+          '**RAM (Random Access Memory):** Fast, temporary primary working memory holding currently running programs and active data. RAM is **volatile**—when power turns off, everything in RAM is cleared.',
+          '**Secondary Storage (HDD vs. SSD):** Non-volatile long-term storage that keeps data when powered off. **HDD (Hard Disk Drive)** uses spinning magnetic platters and mechanical read/write heads. **SSD (Solid State Drive)** uses electronic flash memory with **no moving parts**, making it dramatically faster than an HDD.'
+        ],
+        takeaway: 'RAM = volatile active workspace (fast, lost on power-off). SSD = flash permanent storage (fast). HDD = spinning magnetic disk (slower).'
+      },
+      {
+        heading: 'System Software vs. Application Software (The 3-Layer Stack)',
+        body: '**Software** is a collection of programs/instructions telling hardware what to do (e.g., playing music uses Spotify/VLC software driving CPU, RAM, and speakers). Software divides cleanly into two layers:',
+        bullets: [
+          '**System Software:** Controls and manages hardware and system resources, providing the platform other programs run on. Examples: **Operating Systems, Device Drivers, Compilers, Programming Languages, Package Managers, System Utilities**.',
+          '**Application Software:** Lets users perform useful everyday tasks and relies on System Software to access hardware. Examples: **Chrome/Browsers, Spotify/Media Players, MS Word/Office tools, Games, Messaging apps, Databases**.',
+          '**The 3-Layer Stack:** `[Applications (Chrome, Word)]` → `[Operating System (Windows, Linux, macOS)]` → `[Hardware (CPU, RAM, Disk)]`.'
+        ],
+        takeaway: 'Drivers, compilers, and package managers are **System Software**—not Application Software!'
+      },
+      {
+        heading: 'The Operating System: Face of the Machine (Windows vs. macOS vs. Linux vs. Android)',
+        body: 'When you power on a device, you interact with the **Operating System**, never bare CPU/RAM directly. Lecture 3 compares four major OSes and shows Ubuntu Linux running on the same physical laptop:',
+        bullets: [
+          '**macOS:** Runs on Apple MacBooks; tightly integrated with Apple hardware; very low learning curve, polished UX, minimal hardware customization.',
+          '**GNU/Linux (e.g. Ubuntu):** Open-source OS powering laptops, servers, cloud infrastructure, and supercomputers worldwide; moderate-to-high learning curve, maximum customization and DIY control.',
+          '**Microsoft Windows:** Most widely used desktop OS in homes, schools, and enterprises; broad app/game/hardware compatibility, user-friendly.',
+          '**Android:** Mobile OS built for phones/tablets focusing on touch interaction, portability, and battery efficiency.',
+          '**Same Hardware, Different Experience:** Booting Ubuntu Linux instead of Windows/macOS on the *exact same* CPU, RAM, and SSD changes the File Manager, Web Browser, and Process/Task Manager completely because the OS defines the machine’s personality.'
+        ],
+        takeaway: 'Same physical hardware feels and behaves completely differently when you swap the Operating System.'
+      }
+    ],
+    formulas: [
+      {
+        name: 'The 3-Layer Software Stack',
+        expr: 'Application Software (Chrome, Spotify) → System Software (OS, Drivers, Compilers) → Hardware (CPU, RAM, SSD)',
+        symbols: [
+          'Hardware: physical parts (CPU, GPU, RAM, SSD/HDD, I/O devices)',
+          'System Software: OS, device drivers, compilers, package managers',
+          'Application Software: user-facing programs relying on system software',
+          'RAM: fast, volatile working memory (lost on power off)',
+          'SSD/HDD: non-volatile secondary storage (SSD flash > HDD spinning disk)'
+        ],
+        whenToUse: [
+          'Explaining how Spotify plays music (Spotify app → OS + audio driver → CPU/RAM/speakers).',
+          'Deciding whether data survives a power outage (SSD/HDD yes, RAM no).'
+        ],
+        whenNotToUse: [
+          'Never call RAM "permanent storage" or treat an OS as application software.'
+        ],
+        whyItWorks: 'Applications never talk directly to raw hardware pins; the OS abstracts hardware into safe, reusable services across Windows, macOS, and Linux.'
+      }
+    ],
+    visualSvg: `<svg viewBox="0 0 720 180" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="10" width="700" height="160" rx="12" fill="var(--svg-panel)" stroke="var(--svg-grid)"/>
+      <rect x="40" y="24" width="380" height="36" rx="8" fill="var(--svg-bg)" stroke="var(--svg-blue)" stroke-width="2"/>
+      <text x="230" y="47" text-anchor="middle" fill="var(--svg-blue)" font-size="12" font-weight="700">Application Software (Chrome, VS Code, Spotify)</text>
+      <rect x="40" y="72" width="380" height="36" rx="8" fill="var(--svg-bg)" stroke="var(--svg-accent)" stroke-width="2"/>
+      <text x="230" y="95" text-anchor="middle" fill="var(--svg-accent)" font-size="12" font-weight="700">System Software (OS: Linux/macOS/Windows, Drivers, Compilers)</text>
+      <rect x="40" y="120" width="380" height="36" rx="8" fill="var(--svg-bg)" stroke="var(--svg-green)" stroke-width="2"/>
+      <text x="230" y="143" text-anchor="middle" fill="var(--svg-green)" font-size="12" font-weight="700">Physical Hardware (CPU, GPU, RAM, SSD/HDD, Motherboard)</text>
+      <rect x="450" y="24" width="235" height="60" rx="8" fill="var(--svg-bg)" stroke="var(--svg-amber)"/>
+      <text x="464" y="46" fill="var(--svg-amber)" font-size="11" font-weight="700">RAM (Primary Memory)</text>
+      <text x="464" y="66" fill="var(--svg-ink)" font-size="11">Fast · Temporary · Volatile</text>
+      <rect x="450" y="96" width="235" height="60" rx="8" fill="var(--svg-bg)" stroke="var(--svg-green)"/>
+      <text x="464" y="118" fill="var(--svg-green)" font-size="11" font-weight="700">SSD / HDD (Secondary)</text>
+      <text x="464" y="138" fill="var(--svg-ink)" font-size="11">Flash (fast) / Disk · Persistent</text>
+    </svg>`,
+    traceTable: {
+      caption: 'CPU vs GPU & RAM vs Secondary Storage',
+      headers: ['Component', 'Architecture / Trait', 'Persistence', 'Best Workload'],
+      rows: [
+        ['CPU', 'Few powerful cores, mounted in motherboard socket', 'N/A (registers only)', 'General sequential tasks, OS decisions'],
+        ['GPU', 'Thousands of smaller parallel cores', 'N/A (VRAM volatile)', 'Graphics, 3D rendering, AI matrix math'],
+        ['RAM', 'High-speed electronic working memory', 'Volatile (clears on power off)', 'Active programs and open variables'],
+        ['SSD vs HDD', 'SSD = flash (no moving parts); HDD = magnetic platters', 'Non-volatile (permanent)', 'Long-term OS, apps, and user files']
+      ]
+    },
+    workedExample: {
+      title: 'Tracing What Happens When You Play a Song on Spotify',
+      prompt: 'Trace how Hardware, System Software, and Application Software interact when you click Play in Spotify on Ubuntu Linux.',
+      hint: 'Start from mouse click input → OS → Spotify app → OS audio driver → speakers.',
+      steps: [
+        'Input hardware (mouse/trackpad) sends click coordinates to the OS via device drivers.',
+        'The OS routes the click to Spotify (Application Software) whose code & song buffer sit in RAM.',
+        'Spotify asks the OS (System Software) to decode/stream audio through the CPU and sound driver.',
+        'Hardware (CPU, RAM, audio chip, speakers) converts digital bytes into sound output.'
+      ],
+      solution: 'Input → OS Driver → Spotify App (RAM) → CPU + OS Audio Stack → Speaker Output.',
+      sanityCheck: 'Notice Spotify never touches speaker hardware pins directly — it goes through the OS.'
+    },
+    practiceProblems: [
+      {
+        tier: 'Basic Concept',
+        prompt: 'Why is an SSD noticeably faster than an HDD when booting an OS or opening large files?',
+        hint: 'Compare physical moving platters vs solid-state flash memory.',
+        steps: ['HDD uses spinning magnetic platters and mechanical read/write heads.', 'SSD uses electronic flash memory with zero moving parts.', 'Electronic access eliminates seek/rotational mechanical delay.'],
+        solution: 'SSDs use flash memory with no moving parts, giving much faster read/write speeds and lower latency than mechanical HDDs.',
+        sanityCheck: 'Both are non-volatile secondary storage, only speed/mechanism differs.'
+      },
+      {
+        tier: 'Standard Exam Problem',
+        prompt: 'You have 16 GB RAM and a 512 GB SSD. You are editing an unsaved document when the battery dies completely. Which data survives and why?',
+        hint: 'Check volatile vs non-volatile memory.',
+        steps: ['Previously saved files live on the 512 GB SSD (non-volatile) → survive.', 'Unsaved edits in the editor sit only in RAM (volatile) → lost when power cuts.'],
+        solution: 'Files written to the SSD survive; unsaved edits held only in volatile RAM are lost.',
+        sanityCheck: 'RAM = volatile working desk; SSD = locked filing cabinet.'
+      },
+      {
+        tier: 'Multi-Concept / Tricky',
+        prompt: 'Two identical laptops (same CPU, RAM, SSD) run Windows and Ubuntu Linux respectively. Why do their File Manager, Browser, and Task Manager look and behave differently?',
+        hint: 'Slide 40: "Same Hardware, Different Experience."',
+        steps: ['Hardware only provides raw compute/memory/storage.', 'The Operating System (the "face of the machine") defines the interface, process/task scheduler, filesystem layout, and driver ecosystem.', 'Changing the OS changes the entire user and developer experience on identical hardware.'],
+        solution: 'Because you interact with the OS, not bare hardware; different OSes provide different UI shells, utilities, and resource-management policies.',
+        sanityCheck: 'Hardware didn’t change; System Software layer changed.'
+      }
+    ],
+    traps: [
+      'Calling RAM "storage" — RAM is temporary volatile memory; SSD/HDD is permanent secondary storage.',
+      'Classifying Compilers or Device Drivers as Application Software — they are System Software.',
+      'Forgetting that CPU has few powerful cores while GPU has thousands of smaller cores.'
+    ],
+    cram: {
+      intuition: 'Hardware = physical body; System Software (OS/drivers/compilers) = manager; Application Software = user tools.',
+      keyRules: [
+        'RAM = volatile working memory; SSD (flash) & HDD (magnetic) = non-volatile storage.',
+        'CPU (few fast cores, branching) vs GPU (thousands of parallel cores, AI/graphics).',
+        'OS acts as the face of the machine: macOS, GNU/Linux, Windows, Android.'
+      ],
+      limits: 'Without software, hardware cannot do anything; without an OS, apps cannot safely share hardware.',
+      checklist: ['Distinguish RAM vs SSD/HDD', 'Give 3 System Software examples', 'Contrast CPU vs GPU cores', 'Explain the 3-layer stack']
+    }
   }
 ];
