@@ -305,5 +305,160 @@ window.SAI_MODULES_PART2 = [
       limits: 'Git history lives ONLY on your laptop until pushed to a remote like GitHub.',
       checklist: ['Trace Working→Staging→Repo', 'Know git init/status/add/commit/log', 'Distinguish Untracked vs Modified', 'Never touch .git manually']
     }
+  },
+  {
+    id: 'L11',
+    lectureLabel: 'Lecture 11',
+    part: 'Part II',
+    partTitle: 'Version Control & Computer Networks',
+    title: 'Version Control: GitHub',
+    topics: ['GitHub', 'Remote Repository Management', 'GitHub Collaboration', 'GitHub Pull Requests'],
+    pdfLink: './pdfs/L11-Version-Control-GitHub.pdf',
+    sourceDeck: '10th - Version Control - GitHub.pdf',
+    analogy: 'Local Git is a personal diary locked inside your laptop drawer—if the laptop breaks, it’s gone, and teammates can’t read it. GitHub is the shared cloud headquarters where everyone pushes updates, opens Pull Requests for code review, and stays synced.',
+    deepDive: [
+      {
+        heading: 'Why Local Git Alone Isn’t Enough (The Collaboration & Backup Problem)',
+        body: 'After Lecture 10, your entire Git history sits inside `.git` on **one physical machine—your laptop**. Two real disasters happen without a remote:',
+        bullets: [
+          '**Single Point of Failure:** If your laptop is lost or damaged, all commits, snapshots, and history are gone with zero recovery.',
+          '**Team Sync Chaos:** When Akash edits `payment.js` and Priya edits `login.js`—or both edit `login.js` simultaneously—emailing zips over WhatsApp, Email, USB, or Google Drive collapses into conflicting overwrites. At scale (Amazon with 1,000+ engineers), teams need a **central remote repository**.'
+        ],
+        takeaway: 'Local Git gives you history; a remote server gives you off-machine backup and team synchronization.'
+      },
+      {
+        heading: 'Git ≠ GitHub & Linking Your Local Repo (`remote`, `push`, `pull`, `clone`)',
+        body: '**Git** is the local version control tool; **GitHub** (founded **2008**, acquired by Microsoft **2018**, hosting **100M+ repositories** including Linux, Python, React, and VS Code) is the cloud platform for hosting Git repositories:',
+        bullets: [
+          '**Create & Link:** Create a Public or Private repo on GitHub to get its URL, then register it locally: `git remote add origin <url>` (`origin` is your local alias/nickname for the remote). Inspect remotes with `git remote -v` (shows `fetch` and `push` URLs).',
+          '**`git push -u origin main`:** Uploads local `main` commits to `origin` and uses **`-u`** (upstream) to remember the tracking link—so all future pushes simply run `git push`. (First push triggers browser/VS Code authentication.)',
+          '**`git pull` vs. `git clone`:** **`git pull`** downloads and updates an *existing* local repo with teammates’ latest remote commits. **`git clone <url>`** downloads a brand-new project **plus its complete `.git` commit history** onto your machine.'
+        ],
+        code: 'git remote add origin https://github.com/user/repo.git\ngit remote -v\ngit push -u origin main\n# later:\ngit push\ngit pull',
+        takeaway: 'Remember `Git ≠ GitHub`; `-u` saves upstream tracking; `clone` fetches a fresh repo+history while `pull` updates an existing one.'
+      },
+      {
+        heading: 'Team Collaboration with Feature Branches & Pull Requests (PRs)',
+        body: 'In real software teams—from 2 students up to `github.com/torvalds/linux`—developers **never edit `main` directly**:',
+        bullets: [
+          '**1. Branch Out:** Akash works on `feature-login` while Priya works on `feature-payment`.',
+          '**2. Push Branch:** Finish & test locally, then push your feature branch to GitHub.',
+          '**3. Open a Pull Request (PR):** Request to merge `feature-login` into `main` on GitHub.',
+          '**4. Code Review & Merge:** Teammates review your diff, leave feedback, approve it, and merge into `main`. Everyone then runs `git pull` to sync with the **Single Source of Truth**.'
+        ],
+        takeaway: 'Feature Branch → Push → Pull Request → Code Review → Merge → `git pull` keeps `main` clean and conflict-free.'
+      }
+    ],
+    formulas: [
+      {
+        name: 'Remote Sync & Pull Request Collaboration Flow',
+        expr: 'git remote add origin <URL>  →  git push -u origin main  |  Feature Branch → Push → Pull Request → Review → Merge → git pull',
+        symbols: [
+          'Git vs GitHub: Git = local version control tool; GitHub = cloud platform hosting Git repos',
+          'origin: default local alias (nickname) pointing to the remote GitHub repo URL',
+          '-u (upstream): links local main to origin/main so future pushes only need `git push`',
+          'git clone <URL>: downloads a remote project + its complete Git commit history',
+          'git pull: fetches and merges teammates’ latest remote commits into your local repo',
+          'Pull Request (PR): formal request to review and merge a feature branch into main'
+        ],
+        whenToUse: [
+          'Backing up local repos to GitHub, onboarding via `git clone`, and collaborating safely on feature branches.',
+          'Reviewing teammate diffs before merging into `main`.'
+        ],
+        whenNotToUse: [
+          'Never push unreviewed experimental code straight to `main` on a team project—use a feature branch + PR.'
+        ],
+        whyItWorks: 'Isolating work on branches (`feature-login`, `feature-payment`) plus PR code reviews keeps `main` always stable as the single source of truth.'
+      }
+    ],
+    visualSvg: `<svg viewBox="0 0 720 170" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="10" width="700" height="150" rx="12" fill="var(--svg-panel)" stroke="var(--svg-grid)"/>
+      <rect x="28" y="42" width="160" height="84" rx="10" fill="var(--svg-bg)" stroke="var(--svg-blue)" stroke-width="2"/>
+      <text x="108" y="72" text-anchor="middle" fill="var(--svg-blue)" font-size="12" font-weight="700">Akash Laptop</text>
+      <text x="108" y="92" text-anchor="middle" fill="var(--svg-ink)" font-size="10" font-family="monospace">feature-login</text>
+      <text x="108" y="110" text-anchor="middle" fill="var(--svg-muted)" font-size="10">Local .git</text>
+      <path d="M192 70 L256 70" stroke="var(--svg-accent)" stroke-width="2"/>
+      <text x="224" y="62" text-anchor="middle" fill="var(--svg-accent)" font-size="10" font-family="monospace">push</text>
+      <path d="M256 98 L192 98" stroke="var(--svg-green)" stroke-width="2"/>
+      <text x="224" y="114" text-anchor="middle" fill="var(--svg-green)" font-size="10" font-family="monospace">pull</text>
+      <rect x="260" y="28" width="200" height="114" rx="10" fill="var(--svg-bg)" stroke="var(--svg-accent)" stroke-width="2"/>
+      <text x="360" y="54" text-anchor="middle" fill="var(--svg-accent)" font-size="13" font-weight="700">GitHub (origin)</text>
+      <text x="360" y="76" text-anchor="middle" fill="var(--svg-ink)" font-size="11">Single Source of Truth</text>
+      <text x="360" y="96" text-anchor="middle" fill="var(--svg-muted)" font-size="10">PR Review → Merge to main</text>
+      <text x="360" y="122" text-anchor="middle" fill="var(--svg-blue)" font-size="10">Founded 2008 · MSFT 2018</text>
+      <path d="M464 70 L528 70" stroke="var(--svg-green)" stroke-width="2"/>
+      <text x="496" y="62" text-anchor="middle" fill="var(--svg-green)" font-size="10" font-family="monospace">pull</text>
+      <path d="M528 98 L464 98" stroke="var(--svg-accent)" stroke-width="2"/>
+      <text x="496" y="114" text-anchor="middle" fill="var(--svg-accent)" font-size="10" font-family="monospace">push</text>
+      <rect x="532" y="42" width="160" height="84" rx="10" fill="var(--svg-bg)" stroke="var(--svg-green)" stroke-width="2"/>
+      <text x="612" y="72" text-anchor="middle" fill="var(--svg-green)" font-size="12" font-weight="700">Priya Laptop</text>
+      <text x="612" y="92" text-anchor="middle" fill="var(--svg-ink)" font-size="10" font-family="monospace">feature-payment</text>
+      <text x="612" y="110" text-anchor="middle" fill="var(--svg-muted)" font-size="10">git clone / pull</text>
+    </svg>`,
+    traceTable: {
+      caption: 'Key GitHub Remote & Collaboration Commands',
+      headers: ['Command', 'Direction / Action', 'Key Detail'],
+      rows: [
+        ['git remote add origin <url>', 'Local → Links remote URL', '`origin` is the alias for the GitHub repo URL'],
+        ['git remote -v', 'Inspects remotes', 'Shows fetch and push URLs configured locally'],
+        ['git push -u origin main', 'Local → GitHub', '`-u` saves upstream tracking; future pushes use `git push`'],
+        ['git pull', 'GitHub → Local', 'Downloads teammates’ latest commits to your branch'],
+        ['git clone <url>', 'GitHub → New Local Folder', 'Downloads project + complete `.git` commit history']
+      ]
+    },
+    workedExample: {
+      title: 'Teammates Editing `login.js` & `payment.js` via Pull Requests',
+      prompt: 'Akash and Priya work on the same project. Akash builds `feature-login` while Priya builds `feature-payment`. How do they avoid overwriting each other via WhatsApp/USB?',
+      hint: 'Each works on their own branch, pushes to GitHub, and uses a Pull Request before merging into `main`.',
+      steps: [
+        'Both clone the central GitHub repo (`git clone <url>`) so they share the same history.',
+        'Akash develops and commits on branch `feature-login`; Priya works on `feature-payment` (neither edits `main` directly).',
+        'Akash runs `git push -u origin feature-login` and opens a Pull Request (PR) on GitHub.',
+        'Priya reviews Akash’s PR, approves it, and merges it into `main`. Then Priya runs `git pull` on `main` to get the latest code.'
+      ],
+      solution: 'Use separate feature branches on GitHub, review changes via Pull Requests, merge into `main`, and sync locally with `git pull`.',
+      sanityCheck: 'Even if Akash’s laptop dies tomorrow, his pushed commits live safely on GitHub.'
+    },
+    practiceProblems: [
+      {
+        tier: 'Basic Concept',
+        prompt: 'What is the difference between `Git` and `GitHub`?',
+        hint: 'One is a CLI tool on your laptop; the other is a hosted cloud service.',
+        steps: ['Git is the distributed version control tool running locally on your computer.', 'GitHub is a cloud platform (founded 2008, acquired by Microsoft 2018) that hosts remote Git repositories and adds PRs, code reviews, and issue tracking.'],
+        solution: 'Git = version control tool; GitHub = hosting & collaboration platform for Git repositories.',
+        sanityCheck: 'You can use Git without GitHub, but GitHub relies on Git.'
+      },
+      {
+        tier: 'Standard Exam Problem',
+        prompt: 'What does the `-u` flag do in `git push -u origin main`, and what command do you run on future pushes?',
+        hint: 'Think "upstream tracking relationship".',
+        steps: ['`-u` sets upstream tracking linking local `main` to remote `origin/main`.', 'Git remembers both the remote (`origin`) and branch (`main`).', 'On future pushes from `main`, you only need to type `git push`.'],
+        solution: '`-u` saves the upstream link (`main` → `origin/main`) so later pushes simply use `git push`.',
+        sanityCheck: 'Verify configured remote URLs with `git remote -v`.'
+      },
+      {
+        tier: 'Multi-Concept / Tricky',
+        prompt: 'Compare `git clone` vs `git pull` when joining a project vs updating an already-cloned project.',
+        hint: 'First-time full repo+history copy vs incremental updates.',
+        steps: ['`git clone <url>` is run once when you do NOT have the repository yet—it downloads the files AND the entire `.git` history.', '`git pull` is run inside an existing local repository to fetch and merge new remote commits pushed by teammates since your last sync.'],
+        solution: 'Use `git clone` once to download a repo + full history; use `git pull` repeatedly to pull teammates’ updates.',
+        sanityCheck: 'Always `git pull` before starting new work so your local copy isn’t stale.'
+      }
+    ],
+    traps: [
+      'Saying "Git and GitHub are the same thing" — Git is the local VCS tool; GitHub is the remote hosting platform.',
+      'Confusing `git clone` (downloads a new repo + full history) with `git pull` (updates an existing local repo).',
+      'Thinking `origin` is a GitHub server brand — `origin` is simply the local nickname/alias you assign to a remote URL.'
+    ],
+    cram: {
+      intuition: 'GitHub is the shared cloud home (`origin`) that backs up `.git` and lets teams collaborate cleanly via branches and Pull Requests.',
+      keyRules: [
+        'Git ≠ GitHub (tool vs hosting platform; founded 2008, Microsoft 2018, 100M+ repos).',
+        '`git remote add origin <url>` → `git push -u origin main` → future `git push`.',
+        '`git clone` (first download + history) vs `git pull` (sync latest remote changes); PR = review before merge to `main`.'
+      ],
+      limits: 'Editing the same file on two branches can cause merge conflicts that require careful review.',
+      checklist: ['Explain Git vs GitHub', 'Know origin & -u flag', 'Distinguish clone vs pull vs push', 'Describe PR workflow']
+    }
   }
 ];
