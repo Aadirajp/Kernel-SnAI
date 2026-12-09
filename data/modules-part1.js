@@ -482,5 +482,159 @@ window.SAI_MODULES_PART1 = [
       limits: '`rm` has no undo; typing errors in paths or flags fail immediately.',
       checklist: ['Know cp vs mv vs rm', 'Know > vs >> vs |', 'Label command/option/argument', 'Name OS package managers']
     }
+  },
+  {
+    id: 'L05',
+    lectureLabel: 'Lecture 5',
+    part: 'Part I',
+    partTitle: 'Computer Systems & OS Foundations',
+    title: 'Interfaces and Operating System',
+    topics: ['Interfaces', 'Command-Line Interface (CLI)', 'Graphical User Interface (GUI)', 'Application Programming Interface (API)', 'Operating System', 'Operating System Architecture', 'Device Management'],
+    pdfLink: './pdfs/L05-Interfaces-and-Operating-System.pdf',
+    sourceDeck: '4th - Interfaces and Operating System.pdf',
+    analogy: 'An interface is a "face-to-face" meeting point—like a steering wheel between driver and car, or a restaurant menu between customer and kitchen. You never walk into the kitchen to cook; you order through the menu (API).',
+    deepDive: [
+      {
+        heading: 'What Is an Interface? (User↔Machine & Machine↔Machine)',
+        body: 'Think of an **interface** as a "face-to-face"—any common boundary where a human meets a machine (a car steering wheel or TV remote) or where one piece of software meets another. Computers expose three primary interfaces:',
+        bullets: [
+          '**CLI (Command-Line Interface):** Text-based interaction where the OS provides a **shell** prompt (`zsh` on macOS, `bash` on Linux) for typing commands and reading text responses.',
+          '**GUI (Graphical User Interface):** Visual interaction through windows, icons, buttons, and menus.',
+          '**API (Application Programming Interface):** Program-to-program communication with zero buttons or screens.'
+        ],
+        takeaway: 'CLI & GUI connect humans to machines; APIs connect programs to other programs.'
+      },
+      {
+        heading: 'CLI Trade-offs vs. The Birth & Design of the GUI',
+        body: 'Why didn’t everyone stick to CLI forever? Because memorizing commands (and debugging tiny syntax errors in tools like `htop` or shell scripts) is hard for everyday users:',
+        bullets: [
+          '**Birth of GUI:** Pioneered in the **1970s at Xerox PARC** and popularized by the **1984 Apple Macintosh** using a **real-world office desk metaphor**—files look like **paper documents**, folders look like **office folders**, and deleting moves items to a **Trash Can**.',
+          '**4 Traits of a "Good" GUI:** (1) **Hides Complexity** (shows only what is needed right now), (2) **Makes the Right Action Obvious** (clear buttons, hierarchy, navigation), (3) **Gives Feedback** (loading spinners, success, errors, hover states), and (4) **Speaks the User’s Language** (familiar words & real-world icons over jargon).',
+          '**Designer Responsibility:** The OS gives developers a canvas—how clear or confusing an app feels depends on human design decisions.'
+        ],
+        takeaway: '1970s Xerox PARC → 1984 Macintosh brought the desktop metaphor; good GUIs hide complexity, clarify actions, give instant feedback, and speak human language.'
+      },
+      {
+        heading: 'APIs: How Applications Talk (The Restaurant Menu Analogy)',
+        body: 'Just as a restaurant **menu** sits between the **Customer** and the **Kitchen**, an **API** lets one application request data or services from another without needing to know how the other program works internally.',
+        bullets: [
+          '**Live CLI Example:** Running `curl http://api.open-notify.org/iss-now.json` sends a request from your terminal program to an astronomy server and returns clean JSON: `{"timestamp": 1788100039, "iss_position": {"longitude": "-128.3012", "latitude": "41.0496"}, "message": "success"}`.',
+          '**Key Insight:** Here, you used the **CLI** (`curl`) to talk to a remote **API**—proving CLI and API work cleanly together.'
+        ],
+        code: 'curl http://api.open-notify.org/iss-now.json',
+        takeaway: 'An API exposes what a program can do (the menu) while hiding its internal kitchen code.'
+      },
+      {
+        heading: 'Operating System Architecture, Device Management & Error Layers',
+        body: 'Beneath CLI, GUI, and apps sits the **OS Kernel**, which bridges software and physical hardware:',
+        bullets: [
+          '**Device Management:** The OS communicates with keyboards, mice, printers, monitors, and drives through **Device Drivers**—translators that hide vendor-specific hardware quirks from apps.',
+          '**Errors as Feedback Across Layers:** Every layer responds differently when something breaks—**Shell** → command errors (`command not found`), **Applications** → crashes or pop-ups, **APIs** → HTTP response/status errors (`404`, `500`), **Kernel** → system-level hardware/driver failures.'
+        ],
+        takeaway: 'Knowing which layer emitted an error (Shell vs App vs API vs Kernel) tells you immediately where to debug.'
+      }
+    ],
+    formulas: [
+      {
+        name: 'Three Computer Interfaces & OS Layering',
+        expr: 'Human ↔ [GUI (visual) / CLI (shell)] ↔ OS Kernel & Device Drivers ↔ Hardware  |  App ↔ [API] ↔ App',
+        symbols: [
+          'CLI: text shell (e.g. zsh on macOS, bash on Linux)',
+          'GUI: windows, icons, menus, desktop metaphor (1970s Xerox PARC → 1984 Mac)',
+          'API: structured contract (like a menu) letting programs request services without seeing internals',
+          'Device Drivers: OS modules translating generic commands into hardware-specific signals',
+          'Error Layers: Shell (cmd errors), Apps (crashes/popups), APIs (HTTP status errors), Kernel (system failures)'
+        ],
+        whenToUse: [
+          'Choosing CLI for automation/scripting, GUI for visual intuitive workflows, API for program-to-program data exchange.',
+          'Diagnosing where an error originated (Shell vs App vs API vs Kernel).'
+        ],
+        whenNotToUse: [
+          'Do not say APIs are for human clicking—APIs are for software-to-software communication.'
+        ],
+        whyItWorks: 'Good interfaces hide internal complexity, make the right action obvious, give clear feedback, and speak the user’s language.'
+      }
+    ],
+    visualSvg: `<svg viewBox="0 0 720 175" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="10" width="700" height="155" rx="12" fill="var(--svg-panel)" stroke="var(--svg-grid)"/>
+      <rect x="28" y="28" width="200" height="118" rx="10" fill="var(--svg-bg)" stroke="var(--svg-blue)" stroke-width="2"/>
+      <text x="128" y="54" text-anchor="middle" fill="var(--svg-blue)" font-size="13" font-weight="700">CLI (Text Shell)</text>
+      <text x="128" y="76" text-anchor="middle" fill="var(--svg-ink)" font-size="11">User ↔ Machine via text</text>
+      <text x="128" y="96" text-anchor="middle" fill="var(--svg-muted)" font-size="10">macOS: zsh · Linux: bash</text>
+      <text x="128" y="118" text-anchor="middle" fill="var(--svg-amber)" font-size="10">Fast/scriptable, steep curve</text>
+      <rect x="260" y="28" width="200" height="118" rx="10" fill="var(--svg-bg)" stroke="var(--svg-green)" stroke-width="2"/>
+      <text x="360" y="54" text-anchor="middle" fill="var(--svg-green)" font-size="13" font-weight="700">GUI (Desktop Metaphor)</text>
+      <text x="360" y="76" text-anchor="middle" fill="var(--svg-ink)" font-size="11">Windows, Icons, Menus</text>
+      <text x="360" y="96" text-anchor="middle" fill="var(--svg-muted)" font-size="10">1970s Xerox PARC → 1984 Mac</text>
+      <text x="360" y="118" text-anchor="middle" fill="var(--svg-green)" font-size="10">Hides complexity, feedback</text>
+      <rect x="492" y="28" width="200" height="118" rx="10" fill="var(--svg-bg)" stroke="var(--svg-accent)" stroke-width="2"/>
+      <text x="592" y="54" text-anchor="middle" fill="var(--svg-accent)" font-size="13" font-weight="700">API (Program Menu)</text>
+      <text x="592" y="76" text-anchor="middle" fill="var(--svg-ink)" font-size="11">Program ↔ Program</text>
+      <text x="592" y="96" text-anchor="middle" fill="var(--svg-muted)" font-size="10">curl api.open-notify.org/...</text>
+      <text x="592" y="118" text-anchor="middle" fill="var(--svg-accent)" font-size="10">JSON request/response</text>
+    </svg>`,
+    traceTable: {
+      caption: 'Four Pillars of Good GUI & System Error Layers',
+      headers: ['Layer / Pillar', 'Role / Meaning', 'Example'],
+      rows: [
+        ['Hides Complexity', 'Shows only what user needs right now', 'Settings collapsed under clean menus'],
+        ['Obvious Action + Feedback', 'Clear affordances + loading/hover/error states', 'Disabled/active Save button, spinner'],
+        ['User Language (Metaphor)', 'Real-world office desk icons', 'Files=paper, Folders=folders, Delete=Trash'],
+        ['API vs CLI vs GUI', 'App-to-App vs Human-Text vs Human-Visual', 'curl JSON API vs zsh vs Finder']
+      ]
+    },
+    workedExample: {
+      title: 'Reading an API Request & Response (`iss-now.json`)',
+      prompt: 'When you run `curl http://api.open-notify.org/iss-now.json` and get `{"timestamp": 1788100039, "iss_position": {"longitude": "-128.3012", "latitude": "41.0496"}, "message": "success"}`, why is this an API?',
+      hint: 'Check who is talking to whom and whether internals are hidden.',
+      steps: [
+        'Your `curl` program sends a structured request over HTTP without opening a GUI or knowing the server’s database code.',
+        'The server returns structured JSON data (`iss_position`, `message: success`).',
+        'Just like a restaurant menu, the endpoint exposes what can be requested while hiding the kitchen (backend implementation).'
+      ],
+      solution: 'It lets one program request live ISS coordinates from another program cleanly via a defined endpoint and JSON response.',
+      sanityCheck: 'Notice `curl` itself runs in the CLI, while the endpoint it calls is an API!'
+    },
+    practiceProblems: [
+      {
+        tier: 'Basic Concept',
+        prompt: 'What are the 4 traits that make a GUI "good" according to Lecture 5?',
+        hint: 'Think complexity, action, feedback, language.',
+        steps: ['1. Hides Complexity (shows only what’s needed now).', '2. Makes the Right Action Obvious (clear buttons/hierarchy).', '3. Gives Feedback (loading, success, errors, hover).', '4. Speaks the User’s Language (familiar icons/metaphors).'],
+        solution: 'Hides complexity, makes right action obvious, gives visual feedback, and uses real-world metaphors.',
+        sanityCheck: 'Think of Xerox PARC (1970s) & Macintosh (1984): paper, folders, trash can.'
+      },
+      {
+        tier: 'Standard Exam Problem',
+        prompt: 'How does the OS manage hardware devices like a keyboard, printer, or monitor across different brands?',
+        hint: 'What sits inside the OS to translate for specific hardware models?',
+        steps: ['Hardware vendors make thousands of distinct devices.', 'The OS uses Device Drivers—specialized software adapters that translate generic OS I/O requests into device-specific instructions.', 'Applications only talk to the OS, not to raw printer protocols.'],
+        solution: 'Through Device Drivers managed by the OS Kernel, abstracting hardware differences away from user applications.',
+        sanityCheck: 'Drivers are System Software, not Application Software.'
+      },
+      {
+        tier: 'Multi-Concept / Tricky',
+        prompt: 'Match each failure to its system layer (Shell, Application, API, Kernel): (a) HTTP 404 JSON error, (b) `zsh: command not found`, (c) Browser tab crash dialog, (d) System freeze/panic on driver fault.',
+        hint: 'Slide 32: Different Layers, Different Errors.',
+        steps: ['(a) HTTP 404 → API layer (response/status error).', '(b) `command not found` → Shell / CLI layer.', '(c) Crash popup → Application layer.', '(d) Driver/hardware fault → Kernel layer.'],
+        solution: '(a) API, (b) Shell, (c) Application, (d) Kernel.',
+        sanityCheck: 'Each layer communicates problems in its own way as feedback.'
+      }
+    ],
+    traps: [
+      'Thinking GUI was invented in 1984 — it started at Xerox PARC in the 1970s and was popularized by the 1984 Macintosh.',
+      'Confusing CLI (text shell like zsh) with API (program-to-program interface).',
+      'Forgetting that the OS manages 4 core roles: Processes & Memory, Files & Storage, User Interface, and Devices (via drivers).'
+    ],
+    cram: {
+      intuition: 'Interfaces bridge user↔machine (CLI/GUI) or app↔app (API); the OS kernel & drivers manage devices underneath.',
+      keyRules: [
+        'CLI (zsh/bash): fast, scriptable, steep curve; GUI: desktop metaphor (Xerox PARC 1970s → Mac 1984).',
+        'API = restaurant menu between programs (request → JSON response).',
+        'OS 4 roles: Process/Memory, Files/Storage, UI, Device Management (drivers).'
+      ],
+      limits: 'Poor GUI design ruins usability even on a great OS; APIs return status errors instead of visual popups.',
+      checklist: ['Compare CLI vs GUI vs API', 'List 4 traits of a good GUI', 'Explain OS device drivers', 'Map error types to 4 layers']
+    }
   }
 ];
