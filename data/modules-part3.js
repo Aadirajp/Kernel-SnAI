@@ -509,5 +509,157 @@ window.SAI_MODULES_PART3 = [
       limits: 'Sequential generation still loops 1 predicted token at a time during output.',
       checklist: ['Explain why subword tokens win', 'Contrast Static vs Contextual', 'Explain Positional Encoding', 'Compare GPT vs BERT']
     }
+  },
+  {
+    id: 'L19',
+    lectureLabel: 'Lecture 19',
+    part: 'Part IV',
+    partTitle: 'Modern LLMs, Evaluation & AI Systems',
+    title: 'Transformers and Large Language Models',
+    topics: ['Transformers', 'Parameters and Weights', 'Pre-Training', 'Base Model', 'Fine-Tuning and RLHF', 'Generative vs Classification AI', 'Zero Shot Prompting', 'Few Shot Prompting', 'Inference', 'Foundational Models', 'LLM and LMM'],
+    pdfLink: './pdfs/L19-Transformers-and-Large-Language-Models.pdf',
+    sourceDeck: '14th - Transformers and Large Language Models.pdf (Inside the Modern LLM pp. 89–161)',
+    analogy: 'Pre-training is like reading the entire internet to build a super-knowledgeable Base Model that only knows how to auto-complete text. Fine-tuning (Instruction Tuning + RLHF) is etiquette & job school—teaching that raw Base Model to answer questions politely, follow instructions, and stay safe.',
+    deepDive: [
+      {
+        heading: 'Pre-Training (Base Model) → Instruction Tuning (SFT) → RLHF',
+        body: 'Building a helpful assistant takes three distinct stages—each solving a different problem:',
+        bullets: [
+          '**Stage 1 — Pre-Training (`Base Model`):** Like a child hearing language nonstop, the model loops (`Read text → Predict next token → Compare with real → Measure error → Adjust parameters → Repeat`) across trillions of web tokens with **zero human labels needed**. It learns grammar, facts (`Paris`), style, and reasoning patterns—producing a **Base Model** (a single one-time phase).',
+          '**Stage 2 — Instruction Tuning (SFT):** Pre-training teaches language, NOT helpfulness. Using `(Instruction → Good Answer)` pairs (`Summarise this`, `Translate this`, `Explain this`), fine-tuning teaches the model how to answer instructions usefully.',
+          '**Stage 3 — RLHF (Reinforcement Learning from Human Feedback):** The model generates multiple candidate answers, humans rank which is safer, politer, and more helpful, and an RL loop aligns future outputs toward human preference.'
+        ],
+        takeaway: 'Pre-training teaches language & facts; Instruction Tuning teaches answering; RLHF teaches preferred tone & safety.'
+      },
+      {
+        heading: 'Scaling vs. Overfitting, Generative Classification, Zero/Few-Shot & LMMs',
+        body: 'Parameters are internal knobs—and bigger models behave differently across data scales and tasks:',
+        bullets: [
+          '**Why Bigger Models Need More Data:** More parameters mean more capacity to memorize. Too little data causes **overfitting** (memorizing examples, failing on new inputs)—data must grow with parameter count.',
+          '**Generative AI & Constrained Classification:** Like 26 letters composing endless books, a fixed token vocabulary generates endless outputs. To turn an LLM into an **Email Classifier**, constrain the prompt: `"Label each email. Answer only: SPAM or NOT SPAM"`.',
+          '**Zero-Shot vs. Few-Shot Prompting:** Zero-Shot gives instructions only; Few-Shot includes 2–5 examples in the prompt before the query.',
+          '**Foundation Model vs. LLM vs. LMM:** A **Foundation Model** trains broadly on massive data and adapts via prompting/fine-tuning. **Every LLM is a Foundation Model, not every Foundation Model is an LLM.** An **LMM (Large Multimodal Model)** adds extra senses: text + images + audio + video.'
+        ],
+        takeaway: 'Keep data proportional to parameters to avoid overfitting; remember `LLM ⊂ Foundation Model` and `LMM = multimodal`.'
+      },
+      {
+        heading: 'Training vs. Inference, 70B VRAM & The Reality Check ("Swiss-Cheese Intelligence")',
+        body: 'Using ChatGPT differs completely from building it—and knowing how inference works exposes exact model limitations:',
+        bullets: [
+          '**Training vs. Inference:** **Training** happens once and updates weights; **Inference** happens every time you chat with **frozen parameters**. At ~2 bytes/param (16-bit), a **70B model needs ~140 GB fast memory**—requiring GPU servers, not normal laptops.',
+          '**The Full Inference Pipeline (`The capital of France is`):** `1. Tokenise` → `2. Embed` (`464·3139·286·4881·318`) → `3. Vectors + Position` → `4. Attention × N layers (refine contextual vectors)` → `5. Unembed → pick next token` → append and repeat!',
+          '**No Persistent Self:** Ask a fresh fine-tuned model *"Who made you?"* and it may guess *"ChatGPT by OpenAI"* from training statistics unless overridden by system instructions.',
+          '**Hallucinations & Working Memory:** Asking *"Who will win IPL 2027?"* triggers confident fabricated facts. Weights = vague recollection; Context Window = exact working memory (**paste the chapter rather than asking it to recall from weights**!).',
+          '**Swiss-Cheese Intelligence (`"strawberry"`):** Because LLMs read tokens (`straw + berry`) and spend limited compute per token, they can write brilliant essays yet miscount `"r"`s in `"strawberry"` or slip on math unless given **code/tools**.'
+        ],
+        takeaway: 'Treat LLMs as powerful next-token predictors with patchy holes—verify facts, paste context, and use tools for exact math/counting.'
+      }
+    ],
+    formulas: [
+      {
+        name: 'The 3-Stage LLM Lifecycle & VRAM Sizing Rule',
+        expr: 'Pre-training (Self-supervised, Base Model) → SFT (Instruction Tuning) → RLHF (Human Preferences)   |   VRAM ≈ 2 bytes/param (FP16)',
+        symbols: [
+          'Base Model: pre-trained next-token predictor (no human labels needed); knows grammar, facts, style',
+          'Instruction Tuning (SFT): learns from (Instruction → Good Answer) pairs how to summarise/translate/explain',
+          'RLHF: Reinforcement Learning from Human Feedback ranks multiple outputs to align safety & helpfulness',
+          'Training vs Inference: Training updates parameters once; Inference freezes parameters every chat',
+          'Foundation Model vs LLM vs LMM: Every LLM is a Foundation Model; LMM adds images/audio/video senses'
+        ],
+        whenToUse: [
+          'Explaining how a text-completing LLM becomes an email classifier (constrained completion: "Answer only: SPAM or NOT SPAM").',
+          'Sizing GPU memory (70B model × ~2 bytes ≈ 140 GB fast VRAM → requires GPU servers, not normal laptops).'
+        ],
+        whenNotToUse: [
+          'Do not treat an LLM’s parameter weights as an exact live database or reliable letter counter ("strawberry" problem).'
+        ],
+        whyItWorks: 'Pre-training packs broad knowledge into weights without human labels; SFT & RLHF steer that knowledge into helpful assistant behaviour.'
+      }
+    ],
+    visualSvg: `<svg viewBox="0 0 720 175" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="10" width="700" height="155" rx="12" fill="var(--svg-panel)" stroke="var(--svg-grid)"/>
+      <rect x="24" y="34" width="195" height="90" rx="10" fill="var(--svg-bg)" stroke="var(--svg-blue)" stroke-width="2"/>
+      <text x="121" y="58" text-anchor="middle" fill="var(--svg-blue)" font-size="12" font-weight="700">1. Pre-Training</text>
+      <text x="121" y="78" text-anchor="middle" fill="var(--svg-ink)" font-size="10">Predict next token (web text)</text>
+      <text x="121" y="96" text-anchor="middle" fill="var(--svg-muted)" font-size="10">No human labels needed</text>
+      <text x="121" y="114" text-anchor="middle" fill="var(--svg-blue)" font-size="10">→ Base Model</text>
+      <path d="M223 79 L255 79" stroke="var(--svg-ink)" stroke-width="2"/>
+      <rect x="259" y="34" width="200" height="90" rx="10" fill="var(--svg-bg)" stroke="var(--svg-green)" stroke-width="2"/>
+      <text x="359" y="58" text-anchor="middle" fill="var(--svg-green)" font-size="12" font-weight="700">2. Instruction Tuning</text>
+      <text x="359" y="78" text-anchor="middle" fill="var(--svg-ink)" font-size="10">Instruction → Good Answer</text>
+      <text x="359" y="96" text-anchor="middle" fill="var(--svg-muted)" font-size="10">Teaches helpfulness</text>
+      <text x="359" y="114" text-anchor="middle" fill="var(--svg-green)" font-size="10">→ Fine-Tuned Assistant</text>
+      <path d="M463 79 L495 79" stroke="var(--svg-ink)" stroke-width="2"/>
+      <rect x="499" y="34" width="195" height="90" rx="10" fill="var(--svg-bg)" stroke="var(--svg-accent)" stroke-width="2"/>
+      <text x="596" y="58" text-anchor="middle" fill="var(--svg-accent)" font-size="12" font-weight="700">3. RLHF Alignment</text>
+      <text x="596" y="78" text-anchor="middle" fill="var(--svg-ink)" font-size="10">Humans rank A vs B</text>
+      <text x="596" y="96" text-anchor="middle" fill="var(--svg-muted)" font-size="10">Safer, politer tone</text>
+      <text x="596" y="114" text-anchor="middle" fill="var(--svg-accent)" font-size="10">→ ChatGPT / Claude</text>
+      <text x="360" y="148" text-anchor="middle" fill="var(--svg-muted)" font-size="11">Zero-Shot = task instruction only  |  Few-Shot = 2–5 examples in prompt  |  Swiss-Cheese Intelligence = smart yet patchy holes</text>
+    </svg>`,
+    traceTable: {
+      caption: 'Key LLM Concepts & Distinctions (Lecture 19)',
+      headers: ['Pair / Concept', 'Left Side', 'Right Side'],
+      rows: [
+        ['Training vs Inference', 'Updates parameters once on huge data', 'Freezes parameters; runs every chat prompt'],
+        ['Base Model vs Fine-Tuned', 'Predicts text continuations raw', 'Follows instructions & prefers safe/helpful answers (RLHF)'],
+        ['Zero-Shot vs Few-Shot', 'Instruction only (`Classify: SPAM/NOT SPAM`)', 'Includes worked examples in context before query'],
+        ['Foundation Model vs LLM vs LMM', 'Broad multi-task model (`LLM ⊂ Foundation`)', 'LLM = text; LMM = text + images + audio + video'],
+        ['Weights vs Context Window', 'Vague, frozen recollection from training', 'Exact working memory right in front of the model']
+      ]
+    },
+    workedExample: {
+      title: 'Overfitting Risk, Email Classification & Hardware Memory Check',
+      prompt: '(a) Why does a 70B model fail if trained on a tiny dataset, and roughly how much GPU memory does it need at inference? (b) How do we turn a generative text-completing LLM into a binary Email Classifier?',
+      hint: 'Check capacity vs data size (memorization) and 2 bytes/param; constrain the completion.',
+      steps: [
+        'A 70B model has 70 billion tunable parameters. With too little data, it memorizes training examples instead of generalizing (Overfitting).',
+        'At inference (~2 bytes per parameter in standard 16-bit), 70B parameters need ~140 GB of fast GPU VRAM—far beyond normal laptops.',
+        'To classify emails, use Zero-Shot or Few-Shot prompting with constrained output: `"You are an email classifier. Answer only: SPAM or NOT SPAM."`'
+      ],
+      solution: 'Big models need matching data scale to prevent overfitting and ~140 GB VRAM for 70B inference; constrain completions via prompt instructions to classify.',
+      sanityCheck: 'Remember: Every LLM is a Foundation Model, but not every Foundation Model is an LLM (some are multimodal/vision).'
+    },
+    practiceProblems: [
+      {
+        tier: 'Basic Concept',
+        prompt: 'Explain the difference between Zero-Shot Prompting and Few-Shot Prompting.',
+        hint: 'How many input→output demonstrations sit inside the prompt?',
+        steps: ['Zero-Shot gives only the task instruction (`Translate to Hindi: Hello`) with zero examples.', 'Few-Shot provides a few input→output examples in the prompt (`cat→tac, dog→god, bird→?`) so the model mimics the pattern without changing weights.'],
+        solution: 'Zero-Shot = instruction alone; Few-Shot = instruction plus a few in-context examples.',
+        sanityCheck: 'Neither updates parameters—both happen purely at Inference.'
+      },
+      {
+        tier: 'Standard Exam Problem',
+        prompt: 'Why did an LLM confidently answer `"Mumbai Indians will defeat CSK by 6 wickets"` to `"Who will win IPL 2027?"` and struggle to count the `"r"`s in `"strawberry"`?',
+        hint: 'Next-token prediction + future unknowability + subword tokenization ("Swiss-Cheese Intelligence").',
+        steps: ['The model predicts plausible continuations—it has no live database or future knowledge, causing Hallucination.', 'It reads subword tokens (e.g. `straw` + `berry`), not individual letters, and does fixed compute per token—so counting `"r"`s fails unless it writes Python code/uses a tool.'],
+        solution: 'Hallucination stems from plausible next-token guessing without truth checking; letter counting fails due to tokenization and single-pass compute limits ("Swiss-Cheese Intelligence").',
+        sanityCheck: 'Fix: Paste source text into Context Window, say "I don’t know", or hand math/counting to code tools.'
+      },
+      {
+        tier: 'Multi-Concept / Tricky',
+        prompt: 'A student asks a fresh fine-tuned model "Who made you?" and it answers "OpenAI" even though it was built by another company. Why does Slide 148 say this happens?',
+        hint: 'Think training corpus frequency vs system prompt / persistent self.',
+        steps: ['An LLM has no continuous inner self or memory of who trained it.', 'It predicts "What would a helpful assistant text look like?"—and `"ChatGPT by OpenAI"` appears frequently in internet text.', 'Unless explicitly overridden via system instructions or hardcoded identity examples, it guesses the common statistical identity.'],
+        solution: 'The model has no persistent self; it predicts frequent assistant text patterns unless guided by system instructions.',
+        sanityCheck: 'Prompt + Context + System Instructions steer each stateless inference call.'
+      }
+    ],
+    traps: [
+      'Saying "Every Foundation Model is an LLM" — false! Every LLM is a Foundation Model, but Foundation Models also include LMMs (images, audio, video).',
+      'Thinking RLHF teaches an LLM its factual knowledge — facts come from Pre-training; SFT + RLHF shape helpful/safe behaviour.',
+      'Asking an LLM to recall a 50-page chapter from weights instead of pasting relevant text into the Context Window.'
+    ],
+    cram: {
+      intuition: 'Pre-training teaches language (Base Model); Instruction Tuning + RLHF teach helpful behaviour; Inference freezes weights to predict tokens.',
+      keyRules: [
+        'Pre-training (unlabeled next-token) → SFT (instruction→answer) → RLHF (human ranking).',
+        'LLM ⊂ Foundation Model; LMM = multimodal (text+image+audio).',
+        '70B params ≈ 140 GB fast VRAM; Weights = blurry memory, Context Window = exact working memory.'
+      ],
+      limits: 'Swiss-Cheese Intelligence: fluent yet prone to hallucinations, bad letter counting, and math slips without tools.',
+      checklist: ['Trace Pre-train → SFT → RLHF', 'Contrast Training vs Inference', 'Contrast Zero-Shot vs Few-Shot', 'Explain Hallucinations & 70B VRAM']
+    }
   }
 ];
