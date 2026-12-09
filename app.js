@@ -226,7 +226,213 @@
     });
   }
 
-  function renderModuleStage() {}
+  // ==================== MODULE STAGE RENDERING ====================
+  function renderModuleStage(mod) {
+    const idx = MODULES.findIndex((m) => m.id === mod.id);
+    const prevMod = idx > 0 ? MODULES[idx - 1] : null;
+    const nextMod = idx < MODULES.length - 1 ? MODULES[idx + 1] : null;
+
+    const stage = $('#main-stage');
+    stage.innerHTML = `
+      <div class="module-hero">
+        <div class="module-meta">
+          <span class="module-kicker">${esc(mod.part)} · ${esc(mod.lectureLabel)}</span>
+          <span style="font-size:0.76rem;color:var(--ink-muted);">Deck: <code>${esc(mod.sourceDeck)}</code></span>
+        </div>
+        <h1 class="module-title">${esc(mod.title)}</h1>
+        <div class="module-topics">
+          ${mod.topics.map((t) => `<span class="topic-tag">${esc(t)}</span>`).join('')}
+        </div>
+        <div class="module-toolbar">
+          <div class="mode-toggle" role="tablist">
+            <button type="button" data-lmode="guided" class="${state.lessonMode === 'guided' ? 'active' : ''}">Guided Lesson</button>
+            <button type="button" data-lmode="cram" class="${state.lessonMode === 'cram' ? 'active' : ''}">Last 20-Min Cram Sheet</button>
+          </div>
+          <div class="toolbar-actions">
+            <a class="pill-btn" href="${esc(mod.pdfLink)}" target="_blank" rel="noopener">📄 Exam Notes PDF</a>
+            <button type="button" class="pill-btn" id="mod-quiz-btn">📝 Chapter Quiz</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="doubt-chips">
+        <button type="button" class="doubt-chip" data-ask="Explain ${esc(mod.title)} like I'm a complete beginner">✦ Explain like I'm a complete beginner</button>
+        <button type="button" class="doubt-chip" data-ask="Show a real-world AI or engineering use case for ${esc(mod.title)}">✦ Show a real-world AI use case</button>
+        <button type="button" class="doubt-chip" data-ask="Walk through a trace or numerical example for ${esc(mod.title)} step-by-step">✦ Walk through a trace/numerical step-by-step</button>
+        <button type="button" class="doubt-chip" data-ask="Quiz me on a common exam trap in ${esc(mod.title)}">✦ Quiz me on an exam trap</button>
+      </div>
+
+      <div id="lesson-body"></div>
+
+      <div class="module-pager">
+        ${prevMod ? `<button type="button" class="pill-btn" data-go-mod="${prevMod.id}">← ${esc(prevMod.lectureLabel)}: ${esc(prevMod.title)}</button>` : '<span></span>'}
+        ${nextMod ? `<button type="button" class="pill-btn primary" data-go-mod="${nextMod.id}">${esc(nextMod.lectureLabel)}: ${esc(nextMod.title)} →</button>` : '<span></span>'}
+      </div>
+    `;
+
+    $$('[data-lmode]', stage).forEach((b) => {
+      b.addEventListener('click', () => {
+        state.lessonMode = b.dataset.lmode;
+        renderModuleStage(mod);
+      });
+    });
+
+    $$('.doubt-chip', stage).forEach((b) => {
+      b.addEventListener('click', () => state.tutor.open(b.dataset.ask));
+    });
+
+    $('#mod-quiz-btn', stage).addEventListener('click', () => openQuizBuilder(mod.id));
+    $$('[data-go-mod]', stage).forEach((b) => {
+      b.addEventListener('click', () => openModule(b.dataset.goMod));
+    });
+
+    const body = $('#lesson-body', stage);
+    if (state.lessonMode === 'cram') {
+      state.activeLabRedraw = null;
+      renderCramSheet(body, mod);
+    } else {
+      renderGuidedLesson(body, mod);
+    }
+  }
+
+  function renderGuidedLesson(container, mod) {
+    const chQuestions = QUIZ_BANK.filter((q) => q.moduleId === mod.id);
+
+    container.innerHTML = `
+      <!-- 1. Everyday Analogy -->
+      <article class="lesson-card">
+        <h3><span class="section-icon">1</span>Everyday Analogy First ("Think of it like…")</h3>
+        <div class="analogy-box">
+          <strong>Intuition:</strong> ${fmt(mod.analogy)}
+        </div>
+      </article>
+
+      <!-- 2. Complete Concept-by-Concept Lesson (Full PDF Coverage) -->
+      ${mod.deepDive && mod.deepDive.length ? `
+      <article class="lesson-card">
+        <h3><span class="section-icon">2</span>Complete Concept-by-Concept Walkthrough (Full Deck Coverage)</h3>
+        ${mod.deepDive.map((sec, sIdx) => `
+          <div class="deep-section">
+            <h4><span>${sIdx + 1}.</span> ${esc(sec.heading)}</h4>
+            ${sec.body ? `<p>${fmt(sec.body)}</p>` : ''}
+            ${sec.bullets && sec.bullets.length ? `<ul>${sec.bullets.map((b) => `<li>${fmt(b)}</li>`).join('')}</ul>` : ''}
+            ${sec.code ? `<pre><code>${esc(sec.code)}</code></pre>` : ''}
+            ${sec.takeaway ? `<div class="deep-takeaway"><strong>Key Takeaway:</strong> ${fmt(sec.takeaway)}</div>` : ''}
+          </div>
+        `).join('')}
+      </article>` : ''}
+
+      <!-- 3. Clear Formula / Algorithm Breakdown -->
+      <article class="lesson-card">
+        <h3><span class="section-icon">3</span>Core Rules, Formulas &amp; Decision Boundaries</h3>
+        ${mod.formulas.map((f) => `
+          <div class="formula-box">
+            <div class="formula-head">
+              <strong>${esc(f.name)}</strong>
+              <small style="color:var(--ink-muted);">Click expression to copy</small>
+            </div>
+            <code class="formula-expr" data-copy="${esc(f.expr)}">${esc(f.expr)}</code>
+            <p style="margin:0.6rem 0 0.35rem;font-size:0.84rem;font-weight:700;">Symbol &amp; Term Breakdown:</p>
+            <ul style="margin:0 0 0.7rem;padding-left:1.2rem;font-size:0.87rem;">
+              ${f.symbols.map((s) => `<li>${fmt(s)}</li>`).join('')}
+            </ul>
+            <div class="grid-2">
+              <div class="use-box do">
+                <h4>✓ When to Use</h4>
+                <ul>${f.whenToUse.map((u) => `<li>${fmt(u)}</li>`).join('')}</ul>
+              </div>
+              <div class="use-box dont">
+                <h4>✕ When NOT to Use / Caution</h4>
+                <ul>${f.whenNotToUse.map((u) => `<li>${fmt(u)}</li>`).join('')}</ul>
+              </div>
+            </div>
+            <p style="margin:0.65rem 0 0;font-size:0.86rem;color:var(--ink-muted);"><strong>Why it works:</strong> ${fmt(f.whyItWorks)}</p>
+          </div>
+        `).join('')}
+      </article>
+
+      <!-- 3. S&AI Visuals & Dry-Run Trace Table -->
+      <article class="lesson-card">
+        <h3><span class="section-icon">4</span>Visual Architecture &amp; Dry-Run Trace Table</h3>
+        <div class="svg-wrap">${mod.visualSvg}</div>
+        <div style="font-size:0.84rem;font-weight:700;margin:0.8rem 0 0.25rem;">${esc(mod.traceTable.caption)}</div>
+        <div class="table-wrap">
+          <table class="sai-table">
+            <thead><tr>${mod.traceTable.headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+            <tbody>
+              ${mod.traceTable.rows.map((r) => `<tr>${r.map((cell) => `<td>${esc(cell)}</td>`).join('')}</tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- 4. Interactive Parameter Visualizer -->
+      <article class="lesson-card">
+        <h3><span class="section-icon">5</span>Interactive Parameter Lab (HTML5 Canvas)</h3>
+        <div id="module-lab-mount"></div>
+      </article>
+
+      <!-- 5. Worked Example & Tiered Practice Problems -->
+      <article class="lesson-card">
+        <h3><span class="section-icon">6</span>Worked Example &amp; Tiered Exam Practice</h3>
+        ${renderProgressiveProblem(mod.workedExample, 'Worked Example', 'tier-standard', 'we')}
+        ${mod.practiceProblems.map((p, i) => {
+          const tierCls = p.tier.includes('Basic') ? 'tier-basic' : p.tier.includes('Tricky') ? 'tier-tricky' : 'tier-standard';
+          return renderProgressiveProblem(p, p.tier, tierCls, `pp-${i}`);
+        }).join('')}
+      </article>
+
+      <!-- 6. Common Exam Traps -->
+      <article class="lesson-card">
+        <h3><span class="section-icon">7</span>Common S&amp;AI Exam Traps</h3>
+        <div class="trap-list">
+          ${mod.traps.map((t, i) => `<div class="trap-item"><strong>Trap ${i + 1}:</strong> ${fmt(t)}</div>`).join('')}
+        </div>
+      </article>
+
+      <!-- 7. Chapter Quick Check & Study Bank -->
+      <article class="lesson-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.8rem;">
+          <h3 style="margin:0;"><span class="section-icon">8</span>Chapter Check &amp; Study Bank (${chQuestions.length} MCQs)</h3>
+          <div class="mode-toggle" style="padding:2px;">
+            <button type="button" data-qview="interactive" class="${state.chapterQuizView === 'interactive' ? 'active' : ''}" style="padding:0.25rem 0.65rem;font-size:0.76rem;">Interactive Check</button>
+            <button type="button" data-qview="all" class="${state.chapterQuizView === 'all' ? 'active' : ''}" style="padding:0.25rem 0.65rem;font-size:0.76rem;">View All Q&amp;A</button>
+          </div>
+        </div>
+        <div id="chapter-quiz-mount"></div>
+      </article>
+    `;
+
+    // Click-to-copy formulas
+    $$('[data-copy]', container).forEach((el) => {
+      el.addEventListener('click', () => {
+        navigator.clipboard?.writeText(el.dataset.copy).catch(() => {});
+        showToast('Expression copied to clipboard!');
+      });
+    });
+
+    // Mount Canvas Lab
+    state.activeLabRedraw = window.ModuleLabs.mount($('#module-lab-mount', container), mod.id);
+
+    // Progressive problem reveal wiring
+    wireProgressiveProblems(container);
+
+    // Chapter quiz wiring
+    $$('[data-qview]', container).forEach((b) => {
+      b.addEventListener('click', () => {
+        state.chapterQuizView = b.dataset.qview;
+        $$('[data-qview]', container).forEach((x) => x.classList.toggle('active', x.dataset.qview === state.chapterQuizView));
+        renderChapterQuiz($('#chapter-quiz-mount', container), mod.id);
+      });
+    });
+    renderChapterQuiz($('#chapter-quiz-mount', container), mod.id);
+  }
+
+
+  function renderProgressiveProblem() { return ""; }
+  function wireProgressiveProblems() {}
+  function renderChapterQuiz() {}
+  function renderCramSheet() {}
   function openVault() {}
   function openQuizBuilder() {}
   function closeQuizModal() {}
