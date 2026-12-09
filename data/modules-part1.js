@@ -636,5 +636,179 @@ window.SAI_MODULES_PART1 = [
       limits: 'Poor GUI design ruins usability even on a great OS; APIs return status errors instead of visual popups.',
       checklist: ['Compare CLI vs GUI vs API', 'List 4 traits of a good GUI', 'Explain OS device drivers', 'Map error types to 4 layers']
     }
+  },
+  {
+    id: 'L06',
+    lectureLabel: 'Lecture 6',
+    part: 'Part I',
+    partTitle: 'Computer Systems & OS Foundations',
+    title: 'Operating System: Processes and Memory',
+    topics: ['Process Management', 'Memory Management'],
+    pdfLink: './pdfs/L06-Operating-System-Processes-and-Memory.pdf',
+    sourceDeck: '5th - Operating System - Processes and Memory.pdf',
+    analogy: 'A Program on disk is a frozen recipe in a book; a Process is that recipe actively being cooked on the stove with its own prep bowl (RAM). With Timeslicing, one fast chef (CPU) stirs Chrome for 6 ms, VS Code for 6 ms, and Spotify for 6 ms so fast that all dishes seem to cook at once.',
+    deepDive: [
+      {
+        heading: 'The OS Manager & Its Four Core Responsibilities',
+        body: 'Even when you sit idle, your computer is running background services, managing memory, handling network traffic, monitoring hardware, and scheduling CPU time. The **Operating System** is the bridge/manager between user and hardware with four core duties:',
+        bullets: [
+          '**1. Manage Process & Memory:** Creates, schedules, and isolates running programs in RAM.',
+          '**2. Manage Devices:** Controls keyboards, mice, printers, monitors, and storage via device drivers.',
+          '**3. Manage Files & Storage:** Organizes folders/files on SSDs and HDDs and enforces access control.',
+          '**4. Provide User Interface:** Exposes GUI and CLI shells so humans can run applications.'
+        ],
+        takeaway: 'Every OS balances four jobs: Processes/Memory, Devices, Files/Storage, and User Interface.'
+      },
+      {
+        heading: 'Program vs. Process & Parent/Child Hierarchies',
+        body: 'Understanding the exact distinction between a static file and a live execution unit is an exam staple:',
+        bullets: [
+          '**Program:** A passive collection of instructions stored on disk (e.g., Google Chrome installed once).',
+          '**Process:** A program currently loaded into RAM and executing, containing code, data, function calls, and OS resources.',
+          '**One Program → Many Processes:** Opening two Chrome windows creates two separate processes with independent memory. Double-clicking a `.txt` or Word file prompts the OS to find the editor on disk, load it into RAM, create a process, and render your file.',
+          '**Parent & Child Processes:** A parent process spawns one or more child processes. In **Chrome**, the main browser process spawns **1 child process per tab**—so if one tab crashes, the remaining tabs keep running smoothly! In **CLI**, the `Shell (Parent)` spawns `pwd`, `ls`, `mkdir`, `touch`, and `cat` as child processes.'
+        ],
+        takeaway: 'Program = passive on disk. Process = active in RAM. Child processes isolate tab crashes!'
+      },
+      {
+        heading: 'CPU Timeslicing: How One CPU Runs Dozens of Processes',
+        body: 'How does a single CPU core run Chrome, VS Code, Spotify, Slack, and Python simultaneously? Through **Timeslicing**:',
+        bullets: [
+          '**Time Slice (Quantum):** The OS scheduler grants each process a tiny turn on the CPU (e.g., 6 ms: `0 ms Chrome → 6 ms VS Code → 12 ms Spotify → 18 ms Chrome → 24 ms Slack → 30 ms Python`).',
+          '**Illusion of Simultaneity:** Because switching happens thousands of times per second, humans perceive every application running concurrently.'
+        ],
+        takeaway: 'Rapid timeslicing shares CPU cores fairly so no single app freezes the whole OS.'
+      },
+      {
+        heading: 'Inspecting & Terminating Processes (`ps`, `ps aux`, `top`, `htop`, `kill`)',
+        body: 'You don’t need GUI Activity Monitor to control processes—Terminal gives you exact visibility and kill signals:',
+        bullets: [
+          '**`ps` vs `ps aux`:** Bare `ps` ONLY shows processes attached to your current Terminal session! Running **`ps aux`** displays ALL processes across the entire system with columns **`USER`**, **`PID`** (Process ID), **`%CPU`**, **`%MEM`**, and **`COMMAND`**.',
+          '**`top` & `htop`:** `top` gives a live updating view of CPU/RAM usage (press `q` to quit); **`htop`** adds an interactive color-coded view with visual CPU bars.',
+          '**`kill <PID>` vs `kill -9 <PID>`:** `kill <PID>` sends **`SIGTERM (15)`**—a polite stop request allowing cleanup before exit. `kill -9 <PID>` sends **`SIGKILL (9)`**—forcing immediate termination without cleanup.',
+          '**Runaway Process Lab:** Running a CPU-hungry Python loop pushes Python to the top of `htop`/Activity Monitor and slows the machine, yet Chrome/Spotify still work (thanks to timeslicing). Running `kill -9 <PID>` removes the process and instantly restores CPU usage to normal.'
+        ],
+        code: 'ps aux\nhtop\nkill 2341     # SIGTERM (15) polite\nkill -9 2341  # SIGKILL (9) forced',
+        takeaway: 'Use `ps aux` / `htop` to find the PID, try `kill` (SIGTERM 15) first, and use `kill -9` (SIGKILL 9) if stuck.'
+      },
+      {
+        heading: 'Memory Management: Per-Process RAM Isolation',
+        body: 'When the OS launches a process, it allocates an exclusive slice of RAM holding that process’s **code, variables/data, function calls, and temporary working data**.',
+        bullets: [
+          '**Exclusive Isolation:** Chrome Memory, VS Code Memory, and Apple Music Memory sit strictly separated—Chrome cannot directly read VS Code’s RAM, and Apple Music cannot overwrite Chrome’s data.'
+        ],
+        takeaway: 'Per-process RAM isolation prevents buggy or malicious apps from corrupting neighboring apps.'
+      }
+    ],
+    formulas: [
+      {
+        name: 'Program → Process Lifecycle & Signals',
+        expr: 'Program (Disk) → Load into RAM → Process (PID + Isolated Memory) → Timeslicing (Δt ms/proc)',
+        symbols: [
+          'Program: passive instructions stored on disk (e.g. Chrome binary)',
+          'Process: active running instance in RAM with code, data, stack & PID',
+          'Parent / Child: Chrome main process spawns 1 child process per tab (crash isolation)',
+          'SIGTERM (kill <PID>, signal 15): polite stop request allowing cleanup',
+          'SIGKILL (kill -9 <PID>, signal 9): immediate forced termination, no cleanup'
+        ],
+        whenToUse: [
+          'Monitoring runaway CPU tasks with `ps`, `ps aux`, `top`, or `htop`.',
+          'Stopping hung processes gracefully first (`kill <PID>`) before forcing (`kill -9 <PID>`).'
+        ],
+        whenNotToUse: [
+          'Avoid jumping straight to `kill -9` on databases or editors unless `SIGTERM` fails—unsaved state won’t flush.'
+        ],
+        whyItWorks: 'The OS isolates every process’s RAM so Spotify cannot corrupt Chrome’s memory, and uses rapid timeslicing to share CPU cores fairly.'
+      }
+    ],
+    visualSvg: `<svg viewBox="0 0 720 175" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="10" width="700" height="155" rx="12" fill="var(--svg-panel)" stroke="var(--svg-grid)"/>
+      <text x="26" y="34" fill="var(--svg-ink)" font-size="12" font-weight="700">CPU TIMESLICING (6 ms slices) &amp; PROCESS RAM ISOLATION</text>
+      <rect x="26" y="48" width="105" height="38" rx="6" fill="var(--svg-bg)" stroke="var(--svg-accent)" stroke-width="2"/>
+      <text x="78" y="67" text-anchor="middle" fill="var(--svg-accent)" font-size="11" font-weight="700">0ms Chrome</text>
+      <text x="78" y="80" text-anchor="middle" fill="var(--svg-muted)" font-size="9">PID 101</text>
+      <rect x="139" y="48" width="105" height="38" rx="6" fill="var(--svg-bg)" stroke="var(--svg-blue)" stroke-width="2"/>
+      <text x="191" y="67" text-anchor="middle" fill="var(--svg-blue)" font-size="11" font-weight="700">6ms VS Code</text>
+      <text x="191" y="80" text-anchor="middle" fill="var(--svg-muted)" font-size="9">PID 204</text>
+      <rect x="252" y="48" width="105" height="38" rx="6" fill="var(--svg-bg)" stroke="var(--svg-green)" stroke-width="2"/>
+      <text x="304" y="67" text-anchor="middle" fill="var(--svg-green)" font-size="11" font-weight="700">12ms Spotify</text>
+      <text x="304" y="80" text-anchor="middle" fill="var(--svg-muted)" font-size="9">PID 318</text>
+      <rect x="365" y="48" width="105" height="38" rx="6" fill="var(--svg-bg)" stroke="var(--svg-accent)" stroke-width="2"/>
+      <text x="417" y="67" text-anchor="middle" fill="var(--svg-accent)" font-size="11" font-weight="700">18ms Chrome</text>
+      <rect x="478" y="48" width="105" height="38" rx="6" fill="var(--svg-bg)" stroke="var(--svg-amber)" stroke-width="2"/>
+      <text x="530" y="67" text-anchor="middle" fill="var(--svg-amber)" font-size="11" font-weight="700">24ms Slack</text>
+      <rect x="591" y="48" width="105" height="38" rx="6" fill="var(--svg-bg)" stroke="var(--svg-ink)" stroke-width="1.5"/>
+      <text x="643" y="67" text-anchor="middle" fill="var(--svg-ink)" font-size="11" font-weight="700">30ms Python</text>
+      <rect x="26" y="106" width="215" height="44" rx="8" fill="var(--svg-bg)" stroke="var(--svg-accent)"/>
+      <text x="133" y="132" text-anchor="middle" fill="var(--svg-ink)" font-size="11">Chrome RAM (Code, Data, Stack)</text>
+      <rect x="253" y="106" width="215" height="44" rx="8" fill="var(--svg-bg)" stroke="var(--svg-blue)"/>
+      <text x="360" y="132" text-anchor="middle" fill="var(--svg-ink)" font-size="11">VS Code RAM (Isolated!)</text>
+      <rect x="480" y="106" width="216" height="44" rx="8" fill="var(--svg-bg)" stroke="var(--svg-green)"/>
+      <text x="588" y="132" text-anchor="middle" fill="var(--svg-ink)" font-size="11">Spotify RAM (Isolated!)</text>
+    </svg>`,
+    traceTable: {
+      caption: 'CLI Process Monitoring & Termination Commands',
+      headers: ['Command', 'Scope / Signal', 'Key Columns / Behavior'],
+      rows: [
+        ['ps', 'Current Terminal session only', 'Shows PID, TTY, TIME, CMD for this shell'],
+        ['ps aux', 'All processes across entire system', 'USER, PID, %CPU, %MEM, COMMAND'],
+        ['top / htop', 'Live real-time CPU & memory monitor', 'htop adds interactive color CPU bars; press q to quit'],
+        ['kill <PID>', 'SIGTERM (signal 15)', 'Polite request allowing cleanup before exit'],
+        ['kill -9 <PID>', 'SIGKILL (signal 9)', 'Immediate forced kill without cleanup']
+      ]
+    },
+    workedExample: {
+      title: 'Handling a Runaway Python Process',
+      prompt: 'A student runs an infinite-loop Python script; the laptop slows down, though Chrome and Spotify still respond. How do you find and stop it cleanly vs forcefully?',
+      hint: 'Check `ps aux` or `htop` for %CPU and PID, then distinguish `kill` vs `kill -9`.',
+      steps: [
+        'Because of OS timeslicing, the Python script cannot freeze the whole CPU permanently—the OS still gives slices to Chrome and Terminal.',
+        'Run `htop` or `ps aux` to find the Python process PID (e.g. `2341`) with highest `%CPU`.',
+        'Try `kill 2341` (SIGTERM 15) first; if it ignores the polite signal, run `kill -9 2341` (SIGKILL 9) to terminate it immediately.'
+      ],
+      solution: 'Locate PID via `htop`/`ps aux`, try `kill <PID>` (SIGTERM), and use `kill -9 <PID>` (SIGKILL) if unresponsive.',
+      sanityCheck: 'CPU usage drops back to normal immediately while isolated Chrome/Spotify memory remains untouched.'
+    },
+    practiceProblems: [
+      {
+        tier: 'Basic Concept',
+        prompt: 'What is the difference between a Program and a Process? Can one program produce multiple processes?',
+        hint: 'Think Google Chrome installed once vs two open windows or multiple tabs.',
+        steps: ['A program is static code sitting on disk (installed once).', 'A process is a program actively loaded into RAM and executing.', 'Opening two Chrome windows or multiple tabs creates independent child processes, each with its own isolated memory.'],
+        solution: 'Program = passive file on disk; Process = active execution in RAM. Yes, one program can spawn many independent processes.',
+        sanityCheck: 'If one Chrome tab crashes, other tabs survive because each tab is a separate child process.'
+      },
+      {
+        tier: 'Standard Exam Problem',
+        prompt: 'You run `ps` in Terminal and only see 2 items (`zsh` and `ps`), yet Activity Monitor shows 300+ processes. Why?',
+        hint: 'What flag/options does `ps` need to show all users and background daemons?',
+        steps: ['Bare `ps` only lists processes attached to the current Terminal session.', 'Background services and GUI apps live outside this shell.', 'Running `ps aux` displays all running system processes with USER, PID, %CPU, %MEM, and COMMAND.'],
+        solution: '`ps` defaults to the current terminal session; use `ps aux` (or `top`/`htop`) to inspect all system processes.',
+        sanityCheck: 'Remember: `Shell` is the parent process of commands you launch inside it.'
+      },
+      {
+        tier: 'Multi-Concept / Tricky',
+        prompt: 'Why can’t Apple Music directly read or overwrite Chrome’s passwords in RAM even though both are loaded in the same physical RAM sticks?',
+        hint: 'Think OS Memory Management (Slide 40–41).',
+        steps: ['When the OS creates a process, it allocates an exclusive, isolated memory space to that PID.', 'The OS hardware/memory manager blocks any process from directly accessing another process’s allocated RAM.', 'Processes can only communicate via controlled OS mechanisms (files, pipes, IPC, sockets).'],
+        solution: 'The OS enforces strict per-process memory isolation in RAM, preventing cross-process tampering or snooping.',
+        sanityCheck: 'Each process’s RAM holds its code, variables/data, function calls, and temporary working info.'
+      }
+    ],
+    traps: [
+      'Confusing `ps` (current terminal only) with `ps aux` (all processes on the system).',
+      'Saying `kill <PID>` sends SIGKILL — bare `kill` sends SIGTERM (15); `kill -9` sends SIGKILL (9).',
+      'Thinking one CPU executes multiple threads physically at the exact same instant — single-core concurrency is rapid timeslicing.'
+    ],
+    cram: {
+      intuition: 'OS creates processes in isolated RAM, shares CPU via rapid timeslicing, and lets you inspect/kill via PID.',
+      keyRules: [
+        'Program (on disk) → Process (running in RAM with isolated memory + PID).',
+        'Parent spawns Child processes (1 Chrome tab = 1 child process for crash isolation).',
+        '`ps aux` / `top` / `htop` inspect; `kill` = SIGTERM (15, polite) vs `kill -9` = SIGKILL (9, forced).'
+      ],
+      limits: 'Timeslicing gives illusion of simultaneity, but CPU-heavy runaway loops still slow the machine until killed.',
+      checklist: ['Define Program vs Process', 'Explain Timeslicing', 'Distinguish kill vs kill -9', 'Explain Memory Isolation']
+    }
   }
 ];
