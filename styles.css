@@ -1,0 +1,58 @@
+/* ==========================================================================
+   KERNEL — System & AI Essentials Learning & Exam Portal
+   Zero-Build Static Portal Stylesheet (Cream / Light / Obsidian Noir)
+   ========================================================================== */
+
+:root {
+  /* Default: Warm Cream Theme */
+  --bg: #FBF7EF;
+  --bg-elevated: #FFFDF8;
+  --bg-subtle: #F3ECE0;
+  --bg-code: #EFE7D8;
+  --ink: #231F1B;
+  --ink-muted: #645B52;
+  --ink-faint: #8C8277;
+  --border: #E5DCCB;
+  --border-strong: #CFC2AA;
+
+  --accent: #B8432A;
+  --accent-soft: rgba(184, 67, 42, 0.11);
+  --accent-ink: #FFFDF8;
+  --blue: #1E5BB8;
+  --blue-soft: rgba(30, 91, 184, 0.11);
+  --amber: #B7791F;
+  --amber-soft: rgba(183, 121, 31, 0.12);
+  --green: #1E7A4E;
+  --green-soft: rgba(30, 122, 78, 0.12);
+  --red: #C0392B;
+  --red-soft: rgba(192, 57, 43, 0.12);
+
+  /* Theme-adaptive SVG & Canvas variables */
+  --svg-bg: #FFFDF8;
+  --svg-panel: #F5EFE3;
+  --svg-ink: #231F1B;
+  --svg-muted: #645B52;
+  --svg-grid: #E5DCCB;
+  --svg-accent: #B8432A;
+  --svg-blue: #1E5BB8;
+  --svg-amber: #B7791F;
+  --svg-green: #1E7A4E;
+
+  --shadow-sm: 0 2px 8px rgba(35, 31, 27, 0.05);
+  --shadow-md: 0 10px 30px rgba(35, 31, 27, 0.08);
+  --shadow-lg: 0 20px 50px rgba(35, 31, 27, 0.14);
+
+  /* Fonts & Scale */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Newsreader", "Georgia", "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  --font-body: var(--font-sans);
+  --scale: 1;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --topbar-h: 62px;
+  --sidebar-w: 295px;
+}
+
