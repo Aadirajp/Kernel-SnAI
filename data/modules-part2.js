@@ -768,5 +768,141 @@ window.SAI_MODULES_PART2 = [
       limits: 'Imitating human quirks is unreliable; pure logic is too slow under uncertainty.',
       checklist: ['Draw the 2×2 AI Matrix', 'Explain why Rational Agent wins', 'Know 1950 Turing vs 1956 McCarthy', 'Explain GPU parallelism']
     }
+  },
+  {
+    id: 'L14',
+    lectureLabel: 'Lecture 14',
+    part: 'Part III',
+    partTitle: 'Foundations & Research Road to AI',
+    title: 'How AI Actually Works',
+    topics: ['Ten Papers', 'Modern LLM'],
+    pdfLink: './pdfs/L14-How-AI-Actually-Works.pdf',
+    sourceDeck: 'How AI Actually Works/ (Ten Papers + Modern LLM overview)',
+    analogy: 'Modern AI is not one magic invention—it is a 10-person relay race run from 1936 to 2020. Each runner handed the next runner one missing piece: a general machine, digital bits, weight learning, deep blame-sharing, web text, fast GPUs, attention, and massive scale.',
+    deepDive: [
+      {
+        heading: 'Why AI Took Ten Connected Papers (1936 → 2020)',
+        body: 'Modern AI systems like ChatGPT and Claude did not emerge from a single formula—they emerged from a **ten-paper relay** where each breakthrough solved a concrete bottleneck left by the previous one (deeply explored in Lectures 16 & 17):',
+        bullets: [
+          '**Act I — Foundations (Papers 1–5, 1936–1978):** (1) **Turing (1936)** defined general-purpose step-by-step computation; (2) **Shannon (1948)** turned messages into digital bits (`0`/`1`); (3) **Rosenblatt (1958)** built the Perceptron that adjusts weights from mistakes; (4) **Minsky & Papert (1969)** proved one perceptron fails XOR (leading to the 1st AI Winter and motivating multi-layer nets); (5) **Lamport (1978)** gave distributed computers logical clocks so clusters coordinate without trusting physical watches.',
+          '**Act II — Training to Scale (Papers 6–10, 1986–2020):** (6) **Rumelhart, Hinton & Williams (1986)** solved multi-layer training via Backpropagation; (7) **Page & Brin (1998)** organized the growing World Wide Web with PageRank (creating massive clean text); (8) **Krizhevsky, Sutskever & Hinton (2012)** united deep nets + ImageNet + GPUs in AlexNet (`26% → 15%` error); (9) **Vaswani et al. (2017)** introduced parallel Self-Attention & Transformers; (10) **Brown et al. (2020)** scaled GPT-3 to 175B parameters, unlocking few-shot learning from prompts.'
+        ],
+        takeaway: 'Every paper added one indispensable pillar: Compute → Bits → Learning → Limits → Sync → Backprop → Web Data → GPUs → Attention → Scale.'
+      },
+      {
+        heading: 'Inside a Modern LLM: One Core Task at Massive Scale',
+        body: 'Combine all ten papers and you arrive at today’s **Large Language Model (LLM)**: a deep Transformer neural network trained across distributed GPU clusters on huge web text to perform **one core task**:',
+        bullets: [
+          '**Next-Token Prediction:** Given a sequence of tokens, predict the probability distribution for the very next token—repeated trillions of times during pre-training.',
+          '**Why "Large" Has No Fixed Cutoff:** "Large" means huge training corpora + billions of adjustable parameters (weights); what looked huge in 2020 looks small today.',
+          '**Emergent Versatility:** By mastering next-token prediction across code, books, articles, and conversations, a single model learns grammar, facts, translation, coding, and reasoning patterns.'
+        ],
+        takeaway: 'A Modern LLM is the synthesis of all 10 papers performing probabilistic next-token prediction at web scale.'
+      }
+    ],
+    formulas: [
+      {
+        name: 'The Modern LLM Recipe (10-Paper Synthesis)',
+        expr: 'Modern LLM = Computation (1936) + Bits (1948) + Learning Weights (1958/1986) + Web Data (1998) + GPUs (2012) + Transformer (2017) + Scale (2020)',
+        symbols: [
+          'Papers 1–5 (1936–1978): Turing, Shannon, Rosenblatt, Minsky & Papert, Lamport',
+          'Papers 6–10 (1986–2020): Backprop, PageRank/Web, AlexNet/GPUs, Attention, GPT-3',
+          'Core LLM Task: Predict the next token (repeated at web scale across billions of parameters)',
+          'Ingredients of Modern AI: Architecture + Training Method + Massive Data + Parallel Compute'
+        ],
+        whenToUse: [
+          'Connecting how foundational CS ideas (Turing machines, bits, distributed clocks) combine with ML breakthroughs to form ChatGPT/Claude.',
+          'Answering why deep learning exploded in the 2010s–2020s rather than 1986.'
+        ],
+        whenNotToUse: [
+          'Never claim GPT-3 or modern LLMs emerged from one single paper or algorithm.'
+        ],
+        whyItWorks: 'Every bottleneck exposed by one paper (e.g. XOR limit in 1969, sequential RNN forgetting before 2017) directly motivated the next breakthrough.'
+      }
+    ],
+    visualSvg: `<svg viewBox="0 0 720 175" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="10" width="700" height="155" rx="12" fill="var(--svg-panel)" stroke="var(--svg-grid)"/>
+      <text x="360" y="32" text-anchor="middle" fill="var(--svg-ink)" font-size="12" font-weight="700">THE 10-PAPER RELAY → MODERN LLM (1936 – 2020)</text>
+      <rect x="24" y="46" width="155" height="50" rx="8" fill="var(--svg-bg)" stroke="var(--svg-blue)"/>
+      <text x="101" y="67" text-anchor="middle" fill="var(--svg-blue)" font-size="11" font-weight="700">1–2. Foundations</text>
+      <text x="101" y="84" text-anchor="middle" fill="var(--svg-ink)" font-size="10">Turing 36 · Shannon 48</text>
+      <rect x="191" y="46" width="165" height="50" rx="8" fill="var(--svg-bg)" stroke="var(--svg-amber)"/>
+      <text x="273" y="67" text-anchor="middle" fill="var(--svg-amber)" font-size="11" font-weight="700">3–5. Early ML &amp; Sync</text>
+      <text x="273" y="84" text-anchor="middle" fill="var(--svg-ink)" font-size="10">Perceptron · XOR · Lamport</text>
+      <rect x="368" y="46" width="160" height="50" rx="8" fill="var(--svg-bg)" stroke="var(--svg-green)"/>
+      <text x="448" y="67" text-anchor="middle" fill="var(--svg-green)" font-size="11" font-weight="700">6–8. Deep Learning</text>
+      <text x="448" y="84" text-anchor="middle" fill="var(--svg-ink)" font-size="10">Backprop · Web · AlexNet</text>
+      <rect x="540" y="46" width="155" height="50" rx="8" fill="var(--svg-bg)" stroke="var(--svg-accent)" stroke-width="2"/>
+      <text x="617" y="67" text-anchor="middle" fill="var(--svg-accent)" font-size="11" font-weight="700">9–10. Modern LLM</text>
+      <text x="617" y="84" text-anchor="middle" fill="var(--svg-ink)" font-size="10">Transformer 17 · GPT-3 20</text>
+      <rect x="24" y="110" width="671" height="42" rx="8" fill="var(--svg-bg)" stroke="var(--svg-grid)"/>
+      <text x="360" y="135" text-anchor="middle" fill="var(--svg-ink)" font-size="11">Each paper solves the blocker left by the previous one → Culminates in Next-Token Prediction at Scale.</text>
+    </svg>`,
+    traceTable: {
+      caption: 'The Complete Ten-Paper Chain in One Glance',
+      headers: ['Papers 1–5 (1936–1978)', 'Core Contribution', 'Papers 6–10 (1986–2020)', 'Core Contribution'],
+      rows: [
+        ['1. Turing (1936)', 'General-purpose rule machine', '6. Rumelhart/Hinton (1986)', 'Backpropagation trains multi-layer nets'],
+        ['2. Shannon (1948)', 'Digital representation via bits (0/1)', '7. Page & Brin (1998)', 'PageRank + web-scale text growth'],
+        ['3. Rosenblatt (1958)', 'Perceptron learns weights from mistakes', '8. Krizhevsky/Hinton (2012)', 'AlexNet: deep net + ImageNet + GPUs'],
+        ['4. Minsky & Papert (1969)', 'XOR limit of 1 layer → AI Winter', '9. Vaswani et al. (2017)', 'Attention & parallel Transformer'],
+        ['5. Lamport (1978)', 'Logical clocks coordinate clusters', '10. Brown et al. (2020)', 'GPT-3 (175B): scale & few-shot prompting']
+      ]
+    },
+    workedExample: {
+      title: 'Tracing Every Ingredient Inside a Single ChatGPT Reply',
+      prompt: 'When you ask an LLM a question and it replies, point to which of the 10 papers enabled the hardware, data, training algorithm, architecture, and prompting.',
+      hint: 'Match each layer: computer/bits → cluster sync → backprop → web text → GPUs → Transformer → few-shot.',
+      steps: [
+        'Digital compute & text encoding: Turing (1936) + Shannon (1948).',
+        'Multi-machine training coordination: Lamport (1978).',
+        'Adjusting billions of weights across layers: Rosenblatt (1958) + Backprop (1986).',
+        'Web text corpus + GPU acceleration: Page & Brin (1998) + AlexNet/GPUs (2012).',
+        'Architecture & instruction-following via prompts: Vaswani Attention (2017) + Brown GPT-3 (2020).'
+      ],
+      solution: 'A Modern LLM unifies all 10 papers across compute, bits, distributed sync, backprop, web data, GPUs, Transformers, and scale.',
+      sanityCheck: 'Remove any single pillar (e.g. no GPUs or no backprop) and modern LLMs cannot train.'
+    },
+    practiceProblems: [
+      {
+        tier: 'Basic Concept',
+        prompt: 'What is the one core training objective inside a Modern LLM?',
+        hint: 'Think Shannon’s next-letter game scaled up to tokens.',
+        steps: ['Read a sequence of tokens.', 'Predict the probability distribution of the very next token.', 'Compare with the true next token and adjust weights backward.'],
+        solution: 'Predict the next token—repeated across trillions of web tokens and billions of parameters.',
+        sanityCheck: 'Fluent translation, coding, and Q&A all emerge from scaling this single objective.'
+      },
+      {
+        tier: 'Standard Exam Problem',
+        prompt: 'Why did it take 26 years after Backpropagation (1986) for Deep Learning to "take off" in 2012?',
+        hint: 'What other two ingredients did AlexNet combine with deep networks?',
+        steps: ['Backprop already existed in 1986, but datasets were tiny and CPUs were too slow.', 'The web (1998+) enabled huge labeled datasets like ImageNet (1.2M+ photos).', 'Gaming GPUs supplied parallel compute, cutting ImageNet error from ~26% to ~15% in 2012.'],
+        solution: 'Algorithms alone weren’t enough—deep learning needed massive labeled data (ImageNet) + parallel GPU hardware (2012).',
+        sanityCheck: 'Three pillars: Deep architecture + Big data + GPU compute.'
+      },
+      {
+        tier: 'Multi-Concept / Tricky',
+        prompt: 'Explain how Lamport (1978) and Page & Brin (1998)—neither of which are neural network algorithms—are still essential to the "How AI Actually Works" story.',
+        hint: 'Think infrastructure & training data.',
+        steps: ['Lamport (1978) solved event ordering across distributed machines without a shared physical clock—critical when thousands of GPUs coordinate during AI training.', 'Page & Brin (1998) organized the explosive growth of the World Wide Web, creating the massive digital text corpus LLMs train on.'],
+        solution: 'Lamport underpins distributed cluster coordination; Page & Brin represent the web-scale text infrastructure powering LLM pre-training.',
+        sanityCheck: 'Important distinction: PageRank itself ranks pages, it doesn’t train neural nets.'
+      }
+    ],
+    traps: [
+      'Thinking PageRank is an LLM training algorithm — it ranks web pages, while the web’s growth created LLM training text.',
+      'Thinking Lamport built a neural net — he solved distributed event ordering used by large compute clusters.',
+      'Assuming "large" in LLM has a fixed parameter threshold — it’s a moving label over time.'
+    ],
+    cram: {
+      intuition: 'Modern LLMs are built on a 10-paper chain (1936–2020) uniting computation, bits, learning, web data, GPUs, attention, and scale.',
+      keyRules: [
+        'Relay: Rules (36) → Bits (48) → Learn (58) → XOR Limit (69) → Sync (78) → Backprop (86) → Web (98) → GPUs (12) → Attention (17) → Scale (20).',
+        'LLM core skill: predict the next token across billions of parameters.',
+        'Success = Architecture + Training + Data + Compute.'
+      ],
+      limits: 'Fluency from next-token prediction does not guarantee factual truth.',
+      checklist: ['Recite the 10-paper timeline', 'Explain why 2012 needed data+GPUs', 'State LLM core task', 'Note Lamport & PageRank roles']
+    }
   }
 ];
