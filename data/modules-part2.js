@@ -152,5 +152,158 @@ window.SAI_MODULES_PART2 = [
       limits: 'Encoding gives zero secrecy; use Encryption with a secret key for confidentiality.',
       checklist: ['Convert Dec ↔ Bin ↔ Hex', 'Explain 8-bit overflow', 'Compute W×H×3 RGB size', 'Contrast Encoding vs Encryption']
     }
+  },
+  {
+    id: 'L10',
+    lectureLabel: 'Lecture 10',
+    part: 'Part II',
+    partTitle: 'Version Control & Computer Networks',
+    title: 'Version Control: Git',
+    topics: ['Repository', 'Git', 'Git Commands'],
+    pdfLink: './pdfs/L10-Version-Control-Git.pdf',
+    sourceDeck: '9th - Version Control - Git.pdf',
+    analogy: 'Saving `notes-final.txt`, `notes-final2.txt`, `notes-old.txt` is chaos, and Editor Undo forgets everything once closed. Git is a time machine for your folder: you pick which edits go into the box (`git add`), take a labeled snapshot (`git commit`), and browse the timeline anytime (`git log`).',
+    deepDive: [
+      {
+        heading: 'Why Saving Copies & Relying on Undo Fails',
+        body: 'In the lecture’s opening scenario, you update `notes.txt`, save it, and later realize the earlier draft had the right answer. Relying on regular file saving or Undo breaks down immediately:',
+        bullets: [
+          '**Overwrite Loss:** Saving replaces the previous content—the old version isn’t automatically kept.',
+          '**Undo Limitations:** Editor Undo only remembers recent edits in your current open session, records no explanation, and creates no named checkpoints.',
+          '**Copy Chaos:** Saving `notes-final.txt`, `notes-final2.txt`, `notes-old.txt` leaves you guessing which file is latest and loses *what changed, who changed it, and why*.'
+        ],
+        takeaway: 'Good project history preserves **snapshots** answering: what did it look like before, what changed, who changed it, and why?'
+      },
+      {
+        heading: 'Installing Git, Identity Config & The Hidden `.git` Folder',
+        body: '**Git** was created in **2005 by Linus Torvalds** (creator of the Linux kernel) in roughly two weeks to coordinate Linux development, and runs locally on your computer:',
+        bullets: [
+          '**Install & Verify:** `brew install git` on macOS, then `git --version`.',
+          '**Set Identity:** Configure your name and email (`git config --global user.name "..."`, `git config --global user.email "..."`) so every snapshot records who made each change.',
+          '**`git init` & `.git`:** Running `git init` inside `my-project` creates a hidden **`.git`** folder ("Git’s memory") and turns an ordinary folder into a **Git repository**. **Warning: Never edit or delete `.git` manually!**'
+        ],
+        code: 'git init\ngit config --global user.name "Your Name"\ngit config --global user.email "you@example.com"',
+        takeaway: 'A folder becomes a Git repository only when `git init` creates its hidden `.git` history folder.'
+      },
+      {
+        heading: 'The Three-Area Workflow: `status` → `add` → `commit` → `log`',
+        body: 'Tracing `notes.txt` across two edits reveals every file state inside Git:',
+        bullets: [
+          '**Untracked vs. Modified:** A brand-new file (`notes.txt`) inside a newly initialized repo is **untracked**—Git sees it, yet has not saved it in history. After its first commit, editing it again marks it **modified**.',
+          '**Staging (`git add notes.txt`):** Selects the current changes from the **Working Directory** into the **Staging Area** (*Changes to be committed*, shown in green).',
+          '**Commit (`git commit -m "Add first note"`):** Permanently saves all staged changes as a named snapshot in the **`.git` Repository**, leaving a **working tree clean** state.',
+          '**History (`git log`) & Clear Messages:** `git log` lists every commit’s **commit ID, author, date, and message**. Always start commit messages with an **action verb naming the specific change** (useful vs. vague).'
+        ],
+        code: 'git status\ngit add notes.txt\ngit commit -m "Add first note"\n# edit notes.txt again\ngit status          # shows: modified\ngit add notes.txt\ngit commit -m "Add second note line"\ngit log',
+        takeaway: 'Repeat the 4-step Git cycle: Change → `git status` (Check) → `git add` (Select) → `git commit -m` (Record) → `git log` (Read History).'
+      }
+    ],
+    formulas: [
+      {
+        name: 'The Core Git Snapshot Loop',
+        expr: 'Working Directory  --[git add]-->  Staging Area  --[git commit -m "msg"]-->  .git Repository (History)',
+        symbols: [
+          'git init: creates hidden .git folder turning a plain directory into a Git repository',
+          '.git: Git’s memory storing all commits & metadata (never edit or delete manually!)',
+          'git status: shows untracked, modified, staged files, or "working tree clean"',
+          'git add <file>: selects/stages current changes for the next snapshot',
+          'git commit -m "<msg>": permanently records staged changes as a named snapshot',
+          'git log: displays commit history (commit ID, author, date, message)'
+        ],
+        whenToUse: [
+          'Tracking local project history with clear action-oriented commit messages (e.g. "Add login validation").',
+          'Inspecting whether edits are untracked, modified, staged, or clean (`git status`).'
+        ],
+        whenNotToUse: [
+          'Do not expect `git commit` to save edits you haven’t staged with `git add` first.'
+        ],
+        whyItWorks: 'The Staging Area gives you surgical control over exactly which changes belong together in each meaningful snapshot.'
+      }
+    ],
+    visualSvg: `<svg viewBox="0 0 720 165" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="10" width="700" height="145" rx="12" fill="var(--svg-panel)" stroke="var(--svg-grid)"/>
+      <rect x="28" y="36" width="185" height="82" rx="10" fill="var(--svg-bg)" stroke="var(--svg-amber)" stroke-width="2"/>
+      <text x="120" y="62" text-anchor="middle" fill="var(--svg-amber)" font-size="12" font-weight="700">Working Directory</text>
+      <text x="120" y="84" text-anchor="middle" fill="var(--svg-ink)" font-size="11">Untracked / Modified files</text>
+      <text x="120" y="102" text-anchor="middle" fill="var(--svg-muted)" font-size="10">Check: git status</text>
+      <path d="M218 77 L262 77" stroke="var(--svg-ink)" stroke-width="2"/>
+      <text x="240" y="66" text-anchor="middle" fill="var(--svg-blue)" font-size="10" font-family="monospace">git add</text>
+      <rect x="266" y="36" width="185" height="82" rx="10" fill="var(--svg-bg)" stroke="var(--svg-blue)" stroke-width="2"/>
+      <text x="358" y="62" text-anchor="middle" fill="var(--svg-blue)" font-size="12" font-weight="700">Staging Area</text>
+      <text x="358" y="84" text-anchor="middle" fill="var(--svg-ink)" font-size="11">Changes to be committed</text>
+      <text x="358" y="102" text-anchor="middle" fill="var(--svg-muted)" font-size="10">Ready for snapshot</text>
+      <path d="M456 77 L504 77" stroke="var(--svg-ink)" stroke-width="2"/>
+      <text x="480" y="66" text-anchor="middle" fill="var(--svg-green)" font-size="10" font-family="monospace">commit</text>
+      <rect x="508" y="36" width="185" height="82" rx="10" fill="var(--svg-bg)" stroke="var(--svg-green)" stroke-width="2"/>
+      <text x="600" y="62" text-anchor="middle" fill="var(--svg-green)" font-size="12" font-weight="700">.git Repository</text>
+      <text x="600" y="84" text-anchor="middle" fill="var(--svg-ink)" font-size="11">Saved Snapshots (Commits)</text>
+      <text x="600" y="102" text-anchor="middle" fill="var(--svg-muted)" font-size="10">Read: git log</text>
+      <text x="360" y="140" text-anchor="middle" fill="var(--svg-muted)" font-size="11">Created by Linus Torvalds in 2005 (~2 weeks) to manage Linux kernel development.</text>
+    </svg>`,
+    traceTable: {
+      caption: 'Git File States & Essential Commands Trace',
+      headers: ['Action / Command', 'Resulting State in `git status`', 'What Git Records'],
+      rows: [
+        ['git init', 'Creates hidden `.git/` folder', 'Initializes local repository'],
+        ['Create `notes.txt`', 'Untracked file (red)', 'Git sees file, NOT yet in history'],
+        ['git add notes.txt', 'Changes to be committed (green / Staged)', 'Selected for next snapshot'],
+        ['git commit -m "Add first note"', 'nothing to commit, working tree clean', 'Snapshot 1 saved with author, date, ID'],
+        ['Edit `notes.txt` again', 'Modified (not staged)', 'Differs from latest commit until staged']
+      ]
+    },
+    workedExample: {
+      title: 'Tracing a Two-Commit Workflow on `notes.txt`',
+      prompt: 'You initialize a repo, create `notes.txt`, run `git add` & `git commit -m "Add first note"`, then edit `notes.txt` and run `git commit -m "Second line"` WITHOUT running `git add` again. What happens?',
+      hint: 'Check what sits in the Staging Area before the second commit.',
+      steps: [
+        'After Commit 1, the working tree is clean and the staging area matches Commit 1.',
+        'Editing `notes.txt` marks it `modified` in the Working Directory ONLY.',
+        'Running `git commit -m "Second line"` without `git add` finds nothing staged — Git refuses to create a new snapshot (`no changes added to commit`).',
+        'You must run `git add notes.txt` first, then `git commit -m "Add second line"`.'
+      ],
+      solution: 'Commit 2 fails unless you run `git add notes.txt` again to stage the new modification.',
+      sanityCheck: 'Always run `git status` to verify green "Changes to be committed" before committing.'
+    },
+    practiceProblems: [
+      {
+        tier: 'Basic Concept',
+        prompt: 'What does `git init` create, and why should you never delete or hand-edit that folder?',
+        hint: 'Where does Git keep your project’s entire local history?',
+        steps: ['`git init` creates a hidden `.git` directory.', '`.git` is Git’s memory containing every commit, snapshot, config, and branch.', 'Deleting `.git` erases all project history and turns the repo back into an ordinary folder.'],
+        solution: 'It creates the hidden `.git` folder; deleting or editing it corrupts or destroys your entire version history.',
+        sanityCheck: 'Verify Git identity is set too: `git config user.name` & `user.email`.'
+      },
+      {
+        tier: 'Standard Exam Problem',
+        prompt: 'Give an example of a vague commit message vs a useful commit message, and state which command prints commit IDs, authors, and dates.',
+        hint: 'Start with an action verb naming the specific change.',
+        steps: ['Vague: `"updated file"` or `"changes"`.', 'Useful: `"Add student registration form validation"` (starts with an action, names exact change).', 'Command to view commit ID, author, date, message: `git log`.'],
+        solution: 'Useful messages use action verbs describing the exact change; `git log` displays commit IDs, authors, dates, and messages.',
+        sanityCheck: '4-step daily cycle: Change → `git status` → `git add` → `git commit -m` → `git log`.'
+      },
+      {
+        tier: 'Multi-Concept / Tricky',
+        prompt: 'Why did Linus Torvalds build Git in 2005, and why is Git superior to saving `notes-final.txt`, `notes-final2.txt`, and relying on Editor Undo?',
+        hint: 'Think scale, collaboration, and answering *what changed, who changed it, and why*.',
+        steps: ['Editor Undo is tied to one open session and records no author/reason.', 'Duplicate file copies (`-final2`) cause confusion over which file is latest and waste space.', 'Torvalds created Git in ~2 weeks in 2005 for Linux kernel development so snapshots track exact diffs, authors, timestamps, and messages cleanly.'],
+        solution: 'Git preserves named, attributed snapshots (`what/who/why`) inside `.git` without messy file duplicates or fragile Undo buffers.',
+        sanityCheck: 'Git runs locally on your computer even with zero internet connection.'
+      }
+    ],
+    traps: [
+      'Thinking `git commit` automatically includes newly modified files without running `git add` again.',
+      'Confusing "Untracked" (new file Git never committed yet) with "Modified" (tracked file edited since last commit).',
+      'Deleting `.git` thinking it’s "junk cache" — that wipes the entire repository history.'
+    ],
+    cram: {
+      intuition: 'Git is a local snapshot time machine inside `.git` using a 3-stage pipeline: Working Dir → Staging → Repository.',
+      keyRules: [
+        '`git init` → `git status` → `git add <file>` → `git commit -m "<msg>"` → `git log`.',
+        'Untracked = new file; Modified = edited tracked file; Staged = queued for next commit; Clean = matches HEAD.',
+        'Created by Linus Torvalds (2005) for Linux; configure `user.name` & `user.email` first.'
+      ],
+      limits: 'Git history lives ONLY on your laptop until pushed to a remote like GitHub.',
+      checklist: ['Trace Working→Staging→Repo', 'Know git init/status/add/commit/log', 'Distinguish Untracked vs Modified', 'Never touch .git manually']
+    }
   }
 ];
