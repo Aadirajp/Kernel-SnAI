@@ -348,5 +348,166 @@ window.SAI_MODULES_PART3 = [
       limits: 'Fluency from scale ≠ genuine understanding; 2 few-shot examples can still be ambiguous.',
       checklist: ['Compute backprop share×share', 'Trace PageRank rounds 1 & 2', 'Name 3 AlexNet pillars', 'Contrast training vs few-shot']
     }
+  },
+  {
+    id: 'L18',
+    lectureLabel: 'Lecture 18',
+    part: 'Part IV',
+    partTitle: 'Modern LLMs, Evaluation & AI Systems',
+    title: 'Tokens, Embeddings and Attention',
+    topics: ['Tokens', 'Embeddings', 'Static and Contextual Embeddings', 'Context Length', 'Vocabulary of AI', 'Embedding Length', 'Attention'],
+    pdfLink: './pdfs/L18-Tokens-Embeddings-and-Attention.pdf',
+    sourceDeck: '13th - Tokens, Embeddings and Attention.pdf (Inside the Modern LLM pp. 1–88)',
+    analogy: 'An LLM can’t read raw letters like "c-a-t" directly—it breaks text into puzzle pieces (Tokens, like `un | believe | able`), looks up each piece’s GPS pin on a meaning map (Static Embedding), lets every word chat with every other word at once (Self-Attention) to move `"bank"` near `"river"` or `"money"` (Contextual Embedding), and tags seat numbers (Positional Encoding) so `"Dog bites man"` isn’t confused with `"Man bites dog"`.',
+    deepDive: [
+      {
+        heading: 'What Is an LLM? & Why Subword Tokens Beat Letters or Whole Words',
+        body: 'Demis Hassabis defines intelligence as converting unstructured information into useful, actionable knowledge. A **Large Language Model (LLM)** is a huge Transformer neural network trained on books, websites, articles, code, and conversations to do **one core task: predict the next token** (`The sun rises in the ___ → east`). Because computers only understand numbers, text is tokenized first:',
+        bullets: [
+          '**Letters (`u|n|b|e|l|i...`):** Too small—carry little meaning individually and make sequences overly long.',
+          '**Whole Words (`unbelievable`):** Too many—vocabulary explodes across plurals, rare words, and typos.',
+          '**Subword Tokens (`un | believe | able`):** Just right! Compact fixed list (**Vocabulary**) where every token gets a **Token ID** (`cat → #4921`, `pizza → #18374`, `ing → #287`, `Newton → #39120`).'
+        ],
+        takeaway: 'Tokens are the Goldilocks chunk size—compact enough to store, flexible enough to build any new word.'
+      },
+      {
+        heading: 'Embeddings, Semantic Maps & Static vs. Contextual Embeddings',
+        body: 'A Token ID (`king → 7615`) is just an arbitrary label. The model looks up that ID’s **Embedding**: a numerical vector (`[0.12, −0.83, 0.55, …]`) plotting meaning on a high-dimensional map where **distance = similarity** and **direction = relationships** (`cat`/`kitten`, `king`/`queen`, `doctor`/`hospital`, `teacher`/`classroom` stay close; `banana`/`airplane` stay far apart):',
+        bullets: [
+          '**Static Embedding:** Gives a token the exact same fixed starting vector every time it appears.',
+          '**Contextual Embedding:** Compare *"She deposited money in the **bank**"* vs. *"The boy sat near the **river bank**"*. Starting from the same static vector, the model reads surrounding words and moves `"bank"` to the **money** region or **river** region!'
+        ],
+        takeaway: 'Static embeddings give a starting pin; Contextual embeddings adjust that pin using surrounding words.'
+      },
+      {
+        heading: 'One Model, Three Distinct "Sizes"',
+        body: 'Never mix up these three numbers when reading LLM specs:',
+        bullets: [
+          '**1. Vocabulary Size:** Total distinct tokens in the tokenizer (Llama 2: `32,000`; GPT-2: `50,257`; GPT-4: `~100,000`; Llama 3: `128,256`).',
+          '**2. Context Length (Context Window):** Maximum tokens processed in one pass—**input prompt + generated output tokens SHARE this limit** (GPT-2: `1,024`; today: `8k–200k` up to `1M+`).',
+          '**3. Embedding Length:** Dimensions (numbers) inside each token’s vector (typically hundreds to thousands).'
+        ],
+        takeaway: 'Input + output share the Context Window; Vocab Size counts tokenizer pieces; Embedding Length counts vector numbers.'
+      },
+      {
+        heading: 'Self-Attention, Auto-Regressive vs. Masked, Positional Encoding & Generation Loop',
+        body: 'Older sequential RNNs read `word 1 → word 2 → word 3` left-to-right, squeezing old clues out (failing *"I grew up in France, and after many years abroad, I still speak fluent ___"*). **Transformers (Vaswani et al., 2017)** fix this completely:',
+        bullets: [
+          '**Self-Attention:** In *"The animal didn’t cross the street because **it** was too tired"*, `"it"` looks directly at all tokens simultaneously and pulls high relevance from `"animal"` and `"tired"`.',
+          '**Auto-Regressive (GPT-style) vs. Masked (BERT-style):** Both train by predicting hidden text—**Auto-regressive** predicts forward from prior words only (`I love pizza because it is → tasty`, best for chat/code/stories); **Masked** uses words on *both* sides (`I love [MASK] because it is tasty`, best for search/classification/sentiment).',
+          '**Positional Encoding:** Because Transformers process all tokens in parallel, they lack inherent order—adding positional vectors prevents **`"Dog bites man"`** from collapsing into **`"Man bites dog"`**.',
+          '**The 5-Step Generation Loop:** Read previous tokens → pass through `[Embed + Pos]` & `N` `[Self-Attention + Feed-Forward]` layers → compute next-token probabilities (`Paris` high) → pick 1 token → append and repeat (**probabilistic prediction, not deterministic recall**).'
+        ],
+        takeaway: 'Embeddings give meaning, Positional Encoding gives order, Self-Attention builds context, and the loop generates 1 probable token at a time.'
+      }
+    ],
+    formulas: [
+      {
+        name: 'The Three LLM Sizes & Transformer Processing Pipeline',
+        expr: 'Text → Tokens (Vocab IDs) → Static Embedding + Positional Encoding → [Self-Attention + Feed-Forward] × N Layers → Next-Token Probs',
+        symbols: [
+          'Vocabulary Size (V): distinct tokens in tokenizer (GPT-2: 50,257; Llama 3: 128,256)',
+          'Context Length (L): max input + output tokens processed in one pass (1K to 1M+)',
+          'Embedding Length (d): numbers per token vector (hundreds to thousands of dimensions)',
+          'Static vs Contextual Embedding: fixed lookup vector vs context-updated meaning ("river bank" vs "money bank")',
+          'Auto-regressive (GPT) vs Masked (BERT): predicts next token left-to-right vs fills `[MASK]` using both sides'
+        ],
+        whenToUse: [
+          'Explaining why subword tokens beat single characters (too small/long) and whole words (vocabulary explosion).',
+          'Explaining why Transformers beat RNNs (parallel processing + no squeezing long-distance memory).'
+        ],
+        whenNotToUse: [
+          'Never assume an LLM reads character-by-character—tokenization explains why counting letters in `"strawberry"` can trip it up!'
+        ],
+        whyItWorks: 'Self-attention connects distant clues (`"I grew up in France... speak fluent ___"`) directly in parallel, while positional encoding preserves word order.'
+      }
+    ],
+    visualSvg: `<svg viewBox="0 0 720 175" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="10" width="700" height="155" rx="12" fill="var(--svg-panel)" stroke="var(--svg-grid)"/>
+      <rect x="22" y="42" width="115" height="68" rx="8" fill="var(--svg-bg)" stroke="var(--svg-blue)"/>
+      <text x="79" y="66" text-anchor="middle" fill="var(--svg-blue)" font-size="11" font-weight="700">1. Tokenise</text>
+      <text x="79" y="85" text-anchor="middle" fill="var(--svg-ink)" font-size="10" font-family="monospace">un|believe|able</text>
+      <text x="79" y="100" text-anchor="middle" fill="var(--svg-muted)" font-size="9">Token IDs</text>
+      <path d="M141 76 L163 76" stroke="var(--svg-ink)" stroke-width="2"/>
+      <rect x="167" y="42" width="138" height="68" rx="8" fill="var(--svg-bg)" stroke="var(--svg-green)"/>
+      <text x="236" y="64" text-anchor="middle" fill="var(--svg-green)" font-size="11" font-weight="700">2. Embed + Pos</text>
+      <text x="236" y="83" text-anchor="middle" fill="var(--svg-ink)" font-size="10">[0.12, -0.83, …]</text>
+      <text x="236" y="99" text-anchor="middle" fill="var(--svg-muted)" font-size="9">+ Order vector</text>
+      <path d="M309 76 L331 76" stroke="var(--svg-ink)" stroke-width="2"/>
+      <rect x="335" y="34" width="175" height="84" rx="8" fill="var(--svg-bg)" stroke="var(--svg-accent)" stroke-width="2"/>
+      <text x="422" y="58" text-anchor="middle" fill="var(--svg-accent)" font-size="11" font-weight="700">3. Self-Attention × N</text>
+      <text x="422" y="77" text-anchor="middle" fill="var(--svg-ink)" font-size="10">All tokens attend in</text>
+      <text x="422" y="93" text-anchor="middle" fill="var(--svg-ink)" font-size="10">parallel → Contextual</text>
+      <text x="422" y="108" text-anchor="middle" fill="var(--svg-muted)" font-size="9">+ Feed-Forward layer</text>
+      <path d="M514 76 L536 76" stroke="var(--svg-ink)" stroke-width="2"/>
+      <rect x="540" y="42" width="155" height="68" rx="8" fill="var(--svg-bg)" stroke="var(--svg-amber)"/>
+      <text x="617" y="64" text-anchor="middle" fill="var(--svg-amber)" font-size="11" font-weight="700">4. Next Token</text>
+      <text x="617" y="83" text-anchor="middle" fill="var(--svg-ink)" font-size="10">Pick probable token</text>
+      <text x="617" y="99" text-anchor="middle" fill="var(--svg-muted)" font-size="9">&amp; append → repeat</text>
+      <text x="360" y="146" text-anchor="middle" fill="var(--svg-muted)" font-size="11">Positional Encoding ensures "Dog bites man" ≠ "Man bites dog" under parallel attention.</text>
+    </svg>`,
+    traceTable: {
+      caption: 'Auto-Regressive (GPT) vs Masked (BERT) & The Three Model Sizes',
+      headers: ['Concept', 'Definition / Style', 'Concrete Example from Lecture'],
+      rows: [
+        ['Tokens', 'Subword chunks (Goldilocks zone between letters & whole words)', '`un | believe | able`, `cat → #4921`'],
+        ['Vocab / Context / Embed', 'Distinct tokens / Max pass tokens / Vector length', 'GPT-2: V=50,257, L=1,024; Llama 3: V=128,256'],
+        ['Auto-regressive (GPT)', 'Predicts next token forward using past words only', '`I love pizza because it is → tasty` (chat/code)'],
+        ['Masked (BERT)', 'Fills `[MASK]` using words on BOTH left and right', '`I love [MASK] because it is tasty` (search/classify)']
+      ]
+    },
+    workedExample: {
+      title: 'Why Positional Encoding & Self-Attention Both Matter Together',
+      prompt: '(a) In "The animal didn’t cross the street because it was too tired", how does Self-Attention resolve "it"? (b) Why would a Transformer without Positional Encoding treat "Dog bites man" and "Man bites dog" identically?',
+      hint: 'Parallel processing sees a bag of tokens unless positions are tagged.',
+      steps: [
+        'Self-Attention lets `"it"` score relevance against every word in the sentence simultaneously, placing high attention weight on `"animal"` and `"tired"` rather than `"street"`.',
+        'Because Transformers process all tokens in parallel (unlike sequential left-to-right RNNs), there is no built-in sense of word order.',
+        'Adding Positional Encoding vectors to token embeddings distinguishes position 1 from position 3, separating "Dog bites man" from "Man bites dog".'
+      ],
+      solution: '(a) Self-attention links "it" directly to "animal"+"tired". (b) Parallel attention has no built-in sequence order without positional encoding.',
+      sanityCheck: 'Embeddings give meaning; Positional Encoding gives sequence!'
+    },
+    practiceProblems: [
+      {
+        tier: 'Basic Concept',
+        prompt: 'Why don’t LLMs split text strictly into individual letters OR strictly into whole dictionary words?',
+        hint: 'Think sequence length vs vocabulary explosion (`unbelievable`).',
+        steps: ['Letters are too small: each letter carries little meaning and sequences become very long.', 'Whole words are too many: vocabulary explodes with plurals, rare words, and typos.', 'Subword tokens (`un | believe | able`) balance compact vocabulary with flexible recombination.'],
+        solution: 'Tokens are the Goldilocks middle ground: meaningful chunks without an unmanageably huge vocabulary.',
+        sanityCheck: 'Input tokens + generated output tokens share the same Context Length budget!'
+      },
+      {
+        tier: 'Standard Exam Problem',
+        prompt: 'Compare Static Embeddings vs Contextual Embeddings using the word `"bank"`.',
+        hint: '"She deposited money in the bank" vs "The boy sat near the river bank."',
+        steps: ['Lookup assigns `"bank"` one fixed starting vector (Static Embedding) regardless of sentence.', 'Attention reads surrounding words (`money`/`deposited` vs `river`) and updates the vector into two distinct Contextual Embeddings.', 'In the semantic map, similar meanings sit closer together (`doctor`/`hospital`, `teacher`/`classroom`).'],
+        solution: 'Static embedding gives `"bank"` a fixed initial vector; contextual embedding shifts that vector based on surrounding words via attention.',
+        sanityCheck: 'Token ID #4921 is just an arbitrary label; the embedding vector carries meaning.'
+      },
+      {
+        tier: 'Multi-Concept / Tricky',
+        prompt: 'Why did Vaswani et al.’s 2017 Transformer replace RNNs for long-range tasks like `"I grew up in France, and after many years abroad, I still speak fluent ___"`?',
+        hint: 'Sequential memory bottleneck vs direct parallel self-attention.',
+        steps: ['RNNs read word-by-word (`w₁ → w₂ → w₃`) squeezing the past into one small memory state—by the end, `"France"` gets squeezed out.', 'Transformers read all tokens in parallel and let the blank directly attend to `"France"` regardless of distance.', 'Parallel training also scales across thousands of GPUs cleanly.'],
+        solution: 'Transformers eliminate RNN sequential forgetting and enable massive GPU parallelism via direct token-to-token self-attention.',
+        sanityCheck: 'Next-token generation is probabilistic prediction, not deterministic recall.'
+      }
+    ],
+    traps: [
+      'Thinking Context Length only counts your input prompt — input tokens + generated output tokens SHARE the context window limit.',
+      'Confusing Token ID (an arbitrary integer index like `7615`) with an Embedding (a rich multi-dimensional vector of meaning).',
+      'Forgetting that Auto-regressive (GPT) generates forward while Masked (BERT) sees both left and right context.'
+    ],
+    cram: {
+      intuition: 'LLMs convert text → subword tokens → embedding + position → parallel self-attention layers → next-token probability.',
+      keyRules: [
+        '3 Sizes: Vocab size (tokens), Context length (max input+output), Embedding length (vector dims).',
+        'Static embedding = fixed start vector; Contextual embedding = attention-refined vector.',
+        'Transformer (Vaswani 2017): Parallel Self-Attention + Positional Encoding; GPT (auto-regressive) vs BERT (masked).'
+      ],
+      limits: 'Sequential generation still loops 1 predicted token at a time during output.',
+      checklist: ['Explain why subword tokens win', 'Contrast Static vs Contextual', 'Explain Positional Encoding', 'Compare GPT vs BERT']
+    }
   }
 ];
