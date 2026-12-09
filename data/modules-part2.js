@@ -613,5 +613,160 @@ window.SAI_MODULES_PART2 = [
       limits: 'No `ping` reply doesn’t guarantee downtime; unencrypted HTTP leaks payload in transit (use HTTPS).',
       checklist: ['Compute N(N-1)/2 cables', 'Validate IPv4 octets (0-255)', 'Explain DNS + Ports + Routers', 'Contrast Internet vs WWW']
     }
+  },
+  {
+    id: 'L13',
+    lectureLabel: 'Lecture 13',
+    part: 'Part III',
+    partTitle: 'Foundations & Research Road to AI',
+    title: 'Artificial Intelligence: Introduction',
+    topics: ['Humans & Rationality', 'Acting & Thinking'],
+    pdfLink: './pdfs/L13-Artificial-Intelligence-Introduction.pdf',
+    sourceDeck: '12th - Artificial Intelligence - Introduction.pdf',
+    analogy: 'You know instantly when a photo shows a cat—yet if forced to write exact Python `if-else` rules checking pixels, every rule has 1,000 exceptions. Alan Turing bypassed the philosophical trap of "Can machines think?" by checking observable behaviour instead.',
+    deepDive: [
+      {
+        heading: 'Calculating vs. Predicting & Why Cat Detection Breaks Traditional Code',
+        body: 'Day-to-day tasks split into two worlds: **calculating** exact totals (shopping bill, monthly expenses, exam marks) vs. **predicting** uncertain outcomes (tomorrow’s weather, college traffic, next song). Traditional programming writes explicit step-by-step instructions—which works for adding numbers, yet completely collapses on **"Is it a cat?"**:',
+        bullets: [
+          '**Rule Explosion:** Which pixels should a Python program check, in what order, under different lighting, breeds, and angles? Every rule you write has a thousand exceptions.',
+          '**The Paradox:** Yet a three-year-old child recognizes any cat effortlessly. We know things we cannot write down as fixed rules—motivating **Artificial Intelligence**: making computers solve tasks that normally require human intelligence.'
+        ],
+        takeaway: 'AI begins where hand-written `if-else` rules drown in real-world exceptions.'
+      },
+      {
+        heading: '1950 Turing Test, 1956 Dartmouth & 2014 Eugene Goostman',
+        body: 'Before the field even had a name, Alan Turing asked the defining question:',
+        bullets: [
+          '**1950 — Alan Turing’s Imitation Game:** Turing opens his famous paper with *"Can machines think?"* and immediately admits *"think"* is too vague. Instead, he judges **observable behaviour**: a human chats via text with a hidden human and a hidden machine; if the judge can’t reliably tell them apart, the machine passes.',
+          '**1956 — John McCarthy Coins "AI":** At the Dartmouth summer workshop, John McCarthy names the field **Artificial Intelligence** (Turing had died in 1954 and never heard the name).',
+          '**2014 — Eugene Goostman:** A chatbot posing as a 13-year-old boy was announced as passing the Turing Test in a 5-minute chat, sparking global debate over whether short conversational tricks equal intelligence.'
+        ],
+        takeaway: 'The question came first (1950), the name second (1956), and a settled definition never.'
+      },
+      {
+        heading: 'Russell & Norvig’s 2×2 Matrix ("Four Faces of AI") & Rational Agents',
+        body: 'Because scientists meant different things by AI, textbook authors **Russell & Norvig** organized all AI goals along two questions—**Thinking vs. Acting** and **Measured Against Humans vs. Rationality**:',
+        bullets: [
+          '**Thinking Humanly:** Mimic human cognitive brain processes.',
+          '**Acting Humanly:** Pass the Turing Test by imitating human behaviour.',
+          '**Thinking Rationally:** Apply pure, mathematically perfect formal logic—too slow and brittle for messy real-world uncertainty.',
+          '**Acting Rationally (Where Modern AI Landed):** Build a **Rational Agent** that takes the best possible action to achieve its goal. Why? Humans are often irrational and make mistakes, while pure formal logic is too slow—a Rational Agent absorbs useful perception and reasoning to act effectively.'
+        ],
+        takeaway: 'Modern AI focuses on **Rational Agents** (Acting Rationally) rather than copying human flaws or stalling on pure logic.'
+      },
+      {
+        heading: 'Eight Historical Disciplines & The GPU Parallelism Revolution',
+        body: 'AI was not invented in one room—it united eight fields (philosophy, math, economics, neuroscience, psychology, computer engineering, control theory, linguistics). Crucially, mimicking biological neural networks hit a **hardware bottleneck**:',
+        bullets: [
+          '**Brain Secret = Massive Parallelism:** Individual neurons are slow, yet billions fire in parallel. Standard CPUs run fast sequential instructions.',
+          '**The GPU Revolution:** Video-game **Graphics Processing Units (GPUs)** were built to compute millions of screen pixel colors at the exact same time—supplying the massive parallel matrix compute Deep Learning needed to explode.'
+        ],
+        takeaway: 'GPUs turned brain-inspired parallel math from slow theory into modern Deep Learning.'
+      }
+    ],
+    formulas: [
+      {
+        name: 'Russell & Norvig’s 2×2 AI Matrix (4 Faces of AI)',
+        expr: 'AI Approaches = {Thinking vs Acting} × {Measured Against Humans vs Measured Against Rationality}',
+        symbols: [
+          'Thinking Humanly: cognitive modeling (mimic human thought process)',
+          'Acting Humanly: Turing Test (1950 Imitation Game — indistinguishable text chat)',
+          'Thinking Rationally: laws of pure mathematical logic (often too slow in messy real world)',
+          'Acting Rationally (Modern AI Focus): Rational Agent taking best action to achieve goal',
+          'GPU Revolution: brain relies on massive parallelism; GPUs unlocked millions of parallel ops'
+        ],
+        whenToUse: [
+          'Classifying any AI definition into one of Russell & Norvig’s 4 quadrants.',
+          'Explaining why modern AI targets Rational Agents over imitating flawed humans or slow pure logic.'
+        ],
+        whenNotToUse: [
+          'Do not equate passing a 5-minute chat (like Eugene Goostman 2014) with true consciousness or understanding.'
+        ],
+        whyItWorks: 'Humans make irrational errors and pure formal logic chokes on real-world uncertainty; Rational Agents absorb the best of perception, reasoning, and action.'
+      }
+    ],
+    visualSvg: `<svg viewBox="0 0 720 185" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="10" width="700" height="165" rx="12" fill="var(--svg-panel)" stroke="var(--svg-grid)"/>
+      <text x="255" y="30" text-anchor="middle" fill="var(--svg-blue)" font-size="12" font-weight="700">Measured Against HUMANS</text>
+      <text x="545" y="30" text-anchor="middle" fill="var(--svg-accent)" font-size="12" font-weight="700">Measured Against RATIONALITY</text>
+      <text x="58" y="76" text-anchor="middle" fill="var(--svg-muted)" font-size="11" font-weight="700">THINKING</text>
+      <text x="58" y="136" text-anchor="middle" fill="var(--svg-muted)" font-size="11" font-weight="700">ACTING</text>
+      <rect x="115" y="42" width="280" height="54" rx="8" fill="var(--svg-bg)" stroke="var(--svg-blue)"/>
+      <text x="255" y="65" text-anchor="middle" fill="var(--svg-blue)" font-size="12" font-weight="700">Thinking Humanly</text>
+      <text x="255" y="83" text-anchor="middle" fill="var(--svg-ink)" font-size="10">Mimic human brain / cognitive steps</text>
+      <rect x="410" y="42" width="280" height="54" rx="8" fill="var(--svg-bg)" stroke="var(--svg-grid)"/>
+      <text x="550" y="65" text-anchor="middle" fill="var(--svg-ink)" font-size="12" font-weight="700">Thinking Rationally</text>
+      <text x="550" y="83" text-anchor="middle" fill="var(--svg-muted)" font-size="10">Pure logic (too slow for messy reality)</text>
+      <rect x="115" y="106" width="280" height="54" rx="8" fill="var(--svg-bg)" stroke="var(--svg-blue)"/>
+      <text x="255" y="129" text-anchor="middle" fill="var(--svg-blue)" font-size="12" font-weight="700">Acting Humanly</text>
+      <text x="255" y="147" text-anchor="middle" fill="var(--svg-ink)" font-size="10">Turing Test (1950 Imitation Game)</text>
+      <rect x="410" y="106" width="280" height="54" rx="8" fill="var(--svg-bg)" stroke="var(--svg-accent)" stroke-width="2.2"/>
+      <text x="550" y="129" text-anchor="middle" fill="var(--svg-accent)" font-size="12" font-weight="700">Acting Rationally ★ Modern Focus</text>
+      <text x="550" y="147" text-anchor="middle" fill="var(--svg-ink)" font-size="10">Rational Agent: best action for goal</text>
+    </svg>`,
+    traceTable: {
+      caption: 'AI Milestones & Hardware Shift (Lecture 13)',
+      headers: ['Milestone / Concept', 'Year / Person', 'Core Significance'],
+      rows: [
+        ['Imitation Game (Turing Test)', '1950 · Alan Turing', 'Replaced "Can machines think?" with observable text conversation test'],
+        ['"Artificial Intelligence" coined', '1956 · John McCarthy', 'Coined at Dartmouth summer workshop (2 years after Turing died)'],
+        ['Eugene Goostman', '2014', '5-minute chatbot sparked global debate over Turing Test limits'],
+        ['GPU Parallelism', 'Modern Deep Learning', 'Gaming GPUs process millions of parallel matrix ops like biological neural nets']
+      ]
+    },
+    workedExample: {
+      title: 'Why Modern AI Focuses on Rational Agents Instead of Mimicking Humans',
+      prompt: 'A student asks: "If AI aims for intelligence, why doesn’t modern AI just copy how humans think or use pure mathematical logic?"',
+      hint: 'Check Slide 27: flaws of human imitation + bottleneck of pure logic.',
+      steps: [
+        'Imitating humans (Thinking/Acting Humanly) copies human biases, irrationality, and mistakes.',
+        'Thinking Rationally (pure formal logic) is computationally intractable when faced with incomplete, noisy real-world data.',
+        'Acting Rationally (Rational Agent) maximizes expected success toward a goal even under uncertainty—making it practical and reliable.'
+      ],
+      solution: 'Humans are imperfect and pure logic is too slow; Rational Agents combine useful perception/reasoning to act optimally.',
+      sanityCheck: 'Notice a chess engine doesn’t need to imitate human pauses or emotions—it acts rationally to win.'
+    },
+    practiceProblems: [
+      {
+        tier: 'Basic Concept',
+        prompt: 'Why is writing a Python `if-else` program to detect cats in photographs nearly impossible?',
+        hint: 'Think lighting, angles, breeds, and pixel exceptions.',
+        steps: ['Cats vary wildly by pose, lighting, occlusion, and breed.', 'Explicit pixel rules have thousands of exceptions ("what we know that we cannot write down").', 'This motivates learning from examples instead of manual rules.'],
+        solution: 'Hard-coding pixel rules fails due to infinite visual variations and exceptions.',
+        sanityCheck: 'A 3-year-old recognizes a cat instantly without being able to list pixel rules.'
+      },
+      {
+        tier: 'Standard Exam Problem',
+        prompt: 'Describe Alan Turing’s 1950 Imitation Game setup and explain why he changed the question from "Can machines think?"',
+        hint: 'Judge + hidden human + hidden machine over text.',
+        steps: ['"Think" is too vague and nobody agrees on a definition.', 'Turing proposed a text-only chat where a human judge tries to tell a hidden human apart from a hidden machine.', 'If the judge cannot reliably distinguish them, the machine passes—turning philosophy into an observable behavioural test.'],
+        solution: 'Text-only Imitation Game measures observable conversational behaviour instead of undefinable internal "thinking".',
+        sanityCheck: 'Turing died in 1954—two years before McCarthy coined "Artificial Intelligence" in 1956.'
+      },
+      {
+        tier: 'Multi-Concept / Tricky',
+        prompt: 'How did video-game GPUs solve the "hardware bottleneck" for brain-inspired neural networks?',
+        hint: 'Speed of 1 processor vs massive parallelism.',
+        steps: ['Biological neurons are slow individually, but the brain uses massive parallelism across billions of connections.', 'Traditional CPUs run fast sequential instructions.', 'GPUs were built to compute millions of screen pixels simultaneously—matching the parallel matrix math neural networks require.'],
+        solution: 'GPUs supplied massive parallel computation ("millions of slow processors") needed to scale deep neural networks.',
+        sanityCheck: 'Connects directly to Lecture 3 (CPU vs GPU) and Lecture 17 (AlexNet 2012).'
+      }
+    ],
+    traps: [
+      'Thinking Turing coined the phrase "Artificial Intelligence" — John McCarthy coined it in 1956 at Dartmouth.',
+      'Assuming "Acting Humanly" is modern AI’s primary engineering goal — Russell & Norvig emphasize "Acting Rationally" (Rational Agents).',
+      'Treating a short Turing Test chat pass (like Eugene Goostman) as proof of general understanding.'
+    ],
+    cram: {
+      intuition: 'AI tackles problems we can’t hand-code (cat photos); Russell & Norvig map it into Thinking/Acting × Human/Rational, landing on Rational Agents.',
+      keyRules: [
+        '1950 Turing Test (judge text behaviour, not "thinking"); 1956 McCarthy coins AI at Dartmouth.',
+        '2×2 Matrix: Thinking Humanly, Acting Humanly, Thinking Rationally, Acting Rationally (Rational Agent).',
+        'GPUs unlocked brain-like massive parallelism for deep learning.'
+      ],
+      limits: 'Imitating human quirks is unreliable; pure logic is too slow under uncertainty.',
+      checklist: ['Draw the 2×2 AI Matrix', 'Explain why Rational Agent wins', 'Know 1950 Turing vs 1956 McCarthy', 'Explain GPU parallelism']
+    }
   }
 ];
