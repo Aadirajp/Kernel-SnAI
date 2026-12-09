@@ -389,6 +389,152 @@
         ctx.fillText('1 byte = 2 nibbles = 2 hex digits (3 bytes per RGB pixel)', 90, 214);
         return `Value ${wrapped}₁₀ = ${bin}₂ = 0x${hex}₁₆. ${overflow ? '8-bit overflow: 256 needs 9 bits so 8 bits wrap to 00000000!' : ''}`;
       }
+    },
+
+    L10: {
+      title: 'Git Three-Area Workflow & Commit Snapshot Chain',
+      sliders: [
+        { key: 'stage', label: 'Workflow Step', min: 0, max: 3, step: 1, val: 2, labels: ['Untracked/Modified', 'git add', 'git commit -m', 'git log'] }
+      ],
+      draw(canvas, st) {
+        const { ctx, w, h, c } = setupCanvas(canvas, 240);
+        const areas = ['Working Directory', 'Staging Area (Index)', '.git Repository'];
+        const bw = (w - 80) / 3;
+        areas.forEach((a, i) => {
+          const x = 20 + i * (bw + 20);
+          const active = (st.stage === 0 && i === 0) || (st.stage === 1 && i === 1) || (st.stage >= 2 && i === 2);
+          roundBox(ctx, x, 36, bw, 92, 10, active ? c.panel : c.bg, active ? c.accent : c.grid);
+          ctx.fillStyle = active ? c.accent : c.ink;
+          ctx.font = '700 12px sans-serif';
+          ctx.fillText(a, x + 12, 62);
+          ctx.fillStyle = c.muted;
+          ctx.font = '11px monospace';
+          const stateTxt = i === 0 ? (st.stage === 0 ? 'notes.txt (modified)' : 'working tree clean')
+            : i === 1 ? (st.stage === 1 ? 'notes.txt (staged!)' : '(empty)')
+            : (st.stage >= 2 ? 'C1 → C2 (saved)' : 'C1');
+          ctx.fillText(stateTxt, x + 12, 92);
+        });
+
+        ctx.fillStyle = c.ink;
+        ctx.font = '700 12px monospace';
+        const cmds = [
+          '$ git status  →  modified: notes.txt (not staged)',
+          '$ git add notes.txt  →  Changes to be committed',
+          '$ git commit -m "Update notes"  →  Snapshot C2 saved in .git',
+          '$ git log  →  C2 (HEAD) ← C1 (Initial commit)'
+        ];
+        ctx.fillText(cmds[st.stage], 20, 175);
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px sans-serif';
+        ctx.fillText('Never delete or edit .git manually — it stores your full snapshot history.', 20, 208);
+        return cmds[st.stage];
+      }
+    },
+
+    L11: {
+      title: 'GitHub Branch, Push, Pull Request & Merge Flow',
+      sliders: [
+        { key: 'step', label: 'Collaboration Stage', min: 0, max: 3, step: 1, val: 2, labels: ['Local Branch', 'git push origin', 'Open Pull Request', 'Merge & git pull'] }
+      ],
+      draw(canvas, st) {
+        const { ctx, w, h, c } = setupCanvas(canvas, 240);
+        // main line
+        ctx.strokeStyle = c.blue;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(40, 75);
+        ctx.lineTo(w - 40, 75);
+        ctx.stroke();
+
+        // feature branch curve
+        ctx.strokeStyle = c.accent;
+        ctx.beginPath();
+        ctx.moveTo(110, 75);
+        ctx.quadraticCurveTo(140, 150, 200, 150);
+        ctx.lineTo(w - 170, 150);
+        if (st.step === 3) {
+          ctx.quadraticCurveTo(w - 110, 150, w - 85, 75);
+        }
+        ctx.stroke();
+
+        // Commits
+        [[50, 75, c.blue, 'C1'], [110, 75, c.blue, 'main'], [230, 150, c.accent, 'feat-1'], [340, 150, c.accent, 'feat-2']].forEach(([x, y, col, lbl]) => {
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(x, y, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = c.ink;
+          ctx.font = '600 11px monospace';
+          ctx.fillText(lbl, x - 14, y - 14);
+        });
+        if (st.step === 3) {
+          ctx.fillStyle = c.green;
+          ctx.beginPath();
+          ctx.arc(w - 85, 75, 9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = c.green;
+          ctx.fillText('Merged!', w - 108, 56);
+        }
+
+        const msg = [
+          '1. Work on feature-login locally without breaking main',
+          '2. git push -u origin feature-login uploads commits to GitHub',
+          '3. Open Pull Request on GitHub → teammates review & comment',
+          '4. PR approved & merged into main → teammates run git pull'
+        ];
+        ctx.fillStyle = c.ink;
+        ctx.font = '700 12px sans-serif';
+        ctx.fillText(msg[st.step], 20, 208);
+        return msg[st.step];
+      }
+    },
+
+    L12: {
+      title: 'Packet Switching, DNS Lookup & Multi-Hop Routing',
+      sliders: [
+        { key: 'hops', label: 'Router Hops', min: 1, max: 6, step: 1, val: 4 },
+        { key: 'packets', label: 'Data Packets', min: 1, max: 8, step: 1, val: 4 }
+      ],
+      draw(canvas, st) {
+        const { ctx, w, h, c } = setupCanvas(canvas, 240);
+        const startX = 45, endX = w - 65;
+        const stepX = (endX - startX) / (st.hops + 1);
+        ctx.fillStyle = c.ink;
+        ctx.font = '700 12px monospace';
+        ctx.fillText('DNS: github.com → 140.82.121.4:443 (HTTPS)  |  IPv4 = 4 octets (0–255)', 20, 28);
+
+        // Draw path
+        ctx.strokeStyle = c.grid;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(startX, 110);
+        ctx.lineTo(endX, 110);
+        ctx.stroke();
+
+        // Laptop & Server + Routers
+        for (let i = 0; i <= st.hops + 1; i++) {
+          const x = startX + i * stepX;
+          const isEnd = i === 0 || i === st.hops + 1;
+          roundBox(ctx, x - 22, 90, 44, 40, 8, isEnd ? c.panel : c.bg, isEnd ? c.blue : c.accent);
+          ctx.fillStyle = c.ink;
+          ctx.font = '700 10px monospace';
+          ctx.fillText(i === 0 ? 'Laptop' : i === st.hops + 1 ? 'GitHub' : `R${i}`, x - 16, 114);
+        }
+
+        // Packets
+        for (let p = 0; p < st.packets; p++) {
+          const px = startX + 35 + ((p + 0.5) / st.packets) * (endX - startX - 70);
+          roundBox(ctx, px - 12, 152, 24, 18, 4, c.accent, null);
+          ctx.fillStyle = '#FFF';
+          ctx.font = '700 10px monospace';
+          ctx.fillText(`P${p + 1}`, px - 7, 165);
+        }
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px sans-serif';
+        ctx.fillText(`Mesh cables for N devices = N(N-1)/2. Routers forward ${st.packets} independent packets across ${st.hops} hops.`, 20, 212);
+        return `Data split into ${st.packets} packets routed across ${st.hops} routers to IP:Port 443.`;
+      }
     }
   };
 
