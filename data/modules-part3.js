@@ -174,5 +174,179 @@ window.SAI_MODULES_PART3 = [
       limits: 'Single perceptron = straight line only; physical clocks cannot replace logical causal counters.',
       checklist: ['Trace Turing adder & Perceptron', 'Explain 8→9 pizza bit jump', 'Explain XOR vs 2 layers', 'Compute Lamport clock updates']
     }
+  },
+  {
+    id: 'L17',
+    lectureLabel: 'Lecture 17',
+    part: 'Part III',
+    partTitle: 'Foundations & Research Road to AI',
+    title: 'Research Road to AI (Part 2)',
+    topics: ['Hinton: Artificial Learning', 'Page & Brin: The Google', 'Hinton: Deep Neural Network', 'Attention Is All You Need', 'Scaling Laws'],
+    pdfLink: './pdfs/L17-Research-Road-to-AI-Part-2.pdf',
+    sourceDeck: 'How AI Actually Works/Lecture 16/Lecture 16 Notes.pdf & student-worksheet.pdf',
+    analogy: 'Six months later, Raju’s shop goes online: Backpropagation shares blame backward through a 3-layer helper team (`share × share`); PageRank counts *who* recommends your pizza shop rather than fake link counts; AlexNet pairs deep layers + 1.2M photos + gaming GPUs to spot burnt crust; Attention lets `"it"` vote on `"pizza"` vs `"box"`; and GPT-3 learns new tasks from two examples in the prompt!',
+    deepDive: [
+      {
+        heading: 'Paper 6 — Rumelhart, Hinton & Williams (1986): Backpropagation',
+        body: 'How do you train a multi-layer network when the final answer is wrong? In Raju’s 3-helper team, Helper A (digits) gives **3**, Helper B (length) gives **0**, Helper C (FREE/WIN) gives **1**; the boss sums `3 + 0 + 1 = 4 ≥ 2` and wrongly marks a real order (`"call 98765 43210"`) as SPAM:',
+        bullets: [
+          '**Share Blame Backward:** A contributed `3/4` (75%) of the wrong score, C contributed `1/4` (25%), and B contributed `0/4` (0%)—so A changes most and B doesn’t change. In a 3-layer team, if the boss blames A with `3/4` and two junior helpers fed A `2` and `6` points (`8` total), Junior 1 gets `(3/4)×(2/8) = 3/16` and Junior 2 gets `(3/4)×(6/8) = 9/16`!',
+          '**Two Separate Steps:** **Backpropagation** computes each weight’s share of the error backward (`PREDICT → COMPARE → WORK BACKWARD`); **Gradient Descent** uses those shares to nudge weights downhill (`ADJUST → REPEAT`).',
+          '**Learned Representations:** Middle layers invent their own features (edges → shapes) automatically from examples—thawing the 17-year AI winter!'
+        ],
+        takeaway: 'Backpropagation sends error blame backward layer-by-layer (`share × share`), making deep networks trainable.'
+      },
+      {
+        heading: 'Paper 7 — Page & Brin (1998): PageRank & Organising Web Text',
+        body: 'Google didn’t taste Raju’s pizza—it ranked websites using **PageRank** (*The Anatomy of a Large-Scale Hypertextual Web Search Engine*):',
+        bullets: [
+          '**Links as Weighted Votes:** Every link from page X to Y is a vote—and **votes from important pages count for more**. In the 4-shop graph (`A→C, B→C, C→D, D→C`, everyone starts with `1` pt): Round 1 gives `A=0, B=0, C=3, D=1` (C leads). Round 2 passes Round 1 points: A & B give `0`, D gives `1` to C, and C gives **`3` to D** → **`D=3, C=1`**! Raju (D) wins with only ONE link because it came from important C!',
+          '**Why Fake Websites Fail:** Creating 100 zero-authority fake sites linking to yourself adds virtually no PageRank weight.',
+          '**Connection to AI:** PageRank itself ranks web pages (it doesn’t train LLMs), yet organizing the exploding World Wide Web created the massive cleaned, deduplicated digital text corpus modern LLMs train on.'
+        ],
+        takeaway: 'PageRank weights recommendations by sender importance; the organized web later fed LLM pre-training.'
+      },
+      {
+        heading: 'Paper 8 — Krizhevsky, Sutskever & Hinton (2012): AlexNet & The GPU Moment',
+        body: 'A photo is just a grid of pixel numbers: a tiny `7×7` oven icon is `49` numbers, and a `1,000 × 1,000` RGB camera photo is **`3,000,000` numbers**. Why did deep vision networks explode in **2012** instead of 1986?',
+        bullets: [
+          '**Three Ingredients Together:** Deep multi-layer CNN (**AlexNet**) + **1.2 million labeled ImageNet photos** + **2 gaming GPUs** executing millions of additions in parallel.',
+          '**The 2012 Breakthrough:** Top-5 ImageNet error dropped from **~26%** (2011 hand-crafted features on CPUs) down to **~15%** in 2012—an overnight revolution proving old algorithms (backprop) soar once big data and parallel GPUs arrive.'
+        ],
+        takeaway: '2012 Deep Learning Recipe = Deep Layers + Big Labeled Data (ImageNet) + Parallel GPU Compute.'
+      },
+      {
+        heading: 'Paper 9 — Vaswani et al. (2017): Attention Is All You Need',
+        body: 'Compare two sentences differing by one word: *"The pizza didn’t fit in the box because it was too **big**"* (`it = pizza`) vs. *"because it was too **small**"* (`it = box`):',
+        bullets: [
+          '**Self-Attention:** Every word looks at every other word in the sentence **all at once in parallel** and assigns relevance points (`"it"` attends strongly to `"pizza"` vs `"box"` and `"big"`/`"small"`).',
+          '**Why Transformers Beat Sequential Readers:** Older RNNs read left-to-right one word at a time and forgot early context by the end. Transformers process the whole sentence simultaneously—forming the **`T` in GPT**.'
+        ],
+        takeaway: 'Attention lets words vote on relevance across the entire sentence in parallel (echoing PageRank’s "votes"!).'
+      },
+      {
+        heading: 'Paper 10 — Brown et al. (2020): Scaling Laws, GPT-3 & Few-Shot Learning',
+        body: 'Combining the Transformer (2017) + web text (1998) + backprop (1986) + thousands of GPUs (2012) at **175 billion parameters** (~87.5 billion× larger than Raju’s 2-dial perceptron!) demonstrated **Scaling Laws** in action with **GPT-3**: scaling model size, dataset size, and compute together unlocked general capabilities without task-specific retraining:',
+        bullets: [
+          '**Few-Shot Learning:** Show 2 prompt examples with zero retraining (`cat→tac, dog→god, bird→drib`; `Margherita large→ML, Paneer small→PS, Corn large→CL`) and GPT-3 infers the pattern in-context!',
+          '**Training vs. Prompting:** Training adjusts weights across huge datasets; Prompting keeps weights **frozen** and steers output via context.',
+          '**Ambiguity & Fluency Trap:** Two examples (`1→1, 2→4, 3→?`) fit multiple rules (`n²→9`, `2^(n−1)→4`, `3n−2→7`). And **fluent ≠ correct**—next-token skill alone doesn’t mean true human understanding.'
+        ],
+        takeaway: 'Scale turned one next-token Transformer into a general few-shot task solver—without changing weights per prompt.'
+      }
+    ],
+    formulas: [
+      {
+        name: 'Backpropagation Blame Sharing & The 2012 Deep Learning Recipe',
+        expr: 'Blame(junior) = Blame(boss→parent) × Share(junior→parent)   |   Deep Learning = Deep Layers + Big Labeled Data + GPUs',
+        symbols: [
+          'Paper 6 (1986, Rumelhart, Hinton, Williams): Backpropagation computes each weight’s share of output error backward',
+          'Gradient Descent: nudges each weight downhill based on backpropagation’s blame shares',
+          'Paper 7 (1998, Page & Brin): PageRank ("a link is a vote"; votes from important pages weigh more)',
+          'Paper 8 (2012, Krizhevsky, Sutskever, Hinton): AlexNet on ImageNet cut top-5 error 26% → 15% using 2 GPUs',
+          'Paper 9 (2017, Vaswani et al.): Attention Is All You Need — parallel self-attention across all words',
+          'Paper 10 (2020, Brown et al.): GPT-3 (175B params) — Few-Shot Learning via prompt without retraining weights'
+        ],
+        whenToUse: [
+          'Tracing credit/blame assignment backward across multi-layer networks.',
+          'Computing 2-round PageRank vote shifts and explaining how Scale + Attention unlocked Few-Shot Learning.'
+        ],
+        whenNotToUse: [
+          'Remember Few-Shot Learning in a prompt does NOT update the model’s weights—unlike backpropagation training.'
+        ],
+        whyItWorks: 'Backprop solved Minsky & Papert’s 1969 training puzzle; the web supplied massive data; GPUs supplied parallel compute; Attention handled long-range language context.'
+      }
+    ],
+    visualSvg: `<svg viewBox="0 0 720 175" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="10" width="700" height="155" rx="12" fill="var(--svg-panel)" stroke="var(--svg-grid)"/>
+      <rect x="22" y="28" width="124" height="118" rx="8" fill="var(--svg-bg)" stroke="var(--svg-accent)" stroke-width="2"/>
+      <text x="84" y="50" text-anchor="middle" fill="var(--svg-accent)" font-size="11" font-weight="700">6. Backprop 1986</text>
+      <text x="84" y="72" text-anchor="middle" fill="var(--svg-ink)" font-size="10">Blame flows</text>
+      <text x="84" y="88" text-anchor="middle" fill="var(--svg-ink)" font-size="10">backward layer</text>
+      <text x="84" y="104" text-anchor="middle" fill="var(--svg-ink)" font-size="10">by layer</text>
+      <rect x="158" y="28" width="124" height="118" rx="8" fill="var(--svg-bg)" stroke="var(--svg-blue)"/>
+      <text x="220" y="50" text-anchor="middle" fill="var(--svg-blue)" font-size="11" font-weight="700">7. PageRank 98</text>
+      <text x="220" y="72" text-anchor="middle" fill="var(--svg-ink)" font-size="10">Link = Vote</text>
+      <text x="220" y="88" text-anchor="middle" fill="var(--svg-ink)" font-size="10">Important voters</text>
+      <text x="220" y="104" text-anchor="middle" fill="var(--svg-ink)" font-size="10">count more</text>
+      <rect x="294" y="28" width="128" height="118" rx="8" fill="var(--svg-bg)" stroke="var(--svg-green)"/>
+      <text x="358" y="50" text-anchor="middle" fill="var(--svg-green)" font-size="11" font-weight="700">8. AlexNet 2012</text>
+      <text x="358" y="72" text-anchor="middle" fill="var(--svg-ink)" font-size="10">1.2M photos</text>
+      <text x="358" y="88" text-anchor="middle" fill="var(--svg-ink)" font-size="10">+ 2 Gaming GPUs</text>
+      <text x="358" y="104" text-anchor="middle" fill="var(--svg-green)" font-size="10">26% → 15% err</text>
+      <rect x="434" y="28" width="128" height="118" rx="8" fill="var(--svg-bg)" stroke="var(--svg-amber)"/>
+      <text x="498" y="50" text-anchor="middle" fill="var(--svg-amber)" font-size="11" font-weight="700">9. Attention 17</text>
+      <text x="498" y="72" text-anchor="middle" fill="var(--svg-ink)" font-size="10">All words look</text>
+      <text x="498" y="88" text-anchor="middle" fill="var(--svg-ink)" font-size="10">at all words</text>
+      <text x="498" y="104" text-anchor="middle" fill="var(--svg-ink)" font-size="10">in parallel</text>
+      <rect x="574" y="28" width="124" height="118" rx="8" fill="var(--svg-bg)" stroke="var(--svg-accent)" stroke-width="2"/>
+      <text x="636" y="50" text-anchor="middle" fill="var(--svg-accent)" font-size="11" font-weight="700">10. GPT-3 2020</text>
+      <text x="636" y="72" text-anchor="middle" fill="var(--svg-ink)" font-size="10">175B params</text>
+      <text x="636" y="88" text-anchor="middle" fill="var(--svg-ink)" font-size="10">Few-shot tasks</text>
+      <text x="636" y="104" text-anchor="middle" fill="var(--svg-ink)" font-size="10">via prompt</text>
+    </svg>`,
+    traceTable: {
+      caption: 'PageRank 2-Round Vote Trace (A→C, B→C, C→D, D→C from Worksheet)',
+      headers: ['Shop', 'Start Points', 'Round 1 Received', 'Round 2 Received (Passes R1 points)'],
+      rows: [
+        ['A (Pizza Hub)', '1', '0', '0'],
+        ['B (Dominik’s)', '1', '0', '0'],
+        ['C (Slice House)', '1', '3 (from A, B, D) ← R1 Winner', '1 (from D only)'],
+        ['D (Raju’s Pizza)', '1', '1 (from C only)', '3 (from C!) ← R2 Winner!']
+      ]
+    },
+    workedExample: {
+      title: 'Computing Junior Helper Blame in Backpropagation + Few-Shot Ambiguity',
+      prompt: '(a) The boss assigns Helper A ¾ of a mistake. Helper A was fed by two junior helpers contributing 2 points and 6 points (total 8). What share of the WHOLE mistake does each junior receive? (b) Give two rules fitting `1→1, 2→4, 3→?`.',
+      hint: 'Multiply `share × share` for backprop; test squaring vs linear/exponential rules for `1→1, 2→4`.',
+      steps: [
+        'Junior 1 share of A = `2 / 8 = 1/4`. Total blame = `(3/4) × (1/4) = 3/16` (18.75%).',
+        'Junior 2 share of A = `6 / 8 = 3/4`. Total blame = `(3/4) × (3/4) = 9/16` (56.25%). Notice `3/16 + 9/16 = 12/16 = 3/4`!',
+        'Few-shot ambiguity: Rule `n²` gives `3 → 9`; Rule `3n − 2` gives `3 → 7`; Rule `2^(n−1)` gives `3 → 4`. Two examples can fit multiple rules!'
+      ],
+      solution: '(a) Junior 1 = `3/16`, Junior 2 = `9/16`. (b) Multiple valid patterns (`n²→9`, `2^(n−1)→4`, `3n−2→7`) fit the same 2 examples.',
+      sanityCheck: 'Always verify junior shares sum back to their parent’s share (`3/16 + 9/16 = 3/4`).'
+    },
+    practiceProblems: [
+      {
+        tier: 'Basic Concept',
+        prompt: 'In Raju’s oven camera (`1,000 × 1,000` pixels with 3 colors per pixel), how many numbers make up ONE photo?',
+        hint: 'Multiply `width × height × 3`.',
+        steps: ['1,000 × 1,000 = 1,000,000 pixels.', 'Each pixel has 3 RGB values → `3,000,000` numbers per photo.'],
+        solution: '3,000,000 (3 million) numbers per photo.',
+        sanityCheck: 'A tiny 7×7 grayscale grid already has 49 numbers.'
+      },
+      {
+        tier: 'Standard Exam Problem',
+        prompt: 'Raju says: "I’ll create 100 fake websites all linking to Raju’s Pizza so PageRank puts me #1." Why does that fail?',
+        hint: 'What determines the weight of a PageRank vote?',
+        steps: ['In PageRank, a link’s value depends on the importance of the page giving the link.', '100 brand-new fake websites with zero incoming links from respected sites carry almost zero importance.', 'As seen in Round 2 above, ONE vote from a high-importance node (C) beats many weak votes.'],
+        solution: 'Disagree—PageRank weights links by the rank/authority of the linking page, so 100 zero-authority fake pages carry negligible weight.',
+        sanityCheck: 'This exact idea—"votes from important items"—mirrors Attention weights too!'
+      },
+      {
+        tier: 'Multi-Concept / Tricky',
+        prompt: 'Contrast what happens to a model’s internal numbers during Backpropagation Training (1986) vs Few-Shot Prompting (GPT-3, 2020).',
+        hint: 'Do weights change when you paste `cat→tac, dog→god, bird→?` into ChatGPT?',
+        steps: ['During Training (Backpropagation + Gradient Descent), the model compares predictions to truth and permanently updates its billions of weights.', 'During Few-Shot Prompting (`cat→tac, dog→god, bird→?`), weights stay 100% frozen; the examples sit only in the prompt context for that single response.'],
+        solution: 'Training updates weights via backpropagation; few-shot prompting steers behaviour in-context with weights completely frozen.',
+        sanityCheck: 'GPT-3 has 175 billion parameters vs 2 parameters on Raju’s worksheet perceptron (~87.5 billion times larger!).'
+      }
+    ],
+    traps: [
+      'Thinking deep learning took off in 2012 because backpropagation was newly invented — backprop was 1986; 2012 added ImageNet (1.2M labels) + GPUs.',
+      'Assuming every helper changes equally when a multi-layer network makes an error — blame is weighted by contribution (`share × share`).',
+      'Thinking few-shot prompting retrains the model’s weights — weights remain frozen during inference.'
+    ],
+    cram: {
+      intuition: 'Papers 6–10 thawed the AI winter via Backprop (86), web-scale text (98), GPUs/AlexNet (12), Attention (17), and GPT-3 scale (20).',
+      keyRules: [
+        'Backprop (1986): `Predict → Compare → Work Backward (share×share) → Adjust → Repeat`.',
+        'PageRank (1998): importance = votes from important pages; Web = future LLM training text.',
+        'AlexNet (2012): 26% → 15% ImageNet error; Attention (2017): parallel word relationships; GPT-3 (2020): 175B few-shot.'
+      ],
+      limits: 'Fluency from scale ≠ genuine understanding; 2 few-shot examples can still be ambiguous.',
+      checklist: ['Compute backprop share×share', 'Trace PageRank rounds 1 & 2', 'Name 3 AlexNet pillars', 'Contrast training vs few-shot']
+    }
   }
 ];
