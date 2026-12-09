@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <style>
+    .fg { color: #1E1B18; }
+    @media (prefers-color-scheme: dark) {
+      .fg { color: #FFFDF8; }
+    }
+  </style>
+  <g class="fg">
+    <path d="M46 23 H26 A12 12 0 0 0 14 35 V72 A12 12 0 0 0 26 84 H62 A12 12 0 0 0 74 72 V57"
+          stroke="currentColor" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="43" y="65" text-anchor="middle" fill="currentColor"
+          font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+          font-weight="800" font-size="34" letter-spacing="-1">AI</text>
+    <path d="M68 10 Q70 25 85 27 Q70 29 68 44 Q66 29 51 27 Q66 25 68 10 Z" fill="currentColor"/>
+    <path d="M85 38 Q86.3 45 93 46.2 Q86.3 47.4 85 54.4 Q83.7 47.4 77 46.2 Q83.7 45 85 38 Z" fill="currentColor"/>
+  </g>
+</svg>
