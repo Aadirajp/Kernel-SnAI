@@ -887,6 +887,96 @@
         });
         return `Round ${st.round} loss = ${losses[st.round - 1]}/10. Perplexity = ${ppl.toFixed(2)} effective choices (lower = less surprised).`;
       }
+    },
+
+    L21: {
+      title: 'Gradient Descent Valley Walk & Concentric AI Map',
+      sliders: [
+        { key: 'stepSize', label: 'Step Size (η)', min: 0.05, max: 0.95, step: 0.05, val: 0.25 },
+        { key: 'iters', label: 'Gradient Steps', min: 0, max: 12, step: 1, val: 5 }
+      ],
+      draw(canvas, st) {
+        const { ctx, w, h, c } = setupCanvas(canvas, 250);
+        // Plot Loss = (w - 0.5)^2 valley
+        const ox = 40, ow = w - 80, oy = 195, oh = 135;
+        ctx.strokeStyle = c.blue;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let px = 0; px <= ow; px += 6) {
+          const xNorm = (px / ow) * 2 - 1; // -1..1
+          const loss = xNorm * xNorm;
+          const y = oy - loss * oh;
+          if (px === 0) ctx.moveTo(ox + px, y);
+          else ctx.lineTo(ox + px, y);
+        }
+        ctx.stroke();
+
+        // Simulate GD from w0 = -0.85
+        let pos = -0.85;
+        const pts = [pos];
+        for (let i = 0; i < st.iters; i++) {
+          const grad = 2 * pos;
+          pos = pos - st.stepSize * grad;
+          pos = Math.max(-1.05, Math.min(1.05, pos));
+          pts.push(pos);
+        }
+        pts.forEach((p, idx) => {
+          const cx = ox + ((p + 1) / 2) * ow;
+          const cy = oy - (p * p) * oh;
+          ctx.fillStyle = idx === pts.length - 1 ? c.accent : c.green;
+          ctx.beginPath();
+          ctx.arc(cx, cy, idx === pts.length - 1 ? 7 : 4, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.fillStyle = c.ink;
+        ctx.font = '700 12px monospace';
+        ctx.fillText(`Current Knob w = ${pos.toFixed(3)} | Loss = ${(pos * pos).toFixed(4)}`, 24, 30);
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px sans-serif';
+        ctx.fillText(st.stepSize > 0.85 ? 'Overshooting! Step size η too large.' : 'Walking downhill in fog: w_new = w - η · slope', 24, h - 16);
+        return `After ${st.iters} steps (η=${st.stepSize.toFixed(2)}), Loss = ${(pos * pos).toFixed(4)}.`;
+      }
+    },
+
+    L22: {
+      title: 'RAG Chunk Selection vs Agent Reliability (p^N) Simulator',
+      sliders: [
+        { key: 'pStep', label: 'Step Acc (p)', min: 0.70, max: 0.99, step: 0.01, val: 0.90 },
+        { key: 'steps', label: 'Agent Steps (N)', min: 1, max: 20, step: 1, val: 10 },
+        { key: 'ragChunks', label: 'RAG Top-K Chunks', min: 1, max: 10, step: 1, val: 3 }
+      ],
+      draw(canvas, st) {
+        const { ctx, w, h, c } = setupCanvas(canvas, 250);
+        const prob = Math.pow(st.pStep, st.steps);
+        const padL = 44, padT = 32, pw = w - 80, ph = 150;
+        ctx.strokeStyle = c.grid;
+        ctx.strokeRect(padL, padT, pw, ph);
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let k = 1; k <= 20; k++) {
+          const x = padL + ((k - 1) / 19) * pw;
+          const y = padT + ph * (1 - Math.pow(st.pStep, k));
+          if (k === 1) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        const sx = padL + ((st.steps - 1) / 19) * pw;
+        const sy = padT + ph * (1 - prob);
+        ctx.fillStyle = c.blue;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = c.ink;
+        ctx.font = '700 12px monospace';
+        ctx.fillText(`Full-Run Success = ${st.pStep.toFixed(2)}^${st.steps} = ${(prob * 100).toFixed(1)}%   |   RAG Top-K = ${st.ragChunks} chunks (vs 180 pages)`, 20, 20);
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px sans-serif';
+        ctx.fillText('Agent = Model + Harness (Prompting → Context → RAG → Tools → Verification Loop).', 20, h - 18);
+        return `At ${(st.pStep * 100).toFixed(0)}% per step over ${st.steps} steps, end-to-end reliability drops to ${(prob * 100).toFixed(1)}%!`;
+      }
     }
   };
 
