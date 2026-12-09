@@ -904,5 +904,146 @@ window.SAI_MODULES_PART2 = [
       limits: 'Fluency from next-token prediction does not guarantee factual truth.',
       checklist: ['Recite the 10-paper timeline', 'Explain why 2012 needed data+GPUs', 'State LLM core task', 'Note Lamport & PageRank roles']
     }
+  },
+  {
+    id: 'L15',
+    lectureLabel: 'Lecture 15',
+    part: 'Part III',
+    partTitle: 'Foundations & Research Road to AI',
+    title: 'Artificial Intelligence: Coding 1.0 and 2.0',
+    topics: ['Coding 1.0', 'Coding 2.0'],
+    pdfLink: './pdfs/L15-Coding-1-and-2.pdf',
+    sourceDeck: 'Syllabus L15 (grounded in Lecture 15/16/21 course materials)',
+    analogy: 'Coding 1.0 is teaching a friend to cook by writing a rigid checklist ("add 2.5g salt, stir 12 times"). Coding 2.0 is letting them taste 1,000 dishes labeled "great" or "too salty" until they develop their own intuition for seasoning.',
+    deepDive: [
+      {
+        heading: 'Rule-Follower (Coding 1.0) vs. Pattern-Predictor (Coding 2.0)',
+        body: 'Software engineering divides into two fundamentally different ways of creating computer behavior:',
+        bullets: [
+          '**Coding 1.0 (Rule-Follower):** A human programmer writes the exact step-by-step `"how"` (`if total > 100: tax = total * 0.1 else: tax = 0`), and the computer executes those fixed rules deterministically.',
+          '**Coding 2.0 (Pattern-Predictor / ML):** Instead of writing thousands of brittle rules for recognizing cats or spam, a human supplies **input examples + desired labels**, and a learning algorithm discovers the `"how"` (fits model weights) automatically.',
+          '**Mystery Machine Example:** Given `(3,5)→8`, `(10,2)→12`, `(7,7)→14`, you infer `add` (`(1,6)→7`) from examples alone—while `(3,5)→15, (10,2)→20, (7,7)→49` teaches `multiply` on the exact same inputs!'
+        ],
+        code: '# Coding 1.0 (Explicit Rule)\nif total > 100:\n    tax = total * 0.1\nelse:\n    tax = 0',
+        takeaway: 'Coding 1.0: Humans supply rules. Coding 2.0: Humans supply examples, and the machine learns the rules.'
+      },
+      {
+        heading: 'ELIZA (1966) & The ELIZA Effect: Mimicking Without Learning',
+        body: 'Before assuming any fluent chatbot "uses AI learning" or "understands", remember **Joseph Weizenbaum’s ELIZA (1966)** at MIT:',
+        bullets: [
+          '**How ELIZA Worked:** Its `DOCTOR` script imitated a therapist purely with **Coding 1.0** hand-written rules—matching keywords, rearranging words, and turning user statements back into questions without neural networks or learning.',
+          '**The ELIZA Effect:** Users still felt ELIZA genuinely understood them! The **ELIZA effect** is the human tendency to attribute deep understanding or consciousness to a machine solely because of how convincingly it replies.'
+        ],
+        takeaway: 'Convincing conversation does NOT prove understanding—or even that Machine Learning was used!'
+      },
+      {
+        heading: 'Defining Machine Learning Rigorously: Tom Mitchell’s (T, P, E) Framework',
+        body: 'In 1997, **Tom Mitchell** gave the standard definition: *"A computer program learns from Experience (E) with respect to Task (T) and Performance measure (P), if its performance at T, as measured by P, improves with E."*',
+        bullets: [
+          '**Spam Filter:** `T` = classify emails as spam/not-spam; `P` = fraction sorted correctly; `E` = historical emails labeled by users. (Warning: if `P` only measures "emails/second", the model never learns to catch spam!)',
+          '**Swiggy Delivery ETA:** `T` = predict delivery time; `P` = average error in minutes (lower = better); `E` = past orders with actual arrival times.',
+          '**Why `P` Changes Behavior:** If Swiggy changes `P` from "average error" to "fraction arriving *before* promised time", the model learns to pad/overestimate ETAs—proving `P` defines what "good" means!'
+        ],
+        takeaway: 'Always specify `T`, `P`, and `E`, and verify `P` aligns with the true real-world goal.'
+      }
+    ],
+    formulas: [
+      {
+        name: 'Coding 1.0 vs Coding 2.0 (Tom Mitchell’s Learning Criterion, 1997)',
+        expr: 'Coding 1.0: Data + Human Rules → Answers   |   Coding 2.0: Data + Answers → Learned Rules (Model)  [P at T improves with E]',
+        symbols: [
+          'Coding 1.0 (Rule-Follower): human writes explicit if-else logic; machine executes it',
+          'Coding 2.0 (Pattern-Predictor / ML): human supplies examples; algorithm fits weights/rules',
+          'T (Task): exact job the system performs (e.g., sort spam vs real email)',
+          'P (Performance): quantitative score measuring success (e.g., accuracy or error rate)',
+          'E (Experience): dataset of past examples the system learns from',
+          'ELIZA Effect: humans perceiving deep understanding in simple pattern-matching scripts'
+        ],
+        whenToUse: [
+          'Use Coding 1.0 for exact, stable rules (calculating GST tax, sorting numbers, binary arithmetic).',
+          'Use Coding 2.0 for fuzzy perception/language problems where rules have infinite exceptions (cats, spam, speech).'
+        ],
+        whenNotToUse: [
+          'Never use Coding 2.0 (ML) if a 3-line deterministic `if-else` formula already gives 100% exact answers cleanly!'
+        ],
+        whyItWorks: 'Instead of humans enumerating brittle pixel or keyword exceptions, Coding 2.0 optimizes parameters directly against labeled Experience (E) using Performance (P).'
+      }
+    ],
+    visualSvg: `<svg viewBox="0 0 720 170" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="10" width="700" height="150" rx="12" fill="var(--svg-panel)" stroke="var(--svg-grid)"/>
+      <rect x="26" y="28" width="320" height="114" rx="10" fill="var(--svg-bg)" stroke="var(--svg-blue)" stroke-width="2"/>
+      <text x="186" y="54" text-anchor="middle" fill="var(--svg-blue)" font-size="13" font-weight="700">CODING 1.0 (Rule-Follower)</text>
+      <text x="186" y="78" text-anchor="middle" fill="var(--svg-ink)" font-size="11" font-family="monospace">Inputs + Human Rules → Output</text>
+      <text x="186" y="100" text-anchor="middle" fill="var(--svg-muted)" font-size="10">if total &gt; 100: tax = total * 0.1</text>
+      <text x="186" y="122" text-anchor="middle" fill="var(--svg-green)" font-size="10">Exact, transparent, deterministic</text>
+      <rect x="374" y="28" width="320" height="114" rx="10" fill="var(--svg-bg)" stroke="var(--svg-accent)" stroke-width="2"/>
+      <text x="534" y="54" text-anchor="middle" fill="var(--svg-accent)" font-size="13" font-weight="700">CODING 2.0 (Pattern-Predictor)</text>
+      <text x="534" y="78" text-anchor="middle" fill="var(--svg-ink)" font-size="11" font-family="monospace">Inputs + Labels → Learned Weights</text>
+      <text x="534" y="100" text-anchor="middle" fill="var(--svg-muted)" font-size="10">5,572 labeled SMS → Spam boundary</text>
+      <text x="534" y="122" text-anchor="middle" fill="var(--svg-accent)" font-size="10">Handles messy photos &amp; natural language</text>
+    </svg>`,
+    traceTable: {
+      caption: 'Coding 1.0 vs Coding 2.0 & Performance Metric Alignment',
+      headers: ['Dimension', 'Coding 1.0', 'Coding 2.0'],
+      rows: [
+        ['Who writes the rule?', 'Human programmer', 'Learning algorithm from Experience (E)'],
+        ['Example', 'GST/tax calculation, Turing adder', 'Spam filter, cat recognizer, Swiggy ETA'],
+        ['Failure mode', 'Brittle on real-world exceptions', 'Needs good data; optimizes wrong goal if P is poorly chosen'],
+        ['Early Illusion', 'ELIZA (1966) felt smart via fixed script rules', 'Modern LLMs sound fluent even when hallucinating']
+      ]
+    },
+    workedExample: {
+      title: 'Choosing Performance (P) in Swiggy Delivery ETA & Spam Detection',
+      prompt: 'For Swiggy delivery time prediction: (a) Name T, P, and E. (b) If P changes from "average error in minutes" to "fraction of orders arriving before promised time", does the learned model behave differently?',
+      hint: 'Check what behaviour gets rewarded by each Performance metric P!',
+      steps: [
+        'T = predict delivery time for a food order; P = average error in minutes (lower is better); E = past orders with features & actual delivery times.',
+        'If P changes to "fraction arriving before promised time", the model learns to pad/overestimate ETAs deliberately so orders appear early—even with the exact same T and E!',
+        'Similarly, measuring a spam filter by "emails scanned per second" instead of spam accuracy produces a uselessly fast broken filter.'
+      ],
+      solution: 'Yes! Changing P redefines what "good" means, causing Coding 2.0 to learn a completely different policy from the same data.',
+      sanityCheck: 'Always verify that P actually measures the real objective you care about.'
+    },
+    practiceProblems: [
+      {
+        tier: 'Basic Concept',
+        prompt: 'Was Joseph Weizenbaum’s 1966 chatbot ELIZA an example of Coding 1.0 or Coding 2.0? Explain the "ELIZA effect".',
+        hint: 'Did ELIZA learn weights from millions of chats, or rearrange words using fixed rules?',
+        steps: ['ELIZA used manually written pattern-matching rules (DOCTOR script) — purely Coding 1.0.', 'Yet users felt ELIZA genuinely understood them because it reflected statements back as questions.', 'The ELIZA effect is humans attributing real understanding to a system based solely on convincing surface responses.'],
+        solution: 'Coding 1.0 (hand-written rules); the ELIZA effect is mistaking fluent/empathetic phrasing for true understanding.',
+        sanityCheck: 'Relevant today too: fluent LLM phrasing ≠ real comprehension.'
+      },
+      {
+        tier: 'Standard Exam Problem',
+        prompt: 'In an input-output mystery box: `(3,5)→8`, `(10,2)→12`, `(7,7)→14`, `(1,6)→?`. Contrast how Coding 1.0 vs Coding 2.0 solves this.',
+        hint: 'Notice `(3,5)→15, (10,2)→20, (7,7)→49` fits a different rule from the same inputs.',
+        steps: ['In Coding 1.0, a programmer explicitly writes `def f(a,b): return a + b`.', 'In Coding 2.0, the machine only sees `(inputs, output)` pairs and infers `add` (or `multiply` on the second dataset) automatically.', 'For `(1,6)`, the inferred addition rule predicts `7`.'],
+        solution: 'Coding 1.0 hard-codes `a + b`; Coding 2.0 discovers the pattern from input-output examples.',
+        sanityCheck: 'Check all 3 examples: `3+5=8`, `10+2=12`, `7+7=14`.'
+      },
+      {
+        tier: 'Multi-Concept / Tricky',
+        prompt: 'A team proposes replacing their bank’s compound-interest calculator with a Neural Network trained on past interest outputs. Should they use Coding 1.0 or Coding 2.0?',
+        hint: 'Do we already know the exact mathematical formula with zero exceptions?',
+        steps: ['Compound interest has an exact, 100%-known formula: `A = P(1 + r/n)^(nt)`.', 'Coding 2.0 only approximates patterns from examples and can introduce tiny errors or edge-case failures.', 'Use Coding 1.0 whenever exact deterministic rules exist; reserve Coding 2.0 for fuzzy tasks like fraud detection or image/text understanding.'],
+        solution: 'Use Coding 1.0 for exact interest calculation (zero ambiguity), and Coding 2.0 for messy pattern tasks like fraud detection.',
+        sanityCheck: 'Simpler exact rules always beat approximate ML models when the rule is known.'
+      }
+    ],
+    traps: [
+      'Thinking Coding 2.0 is always better than Coding 1.0 — exact math, compilers, and business invariants belong in Coding 1.0.',
+      'Forgetting Tom Mitchell’s 3 required parts (T, P, E) or picking a Performance metric P that doesn’t match the goal.',
+      'Assuming ELIZA (1966) used machine learning — it was pure Coding 1.0 pattern rules.'
+    ],
+    cram: {
+      intuition: 'Coding 1.0 = humans write rules (rule-follower); Coding 2.0 = machines infer rules from examples (pattern-predictor).',
+      keyRules: [
+        'Mitchell (1997): A system learns if Performance (P) on Task (T) improves with Experience (E).',
+        'Wrong P optimizes the wrong behaviour (e.g. speed instead of spam accuracy).',
+        'ELIZA effect (1966): Coding 1.0 rules still fooled humans into perceiving understanding.'
+      ],
+      limits: 'Coding 2.0 is probabilistic and data-hungry—don’t replace exact formulas with ML.',
+      checklist: ['Compare Coding 1.0 vs 2.0', 'Define T, P, E for any problem', 'Explain ELIZA effect', 'Pick when NOT to use ML']
+    }
   }
 ];
