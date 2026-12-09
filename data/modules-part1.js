@@ -810,5 +810,163 @@ window.SAI_MODULES_PART1 = [
       limits: 'Timeslicing gives illusion of simultaneity, but CPU-heavy runaway loops still slow the machine until killed.',
       checklist: ['Define Program vs Process', 'Explain Timeslicing', 'Distinguish kill vs kill -9', 'Explain Memory Isolation']
     }
+  },
+  {
+    id: 'L07',
+    lectureLabel: 'Lecture 7',
+    part: 'Part I',
+    partTitle: 'Computer Systems & OS Foundations',
+    title: 'Operating System: Files',
+    topics: ['Filesystem Management', 'File Ownership and Permissions', 'PATH, OS Module'],
+    pdfLink: './pdfs/L07-Operating-System-Files.pdf',
+    sourceDeck: '6th - Operating System - Files.pdf',
+    analogy: 'A computer without a filesystem is a warehouse with a million unmarked books dumped on the floor. Unix organizes everything into one clean tree starting at root `/`—and even devices, commands, and folders are treated as files with clear lock-and-key badges (`rwx`).',
+    deepDive: [
+      {
+        heading: 'Filesystem Organization & Unix’s "Everything Is a File"',
+        body: 'Without structure, finding one file among millions on disk would be like searching a cluttered room or an unindexed 1-million-book library. The OS organizes storage into a **filesystem** rooted at **`/`** (inspired by **Unix**, shaping **GNU/Linux** and **macOS**):',
+        bullets: [
+          '**Unified Tree (`/`):** Every folder and file lives somewhere beneath root `/`, and every directory has a defined purpose.',
+          '**Everything Is a File:** Unix treats normal files, directories, CLI commands (`/bin/ls`), and even hardware/terminal devices (`/dev/pts`, `/dev/input`) uniformly as files!',
+          '**Disk vs Execution:** A program stored on disk = a **file**; that same program running in RAM = a **process**.'
+        ],
+        takeaway: 'In Unix/Linux/macOS, everything starts at `/` and files, folders, commands, and `/dev` devices share one uniform file model.'
+      },
+      {
+        heading: 'What Actually Makes a File Executable? (The `run_me.banana` Proof)',
+        body: 'In the class lab, students create `hello.txt`, put `echo "echo Hello from a script"` inside, and run `./hello.txt`—which fails! Why? Because the OS checks **two** things before executing any file:',
+        bullets: [
+          '**Check 1 — Permission:** Does the user have **execute (`x`)** permission on that file? Newly created files (`touch hello.txt`) get `-rw-r--r--` (`644`) by default—read/write for owner, **NO execute bit**—to prevent accidental execution.',
+          '**Check 2 — Content:** Does the file contain runnable instructions? (`notes.txt` stores plain text, `photo.jpg` stores image bytes, `/bin/ls` stores machine-runnable binary instructions).',
+          '**Filename Doesn’t Matter:** Running `chmod +x hello.txt` enables execution. Even after `mv hello.txt run_me.banana`, running `./run_me.banana` STILL executes cleanly! Unix checks permissions + content, never the `.txt` or `.banana` extension.'
+        ],
+        code: 'touch hello.txt\necho "echo Hello from a script" > hello.txt\n./hello.txt          # Permission denied!\nchmod +x hello.txt\n./hello.txt          # Works!\nmv hello.txt run_me.banana\n./run_me.banana      # Still works!',
+        takeaway: 'File extensions do NOT decide executability on Unix—the `x` permission bit + valid instructions do.'
+      },
+      {
+        heading: 'File Permissions (`chmod`, `rwx`, Octal) & Ownership (`chown`)',
+        body: 'Running `ls -l` reveals a 10-character permission string like `-rwxr-xr--` broken into file type (`-` file, `d` directory) plus three triplets for **Owner (User)**, **Group**, and **Others**:',
+        bullets: [
+          '**Three Permissions:** **Read (`r` = 4)** view/open; **Write (`w` = 2)** modify/edit; **Execute (`x` = 1)** run as a program.',
+          '**Numeric Calculation:** Add `4+2+1` per triplet: `rwx` = `7`, `r-x` = `5`, `rw-` = `6`, `r--` = `4`, `---` = `0`. Examples: `644` (`-rw-r--r--`), `755` (`-rwxr-xr-x`), `754` (`-rwxr-xr--`), and `chmod 600 secret.txt` (`-rw-------`, owner-only private data).',
+          '**Transferring Ownership (`chown`):** When another user must own/manage a file, `chown <new_owner> <filename>` safely transfers ownership.'
+        ],
+        code: 'echo "private data" > secret.txt\nchmod 600 secret.txt\nls -la secret.txt',
+        takeaway: 'Memorize `r=4, w=2, x=1`: `chmod` changes permissions, while `chown` transfers file ownership.'
+      },
+      {
+        heading: '`PATH`, `which`, and Python’s `os` Module',
+        body: 'Why does typing `ls` work from *any* folder without typing `/bin/ls`? Because of the **`PATH`** environment variable:',
+        bullets: [
+          '**`PATH` Search List:** `PATH` holds colon-separated (`:`) directory paths, e.g. `PATH="/usr/local/bin:/usr/bin:/bin"`. When you type a bare command like `ls`, the shell searches these folders **from left to right** until it finds the executable; if absent, it prints `command not found`.',
+          '**Empty `PATH` Test:** If `PATH=""`, bare `ls` fails (`command not found`), whereas typing the exact path **`/bin/ls`** works directly because it bypasses `PATH`.',
+          '**`which ls`:** Searches `PATH` and prints the exact location of the executable (e.g. `/bin/ls`).',
+          '**Python `os` Module:** Lets Python scripts interact with the same OS filesystem & environment (`os.getcwd()`, `os.listdir()`, `os.mkdir()`, `os.environ.get("PATH")`, `os.chmod(path, 0o755)`).'
+        ],
+        takeaway: 'Filesystem stores programs as files → Permissions decide who executes them → `PATH` helps the shell find them (`which` reveals where).'
+      }
+    ],
+    formulas: [
+      {
+        name: 'Unix File Permissions & PATH Resolution',
+        expr: 'Mode = [type][owner:rwx][group:rwx][others:rwx]   |   r=4, w=2, x=1   |   PATH="dir1:dir2:dir3"',
+        symbols: [
+          'type: "-" for normal file, "d" for directory',
+          'r (4) = read/view, w (2) = write/modify, x (1) = execute as program',
+          'chmod: changes permissions (e.g., chmod +x f, chmod 755 f, chmod 600 secret.txt)',
+          'chown: transfers ownership to another user (e.g., chown newowner file)',
+          'PATH: colon-separated directory list searched left-to-right when running commands'
+        ],
+        whenToUse: [
+          'Computing numeric octal permissions (`rw-r--r--` = `644`, `rwxr-xr-x` = `755`, `rw-------` = `600`).',
+          'Debugging `Permission denied` (`chmod +x`) or `command not found` (check `$PATH` / `which`).'
+        ],
+        whenNotToUse: [
+          'Never grant `777` blindly or delete `PATH`—only `/bin/ls` absolute paths work if `PATH` is empty.'
+        ],
+        whyItWorks: 'Unix treats data, directories, commands (`/bin/ls`), and devices (`/dev/pts`) uniformly as files; permissions guard who can touch them, and `PATH` locates executables.'
+      }
+    ],
+    visualSvg: `<svg viewBox="0 0 720 170" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="10" width="700" height="150" rx="12" fill="var(--svg-panel)" stroke="var(--svg-grid)"/>
+      <text x="360" y="34" text-anchor="middle" fill="var(--svg-ink)" font-size="13" font-family="monospace" font-weight="700">ls -l  →  - rwx r-x r--   (Numeric: 7 5 4)</text>
+      <rect x="30" y="54" width="80" height="62" rx="8" fill="var(--svg-bg)" stroke="var(--svg-grid)"/>
+      <text x="70" y="82" text-anchor="middle" fill="var(--svg-muted)" font-size="18" font-family="monospace" font-weight="700">-</text>
+      <text x="70" y="104" text-anchor="middle" fill="var(--svg-muted)" font-size="10">File type</text>
+      <rect x="125" y="54" width="180" height="62" rx="8" fill="var(--svg-bg)" stroke="var(--svg-accent)" stroke-width="2"/>
+      <text x="215" y="80" text-anchor="middle" fill="var(--svg-accent)" font-size="16" font-family="monospace" font-weight="700">r w x = 4+2+1 = 7</text>
+      <text x="215" y="104" text-anchor="middle" fill="var(--svg-ink)" font-size="11">Owner (User)</text>
+      <rect x="318" y="54" width="180" height="62" rx="8" fill="var(--svg-bg)" stroke="var(--svg-blue)" stroke-width="2"/>
+      <text x="408" y="80" text-anchor="middle" fill="var(--svg-blue)" font-size="16" font-family="monospace" font-weight="700">r - x = 4+0+1 = 5</text>
+      <text x="408" y="104" text-anchor="middle" fill="var(--svg-ink)" font-size="11">Group</text>
+      <rect x="511" y="54" width="180" height="62" rx="8" fill="var(--svg-bg)" stroke="var(--svg-green)" stroke-width="2"/>
+      <text x="601" y="80" text-anchor="middle" fill="var(--svg-green)" font-size="16" font-family="monospace" font-weight="700">r - - = 4+0+0 = 4</text>
+      <text x="601" y="104" text-anchor="middle" fill="var(--svg-ink)" font-size="11">Others</text>
+      <text x="360" y="142" text-anchor="middle" fill="var(--svg-muted)" font-size="11">Shell locates commands via PATH="/usr/local/bin:/usr/bin:/bin" (inspect with: which ls)</text>
+    </svg>`,
+    traceTable: {
+      caption: 'Common Permission Modes & What They Mean',
+      headers: ['Numeric', 'Symbolic', 'Owner / Group / Others', 'Typical Use'],
+      rows: [
+        ['644', '-rw-r--r--', 'Owner rw-, Group r--, Others r--', 'Default for `touch hello.txt` (cannot execute!)'],
+        ['755', '-rwxr-xr-x', 'Owner rwx, Group r-x, Others r-x', 'Shared scripts & commands in `/bin`'],
+        ['600', '-rw-------', 'Owner rw-, Group ---, Others ---', 'Private secrets (`chmod 600 secret.txt`)'],
+        ['700', '-rwx------', 'Owner rwx only', 'Private executable scripts']
+      ]
+    },
+    workedExample: {
+      title: 'Why `./hello.txt` Fails Even With Valid Code, and `./run_me.banana` Works!',
+      prompt: 'You run `echo "echo Hello" > hello.txt`, then `./hello.txt` fails. After `chmod +x hello.txt` and `mv hello.txt run_me.banana`, `./run_me.banana` succeeds. Explain why.',
+      hint: 'Check the two OS conditions for execution and whether Unix cares about file extensions.',
+      steps: [
+        'For a file to run, the OS checks: (1) execute permission bit (`x`) and (2) valid executable instructions inside.',
+        '`touch`/`>` creates files with default `-rw-r--r--` (644) — execute bit is OFF for security.',
+        '`chmod +x hello.txt` turns ON execute permission (`x`), so `./hello.txt` runs.',
+        'Renaming to `run_me.banana` keeps the `x` permission and content intact—Unix relies on permissions & content, not the filename extension!'
+      ],
+      solution: 'New files lack `x` permission by default; `chmod +x` enables execution regardless of filename extension.',
+      sanityCheck: 'Always verify with `ls -l` to see if `x` appears in `-rwxr-xr-x`.'
+    },
+    practiceProblems: [
+      {
+        tier: 'Basic Concept',
+        prompt: 'Convert `-rwxr-x---` to numeric `chmod` format and `chmod 644` to symbolic format.',
+        hint: 'Add 4 (r) + 2 (w) + 1 (x) per triplet.',
+        steps: ['rwx = 4+2+1 = 7; r-x = 4+0+1 = 5; --- = 0 → `750`.', '6 = 4+2 (rw-); 4 = r--; 4 = r-- → `-rw-r--r--`.'],
+        solution: '`-rwxr-x---` = `750`; `644` = `-rw-r--r--`.',
+        sanityCheck: 'Each digit must be between 0 and 7.'
+      },
+      {
+        tier: 'Standard Exam Problem',
+        prompt: 'Suppose `PATH=""` (empty) in your shell. What happens if you type `ls` vs `/bin/ls`?',
+        hint: 'How does the shell resolve bare command names vs explicit paths?',
+        steps: ['Typing `ls` asks the shell to search directories listed in `$PATH` left to right.', 'With `PATH=""`, there are zero directories to search → `ls: command not found`.', 'Typing `/bin/ls` gives the exact filesystem location directly, bypassing `$PATH` → works!'],
+        solution: '`ls` fails with `command not found`, while `/bin/ls` executes normally.',
+        sanityCheck: '`which ls` shows which `$PATH` directory provides `ls`.'
+      },
+      {
+        tier: 'Multi-Concept / Tricky',
+        prompt: 'In Python, how does the `os` module tie into filesystem & environment concepts (`PATH`, directories, permissions)?',
+        hint: 'Think `os.getcwd()`, `os.listdir()`, `os.environ["PATH"]`, `os.chmod()`.',
+        steps: ['Python’s built-in `os` module wraps OS system calls.', '`os.getcwd()` mirrors `pwd`; `os.listdir()` mirrors `ls`; `os.mkdir()` mirrors `mkdir`.', '`os.environ.get("PATH")` reads the shell’s `PATH` variable, and `os.chmod(path, 0o755)` sets permissions programmatically.'],
+        solution: 'Python’s `os` module gives scripts programmatic access to the OS filesystem tree, environment variables (`PATH`), and file permissions.',
+        sanityCheck: 'Notice `0o755` in Python uses octal base-8 prefix `0o`, matching Unix 3-bit triplets.'
+      }
+    ],
+    traps: [
+      'Thinking file extensions like `.txt` or `.sh` decide whether a Unix file can execute — permissions (`x`) + content decide!',
+      'Using decimal instead of summing `r=4, w=2, x=1` (e.g. `r-x` is 5, NOT 6).',
+      'Confusing `chmod` (changes permissions) with `chown` (transfers user ownership).'
+    ],
+    cram: {
+      intuition: 'Unix treats everything (files, dirs, commands, `/dev` devices) as files under `/`, guarded by `rwx` bits and found via `PATH`.',
+      keyRules: [
+        'Permissions: `r=4, w=2, x=1` for Owner, Group, Others (`644` default, `755` script, `600` secret).',
+        '`chmod` changes permissions; `chown` changes owner; `ls -l` inspects.',
+        '`PATH` is colon-separated search list; `which <cmd>` finds exact executable path.'
+      ],
+      limits: 'New files never have `x` bit set by default; empty `PATH` breaks bare commands unless full path (`/bin/ls`) is given.',
+      checklist: ['Convert rwx ↔ 3-digit octal', 'Know chmod vs chown', 'Trace PATH lookup & which', 'Know Python os module role']
+    }
   }
 ];
