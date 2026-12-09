@@ -762,6 +762,131 @@
         ctx.fillText('Who recommends you > how many.', rx + 14, 190);
         return `Backprop: Helper A takes ${(shareA * 100).toFixed(0)}% blame. PageRank Round ${st.round}: ${st.round === 1 ? 'C=3, D=1' : 'D=3, C=1'}.`;
       }
+    },
+
+    L18: {
+      title: 'Static vs Contextual Embeddings & Self-Attention Weights',
+      sliders: [
+        { key: 'ctxWord', label: 'Sentence Context', min: 0, max: 1, step: 1, val: 1, labels: ['"river bank"', '"deposited in bank"'] },
+        { key: 'adj', label: 'Trophy Sentence', min: 0, max: 1, step: 1, val: 0, labels: ['"...too big"', '"...too small"'] }
+      ],
+      draw(canvas, st) {
+        const { ctx, w, h, c } = setupCanvas(canvas, 250);
+        // 2D Semantic map on left
+        const mw = Math.min(240, w * 0.42);
+        roundBox(ctx, 20, 26, mw, 190, 10, c.panel, c.grid);
+        ctx.fillStyle = c.ink;
+        ctx.font = '700 11px sans-serif';
+        ctx.fillText('Contextual Embedding Shift', 32, 46);
+
+        const bankX = st.ctxWord === 0 ? 78 : 195;
+        const bankY = st.ctxWord === 0 ? 92 : 168;
+        ctx.fillStyle = c.blue; ctx.beginPath(); ctx.arc(65, 80, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = c.muted; ctx.font = '11px monospace'; ctx.fillText('river', 74, 84);
+        ctx.fillStyle = c.green; ctx.beginPath(); ctx.arc(185, 175, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = c.muted; ctx.fillText('money', 194, 179);
+
+        ctx.fillStyle = c.accent;
+        ctx.beginPath(); ctx.arc(bankX, bankY, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = c.accent; ctx.font = '700 11px monospace'; ctx.fillText('bank*', bankX + 10, bankY + 4);
+
+        // Self-attention bars on right
+        const rx = mw + 36;
+        const rw = w - rx - 20;
+        roundBox(ctx, rx, 26, rw, 190, 10, c.panel, c.blue);
+        ctx.fillStyle = c.blue;
+        ctx.font = '700 12px sans-serif';
+        ctx.fillText('Self-Attention Score for "it"', rx + 14, 48);
+        const wTrophy = st.adj === 0 ? 0.65 : 0.12;
+        const wSuit = st.adj === 0 ? 0.12 : 0.65;
+        const wAdj = 0.23;
+        [['trophy', wTrophy], ['suitcase', wSuit], [st.adj === 0 ? 'big' : 'small', wAdj]].forEach(([tok, val], idx) => {
+          const y = 70 + idx * 42;
+          ctx.fillStyle = c.ink; ctx.font = '12px monospace'; ctx.fillText(tok, rx + 14, y + 15);
+          ctx.fillStyle = c.bg; ctx.fillRect(rx + 85, y, rw - 140, 20);
+          ctx.fillStyle = val > 0.5 ? c.accent : c.blue;
+          ctx.fillRect(rx + 85, y, (rw - 140) * val, 20);
+          ctx.fillStyle = c.ink; ctx.fillText(`${Math.round(val * 100)}%`, rx + rw - 46, y + 15);
+        });
+        return `Context moves "bank" near ${st.ctxWord === 0 ? 'river' : 'money'}. "it" attends mainly to "${st.adj === 0 ? 'trophy' : 'suitcase'}".`;
+      }
+    },
+
+    L19: {
+      title: 'Model Scale vs Data (Overfitting) & 70B Inference Memory',
+      sliders: [
+        { key: 'paramsB', label: 'Parameters (B)', min: 1, max: 175, step: 1, val: 70 },
+        { key: 'dataRatio', label: 'Data Coverage %', min: 10, max: 100, step: 10, val: 80 }
+      ],
+      draw(canvas, st) {
+        const { ctx, w, h, c } = setupCanvas(canvas, 240);
+        const vramGB = st.paramsB * 2; // FP16 ~2 bytes/param (70B -> ~140 GB)
+        const memGap = Math.max(0, (100 - st.dataRatio) * 0.45);
+        const trainAcc = Math.min(99, 72 + st.paramsB * 0.15);
+        const testAcc = Math.max(40, trainAcc - memGap - 4);
+
+        ctx.fillStyle = c.ink;
+        ctx.font = '700 13px monospace';
+        ctx.fillText(`Model: ${st.paramsB}B params  →  Fast GPU Memory needed ≈ ${vramGB} GB (FP16)`, 20, 34);
+
+        roundBox(ctx, 20, 56, w - 40, 74, 10, c.panel, st.dataRatio < 45 ? c.accent : c.green);
+        ctx.fillStyle = c.ink;
+        ctx.font = '600 12px monospace';
+        ctx.fillText(`Training Score: ${trainAcc.toFixed(1)}%   |   Unseen Test Score: ${testAcc.toFixed(1)}%`, 34, 86);
+        ctx.fillStyle = st.dataRatio < 45 ? c.accent : c.green;
+        ctx.fillText(st.dataRatio < 45 ? 'WARNING: Too little data for model size → Overfitting (Memorising)!' : 'Healthy generalization: enough data to fill parameter capacity.', 34, 112);
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px sans-serif';
+        ctx.fillText('Pre-training = self-supervised next-token prediction. SFT + RLHF = helpful & safe behaviour.', 20, 174);
+        ctx.fillText('Inference freezes parameters; training updates parameters.', 20, 198);
+        return `${st.paramsB}B model needs ~${vramGB} GB VRAM. Train=${trainAcc.toFixed(1)}% vs Test=${testAcc.toFixed(1)}%.`;
+      }
+    },
+
+    L20: {
+      title: 'Loss Optimisation, Perplexity & Temperature Sampling Lab',
+      sliders: [
+        { key: 'temp', label: 'Temperature T', min: 0.1, max: 1.8, step: 0.1, val: 0.5 },
+        { key: 'round', label: 'Training Round', min: 1, max: 4, step: 1, val: 4 }
+      ],
+      draw(canvas, st) {
+        const { ctx, w, h, c } = setupCanvas(canvas, 250);
+        // Left: Loss curve over rounds (9, 6, 4, 2 wrong out of 10 from Lecture 20)
+        const losses = [9, 6, 4, 2];
+        const lw = Math.min(240, w * 0.42);
+        roundBox(ctx, 20, 24, lw, 196, 10, c.panel, c.grid);
+        ctx.fillStyle = c.ink; ctx.font = '700 11px sans-serif';
+        ctx.fillText('Training Loss (Mistakes / 10)', 32, 46);
+        for (let r = 0; r < 4; r++) {
+          const x = 44 + r * ((lw - 60) / 4);
+          const bh = (losses[r] / 10) * 115;
+          ctx.fillStyle = (r + 1) <= st.round ? c.accent : c.grid;
+          ctx.fillRect(x, 185 - bh, 26, bh);
+          ctx.fillStyle = c.ink; ctx.font = '10px monospace';
+          ctx.fillText(`R${r + 1}:${losses[r]}`, x - 2, 202);
+        }
+
+        // Right: Temperature & Perplexity
+        const rx = lw + 36, rw = w - rx - 20;
+        const toks = [['canteen', 2.5], ['hostel', 1.4], ['library', 0.5], ['Goa', 0.1]];
+        const exps = toks.map(([, l]) => Math.exp(l / st.temp));
+        const s = exps.reduce((a, b) => a + b, 0);
+        const probs = exps.map((e) => e / s);
+        const ppl = Math.pow(2, -probs.reduce((a, p) => a + (p > 1e-9 ? p * Math.log2(p) : 0), 0));
+        roundBox(ctx, rx, 24, rw, 196, 10, c.panel, c.blue);
+        ctx.fillStyle = c.blue; ctx.font = '700 12px sans-serif';
+        ctx.fillText(`T=${st.temp.toFixed(1)} | Perplexity=${ppl.toFixed(2)}`, rx + 14, 46);
+        probs.forEach((p, i) => {
+          const y = 66 + i * 36;
+          ctx.fillStyle = c.ink; ctx.font = '11px monospace'; ctx.fillText(toks[i][0], rx + 14, y + 14);
+          ctx.fillStyle = c.bg; ctx.fillRect(rx + 78, y, rw - 135, 18);
+          ctx.fillStyle = i === 0 ? c.accent : c.green;
+          ctx.fillRect(rx + 78, y, (rw - 135) * p, 18);
+          ctx.fillStyle = c.ink; ctx.fillText(`${(p * 100).toFixed(0)}%`, rx + rw - 46, y + 14);
+        });
+        return `Round ${st.round} loss = ${losses[st.round - 1]}/10. Perplexity = ${ppl.toFixed(2)} effective choices (lower = less surprised).`;
+      }
     }
   };
 
