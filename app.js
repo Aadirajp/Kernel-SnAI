@@ -16,6 +16,11 @@
     completed: JSON.parse(localStorage.getItem('sai_completed') || '{}'),
     checklist: JSON.parse(localStorage.getItem('sai_checklist') || '{}'),
     mockScores: JSON.parse(localStorage.getItem('sai_mock_scores') || '{}'),
+    mockAnswers: JSON.parse(localStorage.getItem('sai_mock_answers') || '{}'),
+    mockSubmitted: localStorage.getItem('sai_mock_submitted') === '1',
+    mockAiEval: JSON.parse(localStorage.getItem('sai_mock_ai_eval') || '{}'),
+    mockAiBusy: false,
+    mockShowKeyBox: false,
     mockTimer: { running: false, secondsLeft: 120 * 60, id: null },
     mockRevealAll: false,
     activeLabRedraw: null,
@@ -294,14 +299,167 @@
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   }
 
+  function normalizeMockStr(s) {
+    return String(s ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  function allMockQuestions() {
+    return (MOCK_PAPER?.sections || []).flatMap((sec) => sec.questions || []);
+  }
+
+  function getMockSectionSummary() {
+    const out = { mcq: { got: 0, max: 0 }, fill: { got: 0, max: 0 }, subjective: { got: 0, max: 0 }, attempted: 0, total: 0 };
+    allMockQuestions().forEach((q) => {
+      out.total += 1;
+      const ans = state.mockAnswers[q.num];
+      const hasAns = q.type === 'mcq' ? ans !== undefined && ans !== null && ans !== '' : String(ans ?? '').trim().length > 0;
+      if (hasAns) out.attempted += 1;
+      const sc = parseFloat(state.mockScores[q.num]);
+      const val = Number.isNaN(sc) ? 0 : sc;
+      if (q.type === 'mcq') { out.mcq.max += q.marks; out.mcq.got += val; }
+      else if (q.type === 'fill') { out.fill.max += q.marks; out.fill.got += val; }
+      else { out.subjective.max += q.marks; out.subjective.got += val; }
+    });
+    return out;
+  }
+
+  function autoGradeObjectiveQuestions() {
+    allMockQuestions().forEach((q) => {
+      if (q.type === 'mcq') {
+        const chosen = state.mockAnswers[q.num];
+        state.mockScores[q.num] = chosen === q.answerIndex ? q.marks : 0;
+      } else if (q.type === 'fill') {
+        const typed = normalizeMockStr(state.mockAnswers[q.num]);
+        const accepted = (q.acceptedAnswers || []).map(normalizeMockStr);
+        state.mockScores[q.num] = typed && accepted.includes(typed) ? q.marks : 0;
+      }
+    });
+    localStorage.setItem('sai_mock_scores', JSON.stringify(state.mockScores));
+  }
+
+  async function evaluateMockWithGroq() {
+    const apiKey = (localStorage.getItem('groq_api_key') || '').trim();
+    if (!apiKey) {
+      state.mockShowKeyBox = true;
+      renderMockPaper();
+      const inp = $('#mock-inline-key');
+      if (inp) inp.focus();
+      showToast('Enter your Groq API key to grade your paper with AI.');
+      return;
+    }
+
+    if (!state.mockSubmitted) {
+      autoGradeObjectiveQuestions();
+      state.mockSubmitted = true;
+      localStorage.setItem('sai_mock_submitted', '1');
+      if (state.mockTimer.running) {
+        clearInterval(state.mockTimer.id);
+        state.mockTimer.running = false;
+      }
+    }
+
+    const qs = allMockQuestions();
+    const toGrade = qs.filter((q) => {
+      if (q.type === 'subjective') return true;
+      // Also allow AI semantic check for fill-ups that didn't match exact string when non-empty
+      if (q.type === 'fill') {
+        const typed = String(state.mockAnswers[q.num] ?? '').trim();
+        return typed.length > 0 && (state.mockScores[q.num] || 0) === 0;
+      }
+      return false;
+    });
+
+    if (!toGrade.length) {
+      showToast('All objective answers are already auto-graded!');
+      renderMockPaper();
+      return;
+    }
+
+    state.mockAiBusy = true;
+    renderMockPaper();
+
+    try {
+      const model = localStorage.getItem('groq_tutor_model') || 'qwen/qwen3.8-27b';
+      const isQwen = /qwen/i.test(model);
+      const items = toGrade.map((q) => ({
+        num: q.num,
+        type: q.type,
+        maxMarks: q.marks,
+        question: q.prompt,
+        requiredAnswer: q.answer,
+        studentAnswer: String(state.mockAnswers[q.num] ?? '').trim() || '(No answer written)'
+      }));
+
+      const systemMsg =
+        (isQwen ? '/no_think\n' : '') +
+        'You are a fair, strict engineering university examiner grading "03 System & AI Essentials". ' +
+        'Award partial marks in 0.5 increments between 0 and maxMarks for each item. If studentAnswer is "(No answer written)", award 0. ' +
+        'Return ONLY valid JSON matching {"results":[{"num":"Q21","marksAwarded":2.5,"feedback":"1-2 crisp sentences noting what was right and what was missing."}]}.';
+
+      const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0.2,
+          max_tokens: 1400,
+          messages: [
+            { role: 'system', content: systemMsg },
+            { role: 'user', content: JSON.stringify({ items }) }
+          ]
+        })
+      });
+
+      if (!resp.ok) {
+        const errTxt = await resp.text().catch(() => '');
+        throw new Error(`Groq API ${resp.status}: ${errTxt.slice(0, 180) || resp.statusText}`);
+      }
+
+      const data = await resp.json();
+      let raw = data.choices?.[0]?.message?.content || '';
+      raw = raw.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+      const jsonMatch = raw.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) throw new Error('Model response did not contain valid JSON grading results.');
+      const parsed = JSON.parse(jsonMatch[0]);
+      const results = Array.isArray(parsed.results) ? parsed.results : [];
+
+      const qMap = Object.fromEntries(qs.map((q) => [q.num, q]));
+      results.forEach((r) => {
+        const q = qMap[r.num];
+        if (!q) return;
+        const awarded = Math.max(0, Math.min(q.marks, Math.round((parseFloat(r.marksAwarded) || 0) * 2) / 2));
+        state.mockScores[q.num] = awarded;
+        state.mockAiEval[q.num] = {
+          marksAwarded: awarded,
+          feedback: String(r.feedback || '').trim()
+        };
+      });
+
+      localStorage.setItem('sai_mock_scores', JSON.stringify(state.mockScores));
+      localStorage.setItem('sai_mock_ai_eval', JSON.stringify(state.mockAiEval));
+      showToast('AI checking complete! Review per-question marks and feedback below.');
+    } catch (err) {
+      showToast(`AI Check failed: ${err.message}`);
+    } finally {
+      state.mockAiBusy = false;
+      renderMockPaper();
+    }
+  }
+
   function renderMockPaper() {
     const stage = $('#main-stage');
-    const totalAwarded = Object.values(state.mockScores).reduce((sum, v) => sum + (parseFloat(v) || 0), 0);
+    const summary = getMockSectionSummary();
+    const totalAwarded = summary.mcq.got + summary.fill.got + summary.subjective.got;
+    const answersUnlocked = state.mockSubmitted || state.mockRevealAll;
+    const hasKey = Boolean((localStorage.getItem('groq_api_key') || '').trim());
 
     stage.innerHTML = `
       <div class="module-hero">
         <div class="module-meta">
-          <span class="module-kicker">END-SEMESTER PRACTICE · ${MOCK_PAPER.totalMarks} MARKS</span>
+          <span class="module-kicker">END-SEMESTER PRACTICE · ${MOCK_PAPER.totalMarks} MARKS · ${summary.attempted}/${summary.total} ANSWERED</span>
           <span class="lec-badge">Duration: ${MOCK_PAPER.durationMinutes} min</span>
         </div>
         <h1 class="module-title">${esc(MOCK_PAPER.title)}</h1>
@@ -309,19 +467,51 @@
         <ul style="margin:0;padding-left:1.2rem;font-size:0.86rem;color:var(--ink-muted);">
           ${MOCK_PAPER.instructions.map((ins) => `<li>${fmt(ins)}</li>`).join('')}
         </ul>
+
         <div class="mock-toolbar">
           <div class="mock-timer-box">
             <span id="mock-clock">⏱ ${formatClock(state.mockTimer.secondsLeft)}</span>
             <button type="button" class="reveal-btn" id="mock-timer-toggle">${state.mockTimer.running ? 'Pause' : 'Start Timer'}</button>
             <button type="button" class="reveal-btn" id="mock-timer-reset">Reset</button>
           </div>
-          <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
-            <span class="mastery-dot good" id="mock-total-badge">Self-Score: ${totalAwarded} / ${MOCK_PAPER.totalMarks}</span>
-            <button type="button" class="pill-btn ${state.mockRevealAll ? 'primary' : ''}" id="mock-reveal-all-btn">
-              ${state.mockRevealAll ? 'Hide All Answers' : 'Reveal All Answers'}
+          <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <span class="mastery-dot good" id="mock-total-badge">Score: ${totalAwarded} / ${MOCK_PAPER.totalMarks}</span>
+            <button type="button" class="pill-btn primary" id="mock-submit-top-btn">
+              ${state.mockSubmitted ? 'Re-grade Objective Answers' : 'Submit Whole Paper'}
             </button>
+            <button type="button" class="pill-btn" id="mock-ai-check-btn" ${state.mockAiBusy ? 'disabled' : ''}>
+              ${state.mockAiBusy ? 'Checking with AI...' : '✦ Check My Paper with AI'}
+            </button>
+            <button type="button" class="pill-btn ${state.mockRevealAll ? 'primary' : ''}" id="mock-reveal-all-btn">
+              ${state.mockRevealAll ? 'Hide Key' : 'Reveal Key'}
+            </button>
+            <button type="button" class="pill-btn" id="mock-key-toggle-btn" title="Set or update Groq API key">🔑 ${hasKey ? 'Key Saved' : 'Set API Key'}</button>
+            <button type="button" class="pill-btn" id="mock-reset-paper-btn">Retake Paper</button>
           </div>
         </div>
+
+        ${state.mockShowKeyBox ? `
+          <div class="mock-key-inline">
+            <input type="password" id="mock-inline-key" value="${esc(localStorage.getItem('groq_api_key') || '')}" placeholder="Paste Groq API key (gsk_...) to check subjective answers">
+            <button type="button" class="pill-btn primary" id="mock-save-key-btn">Save Key</button>
+            <a href="https://console.groq.com/keys" target="_blank" rel="noopener" style="font-size:0.8rem;color:var(--accent);font-weight:600;">Get free Groq key ↗</a>
+          </div>
+        ` : ''}
+
+        ${state.mockSubmitted ? `
+          <div class="mock-summary-banner">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+              <strong>Paper Submitted — Required Answers Unlocked</strong>
+              <span style="font-size:0.84rem;color:var(--ink-muted);">MCQs & exact Fill-ups are auto-graded; use <strong>✦ Check My Paper with AI</strong> to grade subjective answers via Groq.</span>
+            </div>
+            <div class="mock-summary-grid">
+              <div class="mock-stat-card"><strong>MCQs (Sec A):</strong> ${summary.mcq.got} / ${summary.mcq.max}</div>
+              <div class="mock-stat-card"><strong>Fill-ups (Sec B):</strong> ${summary.fill.got} / ${summary.fill.max}</div>
+              <div class="mock-stat-card"><strong>Subjective (Sec C+D):</strong> ${summary.subjective.got} / ${summary.subjective.max}</div>
+              <div class="mock-stat-card"><strong>Total Score:</strong> ${totalAwarded} / ${MOCK_PAPER.totalMarks}</div>
+            </div>
+          </div>
+        ` : ''}
       </div>
 
       ${MOCK_PAPER.sections.map((sec) => `
@@ -331,41 +521,114 @@
             <span class="part-tag">${esc(sec.marksNote)}</span>
           </div>
           ${sec.questions.map((q) => {
+            const savedAns = state.mockAnswers[q.num];
             const savedScore = state.mockScores[q.num] ?? '';
+            const aiEval = state.mockAiEval[q.num];
+
+            let statusPill = '';
+            if (state.mockSubmitted) {
+              if (q.type === 'mcq') {
+                const ok = savedAns === q.answerIndex;
+                statusPill = `<span class="mock-status-pill ${ok ? 'correct' : 'wrong'}">${ok ? 'Correct' : 'Incorrect'}</span>`;
+              } else if (q.type === 'fill') {
+                const ok = (parseFloat(state.mockScores[q.num]) || 0) > 0;
+                statusPill = `<span class="mock-status-pill ${ok ? 'correct' : 'wrong'}">${ok ? 'Matched' : 'Review Key'}</span>`;
+              } else {
+                statusPill = aiEval
+                  ? `<span class="mock-status-pill correct">AI Graded: ${aiEval.marksAwarded}/${q.marks}</span>`
+                  : `<span class="mock-status-pill pending">Run AI Check or Self-Score</span>`;
+              }
+            }
+
+            let inputHtml = '';
+            if (q.type === 'mcq') {
+              inputHtml = `
+                <div class="quiz-options">
+                  ${(q.options || []).map((opt, idx) => {
+                    const isSelected = savedAns === idx;
+                    let cls = 'quiz-opt';
+                    if (answersUnlocked) {
+                      if (idx === q.answerIndex) cls += ' correct';
+                      else if (isSelected) cls += ' wrong';
+                    } else if (isSelected) {
+                      cls += ' selected';
+                    }
+                    return `<button type="button" class="${cls}" data-mcq-q="${q.num}" data-opt-idx="${idx}" ${state.mockSubmitted ? 'disabled' : ''}><strong>${String.fromCharCode(65 + idx)}.</strong> ${fmt(opt)}</button>`;
+                  }).join('')}
+                </div>
+              `;
+            } else if (q.type === 'fill') {
+              let fillCls = 'mock-fill-input';
+              if (state.mockSubmitted) {
+                fillCls += (parseFloat(state.mockScores[q.num]) || 0) > 0 ? ' correct' : ' wrong';
+              }
+              inputHtml = `
+                <input type="text" class="${fillCls}" data-fill-q="${q.num}" value="${esc(savedAns || '')}" placeholder="Type your fill-in-the-blank answer..." ${state.mockSubmitted ? 'readonly' : ''}>
+              `;
+            } else {
+              inputHtml = `
+                <textarea class="mock-textarea" data-subj-q="${q.num}" placeholder="Type your structured answer here (${q.marks} marks)..." ${state.mockSubmitted ? 'readonly' : ''}>${esc(savedAns || '')}</textarea>
+              `;
+            }
+
             return `
               <div class="problem-card" data-mq="${q.num}">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.4rem;">
                   <span>
                     <strong style="color:var(--accent);font-family:var(--font-mono);">${esc(q.num)}</strong>
                     <span class="topic-tag" style="margin-left:0.35rem;">${esc(q.topic)}</span>
+                    ${statusPill}
                   </span>
                   <span style="display:inline-flex;align-items:center;gap:0.4rem;font-size:0.8rem;">
-                    <strong>[${q.marks} Marks]</strong>
+                    <strong>[${q.marks} ${q.marks === 1 ? 'Mark' : 'Marks'}]</strong>
                     <label style="color:var(--ink-muted);">Score:</label>
                     <input type="number" min="0" max="${q.marks}" step="0.5" class="score-input" data-score-q="${q.num}" value="${esc(savedScore)}" placeholder="0">
                   </span>
                 </div>
-                <div style="font-size:0.94rem;margin-bottom:0.5rem;">${fmt(q.prompt)}</div>
-                <div class="reveal-actions" style="margin-bottom:0.4rem;">
-                  <button type="button" class="reveal-btn" data-toggle-q="${q.num}">Show Answer / Step-by-Step Solution (All Parts)</button>
+                <div style="font-size:0.94rem;margin-bottom:0.45rem;">${fmt(q.prompt)}</div>
+                ${inputHtml}
+                <div class="reveal-panel ${answersUnlocked ? 'open' : ''}" data-mock-ans="${q.num}">
+                  <strong>Required Answer:</strong> ${fmt(q.answer)}
                 </div>
-                ${q.subparts.map((sp, spIdx) => `
-                  <div class="subpart-box">
-                    <div class="subpart-head">
-                      <div style="font-size:0.88rem;font-weight:650;">${fmt(sp.label)}</div>
-                      <button type="button" class="reveal-btn" data-toggle-sp="${q.num}-${spIdx}">Show Answer / Step-by-Step Solution</button>
-                    </div>
-                    <div class="reveal-panel ${state.mockRevealAll ? 'open' : ''}" data-sp-ans="${q.num}-${spIdx}">
-                      <strong>Step-by-Step Solution:</strong> ${fmt(sp.answer)}
-                    </div>
+                ${aiEval ? `
+                  <div class="mock-ai-feedback">
+                    <strong>✦ AI Examiner (${aiEval.marksAwarded}/${q.marks}M):</strong> ${fmt(aiEval.feedback)}
                   </div>
-                `).join('')}
+                ` : ''}
               </div>
             `;
           }).join('')}
         </article>
       `).join('')}
+
+      <div class="mock-submit-bar">
+        <div>
+          <strong>Finished writing?</strong>
+          <div style="font-size:0.84rem;color:var(--ink-muted);">Submit to reveal every required answer and auto-grade Sections A & B, then run AI Check for Sections C & D.</div>
+        </div>
+        <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
+          <button type="button" class="pill-btn primary" id="mock-submit-bottom-btn">
+            ${state.mockSubmitted ? 'Update Objective Grading' : 'Submit Whole Paper'}
+          </button>
+          <button type="button" class="pill-btn" id="mock-ai-bottom-btn" ${state.mockAiBusy ? 'disabled' : ''}>
+            ${state.mockAiBusy ? 'Checking with AI...' : '✦ Check My Paper with AI'}
+          </button>
+        </div>
+      </div>
     `;
+
+    function submitPaper() {
+      autoGradeObjectiveQuestions();
+      state.mockSubmitted = true;
+      localStorage.setItem('sai_mock_submitted', '1');
+      if (state.mockTimer.running) {
+        clearInterval(state.mockTimer.id);
+        state.mockTimer.running = false;
+      }
+      renderMockPaper();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Whole paper submitted! Required answers unlocked.');
+    }
 
     // Timer controls
     $('#mock-timer-toggle', stage).addEventListener('click', () => {
@@ -382,7 +645,7 @@
           } else {
             clearInterval(state.mockTimer.id);
             state.mockTimer.running = false;
-            showToast('Time is up! Review your answers.');
+            showToast('Time is up! Submit your paper to review answers.');
           }
         }, 1000);
       }
@@ -396,37 +659,82 @@
       renderMockPaper();
     });
 
-    // Confirmation-gated Reveal All Answers toggle
+    $('#mock-submit-top-btn', stage).addEventListener('click', submitPaper);
+    $('#mock-submit-bottom-btn', stage).addEventListener('click', submitPaper);
+    $('#mock-ai-check-btn', stage).addEventListener('click', evaluateMockWithGroq);
+    $('#mock-ai-bottom-btn', stage).addEventListener('click', evaluateMockWithGroq);
+
+    $('#mock-key-toggle-btn', stage).addEventListener('click', () => {
+      state.mockShowKeyBox = !state.mockShowKeyBox;
+      renderMockPaper();
+    });
+
+    const saveKeyBtn = $('#mock-save-key-btn', stage);
+    if (saveKeyBtn) {
+      saveKeyBtn.addEventListener('click', () => {
+        const val = ($('#mock-inline-key', stage)?.value || '').trim();
+        if (val) {
+          localStorage.setItem('groq_api_key', val);
+          state.mockShowKeyBox = false;
+          showToast('Groq API key saved locally!');
+          if (state.tutor && state.tutor.keyInput) state.tutor.keyInput.value = val;
+        } else {
+          localStorage.removeItem('groq_api_key');
+          showToast('Groq API key cleared.');
+        }
+        renderMockPaper();
+      });
+    }
+
+    // Confirmation-gated Reveal Key toggle (for peeking without formal submission)
     $('#mock-reveal-all-btn', stage).addEventListener('click', () => {
       if (!state.mockRevealAll) {
-        const ok = window.confirm('Reveal ALL 50-mark Mock Exam solutions at once? (Attempt questions first for best exam prep!)');
+        const ok = window.confirm('Reveal ALL required answers without submitting first?');
         if (!ok) return;
       }
       state.mockRevealAll = !state.mockRevealAll;
       renderMockPaper();
     });
 
-    // Per-subpart reveal
-    $$('[data-toggle-sp]', stage).forEach((btn) => {
+    // Reset / Retake Paper
+    $('#mock-reset-paper-btn', stage).addEventListener('click', () => {
+      const ok = window.confirm('Clear all typed answers, scores, and AI feedback to retake the 50-mark paper?');
+      if (!ok) return;
+      state.mockAnswers = {};
+      state.mockSubmitted = false;
+      state.mockScores = {};
+      state.mockAiEval = {};
+      state.mockRevealAll = false;
+      localStorage.removeItem('sai_mock_answers');
+      localStorage.removeItem('sai_mock_submitted');
+      localStorage.removeItem('sai_mock_scores');
+      localStorage.removeItem('sai_mock_ai_eval');
+      renderMockPaper();
+      showToast('Mock exam reset for a fresh attempt.');
+    });
+
+    // MCQ option selection
+    $$('[data-mcq-q]', stage).forEach((btn) => {
       btn.addEventListener('click', () => {
-        const panel = $(`[data-sp-ans="${btn.dataset.toggleSp}"]`, stage);
-        panel.classList.toggle('open');
-        btn.textContent = panel.classList.contains('open') ? 'Hide Answer' : 'Show Answer / Step-by-Step Solution';
+        if (state.mockSubmitted) return;
+        const qn = btn.dataset.mcqQ;
+        const idx = parseInt(btn.dataset.optIdx, 10);
+        state.mockAnswers[qn] = idx;
+        localStorage.setItem('sai_mock_answers', JSON.stringify(state.mockAnswers));
+        renderMockPaper();
       });
     });
 
-    // Per-question reveal all subparts
-    $$('[data-toggle-q]', stage).forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const card = $(`[data-mq="${btn.dataset.toggleQ}"]`, stage);
-        const panels = $$('[data-sp-ans]', card);
-        const anyClosed = panels.some((p) => !p.classList.contains('open'));
-        panels.forEach((p) => p.classList.toggle('open', anyClosed));
-        btn.textContent = anyClosed ? 'Hide All Parts' : 'Show Answer / Step-by-Step Solution (All Parts)';
+    // Fill-in-the-blank & Subjective live save
+    $$('[data-fill-q], [data-subj-q]', stage).forEach((el) => {
+      el.addEventListener('input', () => {
+        const qn = el.dataset.fillQ || el.dataset.subjQ;
+        state.mockAnswers[qn] = el.value;
+        localStorage.setItem('sai_mock_answers', JSON.stringify(state.mockAnswers));
       });
     });
 
-    // Self-score inputs
+    // Self-score manual override inputs
     $$('[data-score-q]', stage).forEach((inp) => {
       inp.addEventListener('input', () => {
         const qn = inp.dataset.scoreQ;
@@ -435,8 +743,9 @@
         if (Number.isNaN(val)) delete state.mockScores[qn];
         else state.mockScores[qn] = Math.max(0, Math.min(max, val));
         localStorage.setItem('sai_mock_scores', JSON.stringify(state.mockScores));
-        const tot = Object.values(state.mockScores).reduce((s, v) => s + (parseFloat(v) || 0), 0);
-        $('#mock-total-badge').textContent = `Self-Score: ${tot} / ${MOCK_PAPER.totalMarks}`;
+        const s = getMockSectionSummary();
+        const tot = s.mcq.got + s.fill.got + s.subjective.got;
+        $('#mock-total-badge').textContent = `Score: ${tot} / ${MOCK_PAPER.totalMarks}`;
       });
     });
   }
