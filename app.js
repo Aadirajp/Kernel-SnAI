@@ -4,25 +4,49 @@
   const QUIZ_BANK = window.SAI_QUIZ_BANK || [];
   const MOCK_PAPER = window.SAI_MOCK_PAPER || null;
 
+  function loadJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function saveJson(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (_) {}
+  }
+
   const state = {
-    view: 'home', // 'home' | 'module' | 'mock'
-    activeModuleId: MODULES[0]?.id || 'L02',
-    lessonMode: 'guided', // 'guided' | 'cram'
-    chapterQuizView: 'interactive', // 'interactive' | 'all'
+    view: localStorage.getItem('sai_view') || 'home', // 'home' | 'module' | 'mock'
+    activeModuleId: localStorage.getItem('sai_active_module') || MODULES[0]?.id || 'L02',
+    lessonMode: localStorage.getItem('sai_lesson_mode') || 'guided', // 'guided' | 'cram'
+    chapterQuizView: localStorage.getItem('sai_chapter_quiz_view') || 'interactive', // 'interactive' | 'all'
     theme: localStorage.getItem('sai_theme') || 'cream',
     font: localStorage.getItem('sai_font') || 'sans',
     scale: localStorage.getItem('sai_scale') || 'standard',
-    progress: JSON.parse(localStorage.getItem('sai_progress') || '{}'),
-    completed: JSON.parse(localStorage.getItem('sai_completed') || '{}'),
-    checklist: JSON.parse(localStorage.getItem('sai_checklist') || '{}'),
-    mockScores: JSON.parse(localStorage.getItem('sai_mock_scores') || '{}'),
-    mockAnswers: JSON.parse(localStorage.getItem('sai_mock_answers') || '{}'),
+    progress: loadJson('sai_progress', {}),
+    completed: loadJson('sai_completed', {}),
+    checklist: loadJson('sai_checklist', {}),
+    chapterAnswers: loadJson('sai_chapter_answers', {}), // qId -> chosen option text
+    mockScores: loadJson('sai_mock_scores', {}),
+    mockAnswers: loadJson('sai_mock_answers', {}),
     mockSubmitted: localStorage.getItem('sai_mock_submitted') === '1',
-    mockAiEval: JSON.parse(localStorage.getItem('sai_mock_ai_eval') || '{}'),
+    mockAiEval: loadJson('sai_mock_ai_eval', {}),
     mockAiBusy: false,
     mockShowKeyBox: false,
-    mockTimer: { running: false, secondsLeft: 120 * 60, id: null },
-    mockRevealAll: false,
+    mockTimer: {
+      running: false,
+      secondsLeft: (() => {
+        const saved = parseInt(localStorage.getItem('sai_mock_timer_left') || '', 10);
+        const def = (MOCK_PAPER?.durationMinutes || 120) * 60;
+        return Number.isFinite(saved) && saved >= 0 ? saved : def;
+      })(),
+      id: null
+    },
+    mockRevealAll: localStorage.getItem('sai_mock_reveal_all') === '1',
     activeLabRedraw: null,
     heroCanvas: null,
     heroWidget: null,
@@ -105,28 +129,45 @@
   }
 
   // ==================== VIEW ROUTING ====================
-  function showHome() {
+  function persistViewState() {
+    localStorage.setItem('sai_view', state.view);
+    localStorage.setItem('sai_active_module', state.activeModuleId);
+    const targetHash = state.view === 'mock' ? '#mock' : state.view === 'module' ? `#${state.activeModuleId}` : '#home';
+    if (window.location.hash !== targetHash) {
+      history.replaceState(null, '', targetHash);
+    }
+  }
+
+  function showHome(scrollTop = true) {
     state.view = 'home';
+    persistViewState();
     $('#home-view').classList.remove('hidden');
     $('#workspace-view').classList.remove('active');
     $('#sidebar').classList.remove('open');
     renderRoadmap();
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (scrollTop) {
+      localStorage.setItem('sai_scroll_pos', '0');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
     if (state.heroWidget) state.heroWidget.redraw();
     if (state.tutor) state.tutor.updateContext();
   }
 
-  function openModule(moduleId) {
+  function openModule(moduleId, scrollTop = true) {
     const mod = MODULES.find((m) => m.id === moduleId) || MODULES[0];
     if (!mod) return;
     state.view = 'module';
     state.activeModuleId = mod.id;
+    persistViewState();
     $('#home-view').classList.add('hidden');
     $('#workspace-view').classList.add('active');
     $('#sidebar').classList.remove('open');
     renderSidebar($('#sidebar-search').value);
     renderModuleStage(mod);
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (scrollTop) {
+      localStorage.setItem('sai_scroll_pos', '0');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
     if (state.tutor) state.tutor.updateContext();
   }
 
@@ -280,16 +321,20 @@
   }
 
   // ==================== 50-MARK MOCK EXAM PAPER VIEW ====================
-  function openMockPaper() {
+  function openMockPaper(scrollTop = true) {
     if (!MOCK_PAPER) return;
     state.view = 'mock';
     state.activeLabRedraw = null;
+    persistViewState();
     $('#home-view').classList.add('hidden');
     $('#workspace-view').classList.add('active');
     $('#sidebar').classList.remove('open');
     renderSidebar($('#sidebar-search').value);
     renderMockPaper();
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (scrollTop) {
+      localStorage.setItem('sai_scroll_pos', '0');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
     if (state.tutor) state.tutor.updateContext();
   }
 
@@ -640,16 +685,19 @@
       if (state.mockTimer.running) {
         clearInterval(state.mockTimer.id);
         state.mockTimer.running = false;
+        localStorage.setItem('sai_mock_timer_left', String(state.mockTimer.secondsLeft));
       } else {
         state.mockTimer.running = true;
         state.mockTimer.id = setInterval(() => {
           if (state.mockTimer.secondsLeft > 0) {
             state.mockTimer.secondsLeft -= 1;
+            localStorage.setItem('sai_mock_timer_left', String(state.mockTimer.secondsLeft));
             const clk = $('#mock-clock');
             if (clk) clk.textContent = `⏱ ${formatClock(state.mockTimer.secondsLeft)}`;
           } else {
             clearInterval(state.mockTimer.id);
             state.mockTimer.running = false;
+            localStorage.setItem('sai_mock_timer_left', '0');
             showToast('Time is up! Submit your paper to review answers.');
           }
         }, 1000);
@@ -661,6 +709,7 @@
       clearInterval(state.mockTimer.id);
       state.mockTimer.running = false;
       state.mockTimer.secondsLeft = MOCK_PAPER.durationMinutes * 60;
+      localStorage.setItem('sai_mock_timer_left', String(state.mockTimer.secondsLeft));
       renderMockPaper();
     });
 
@@ -698,6 +747,7 @@
         if (!ok) return;
       }
       state.mockRevealAll = !state.mockRevealAll;
+      localStorage.setItem('sai_mock_reveal_all', state.mockRevealAll ? '1' : '0');
       renderMockPaper();
     });
 
@@ -710,10 +760,13 @@
       state.mockScores = {};
       state.mockAiEval = {};
       state.mockRevealAll = false;
+      state.mockTimer.secondsLeft = MOCK_PAPER.durationMinutes * 60;
       localStorage.removeItem('sai_mock_answers');
       localStorage.removeItem('sai_mock_submitted');
       localStorage.removeItem('sai_mock_scores');
       localStorage.removeItem('sai_mock_ai_eval');
+      localStorage.removeItem('sai_mock_reveal_all');
+      localStorage.removeItem('sai_mock_timer_left');
       renderMockPaper();
       showToast('Mock exam reset for a fresh attempt.');
     });
@@ -805,6 +858,7 @@
     $$('[data-lmode]', stage).forEach((b) => {
       b.addEventListener('click', () => {
         state.lessonMode = b.dataset.lmode;
+        localStorage.setItem('sai_lesson_mode', state.lessonMode);
         renderModuleStage(mod);
       });
     });
@@ -970,6 +1024,7 @@
     $$('[data-qview]', container).forEach((b) => {
       b.addEventListener('click', () => {
         state.chapterQuizView = b.dataset.qview;
+        localStorage.setItem('sai_chapter_quiz_view', state.chapterQuizView);
         $$('[data-qview]', container).forEach((x) => x.classList.toggle('active', x.dataset.qview === state.chapterQuizView));
         renderChapterQuiz($('#chapter-quiz-mount', container), mod.id);
       });
@@ -1054,6 +1109,7 @@
     }
 
     const prepared = raw.map(prepareQuestion);
+    const hasSavedAny = prepared.some((q) => state.chapterAnswers[q.id] !== undefined);
     mount.innerHTML = prepared.map((q, idx) => `
       <div class="quiz-q-card" data-cq="${q.id}">
         <div style="display:flex;justify-content:space-between;gap:0.5rem;">
@@ -1065,38 +1121,71 @@
         </div>
         <div class="quiz-expl" style="display:none;"></div>
       </div>
-    `).join('');
+    `).join('') + (hasSavedAny ? `<div style="display:flex;justify-content:flex-end;margin-top:0.5rem;"><button type="button" class="reveal-btn" id="reset-ch-quiz-btn">↻ Reset Chapter Check</button></div>` : '');
+
+    function applyChapterAnswer(q, card, chosen, recordStats) {
+      if (card.dataset.answered) return;
+      card.dataset.answered = '1';
+      const opts = $$('.quiz-opt', card);
+      const expl = $('.quiz-expl', card);
+      const ok = chosen === q.correctIdx;
+      opts.forEach((b, idx) => {
+        b.disabled = true;
+        if (idx === q.correctIdx) b.classList.add('correct');
+        else if (idx === chosen) b.classList.add('wrong');
+      });
+      expl.style.display = 'block';
+      expl.innerHTML = `
+        <strong style="color:${ok ? 'var(--green)' : 'var(--red)'};">${ok ? '✓ Correct!' : '✕ Incorrect'}</strong>
+        <div style="margin-top:0.25rem;"><strong>Rule:</strong> <code>${esc(q.rule)}</code></div>
+        <div style="margin-top:0.25rem;">${fmt(q.explanation)}</div>
+        <div style="margin-top:0.2rem;color:var(--ink-muted);"><em>Sanity check: ${fmt(q.sanityCheck)}</em></div>
+      `;
+      if (recordStats) {
+        state.chapterAnswers[q.id] = q.shuffledOptions[chosen];
+        saveJson('sai_chapter_answers', state.chapterAnswers);
+        saveProgress(moduleId, ok);
+        const answeredInCard = $$('[data-answered="1"]', mount).length;
+        if (answeredInCard === prepared.length && !state.completed[moduleId]) {
+          toggleModuleComplete(moduleId, true);
+        }
+        if (!$('#reset-ch-quiz-btn', mount)) {
+          const wrap = document.createElement('div');
+          wrap.style.cssText = 'display:flex;justify-content:flex-end;margin-top:0.5rem;';
+          wrap.innerHTML = '<button type="button" class="reveal-btn" id="reset-ch-quiz-btn">↻ Reset Chapter Check</button>';
+          mount.appendChild(wrap);
+          wrap.firstElementChild.addEventListener('click', () => {
+            prepared.forEach((pq) => delete state.chapterAnswers[pq.id]);
+            saveJson('sai_chapter_answers', state.chapterAnswers);
+            renderChapterQuiz(mount, moduleId);
+          });
+        }
+      }
+    }
 
     prepared.forEach((q) => {
       const card = $(`[data-cq="${q.id}"]`, mount);
-      const opts = $$('.quiz-opt', card);
-      const expl = $('.quiz-expl', card);
-      opts.forEach((btn) => {
+      const savedText = state.chapterAnswers[q.id];
+      if (savedText !== undefined) {
+        const savedIdx = q.shuffledOptions.indexOf(savedText);
+        if (savedIdx !== -1) applyChapterAnswer(q, card, savedIdx, false);
+      }
+      $$('.quiz-opt', card).forEach((btn) => {
         btn.addEventListener('click', () => {
-          if (card.dataset.answered) return;
-          card.dataset.answered = '1';
           const chosen = parseInt(btn.dataset.oi, 10);
-          const ok = chosen === q.correctIdx;
-          opts.forEach((b, idx) => {
-            b.disabled = true;
-            if (idx === q.correctIdx) b.classList.add('correct');
-            else if (idx === chosen) b.classList.add('wrong');
-          });
-          expl.style.display = 'block';
-          expl.innerHTML = `
-            <strong style="color:${ok ? 'var(--green)' : 'var(--red)'};">${ok ? '✓ Correct!' : '✕ Incorrect'}</strong>
-            <div style="margin-top:0.25rem;"><strong>Rule:</strong> <code>${esc(q.rule)}</code></div>
-            <div style="margin-top:0.25rem;">${fmt(q.explanation)}</div>
-            <div style="margin-top:0.2rem;color:var(--ink-muted);"><em>Sanity check: ${fmt(q.sanityCheck)}</em></div>
-          `;
-          saveProgress(moduleId, ok);
-          const answeredInCard = $$('[data-answered="1"]', mount).length;
-          if (answeredInCard === prepared.length && !state.completed[moduleId]) {
-            toggleModuleComplete(moduleId, true);
-          }
+          applyChapterAnswer(q, card, chosen, true);
         });
       });
     });
+
+    const resetBtn = $('#reset-ch-quiz-btn', mount);
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        prepared.forEach((q) => delete state.chapterAnswers[q.id]);
+        saveJson('sai_chapter_answers', state.chapterAnswers);
+        renderChapterQuiz(mount, moduleId);
+      });
+    }
   }
 
   function renderCramSheet(container, mod) {
@@ -1319,9 +1408,39 @@
     });
   }
 
+  function saveQuizSession() {
+    if (!state.quizSession) {
+      localStorage.removeItem('sai_quiz_session');
+      return;
+    }
+    const { cfg, questions, answers, submitted, secondsLeft } = state.quizSession;
+    saveJson('sai_quiz_session', { cfg, questions, answers, submitted, secondsLeft });
+  }
+
   function closeQuizModal() {
     if (state.quizSession?.timerId) clearInterval(state.quizSession.timerId);
+    state.quizSession = null;
+    localStorage.removeItem('sai_quiz_session');
     $('#quiz-modal').classList.remove('open');
+  }
+
+  function startQuizTimer() {
+    if (!state.quizSession || state.quizSession.secondsLeft === null || state.quizSession.submitted) return;
+    if (state.quizSession.timerId) clearInterval(state.quizSession.timerId);
+    state.quizSession.timerId = setInterval(() => {
+      if (!state.quizSession || state.quizSession.submitted) return;
+      state.quizSession.secondsLeft -= 1;
+      saveQuizSession();
+      const tel = $('#quiz-timer-readout');
+      if (tel) {
+        const m = Math.floor(state.quizSession.secondsLeft / 60);
+        const s = String(state.quizSession.secondsLeft % 60).padStart(2, '0');
+        tel.textContent = `⏱ ${m}:${s}`;
+      }
+      if (state.quizSession.secondsLeft <= 0) {
+        submitQuizSession();
+      }
+    }, 1000);
   }
 
   function startQuizSession(cfg, customQuestions = null) {
@@ -1349,22 +1468,8 @@
       timerId: null
     };
 
-    if (state.quizSession.secondsLeft !== null) {
-      state.quizSession.timerId = setInterval(() => {
-        if (!state.quizSession || state.quizSession.submitted) return;
-        state.quizSession.secondsLeft -= 1;
-        const tel = $('#quiz-timer-readout');
-        if (tel) {
-          const m = Math.floor(state.quizSession.secondsLeft / 60);
-          const s = String(state.quizSession.secondsLeft % 60).padStart(2, '0');
-          tel.textContent = `⏱ ${m}:${s}`;
-        }
-        if (state.quizSession.secondsLeft <= 0) {
-          submitQuizSession();
-        }
-      }, 1000);
-    }
-
+    saveQuizSession();
+    startQuizTimer();
     renderActiveQuiz();
   }
 
@@ -1428,7 +1533,12 @@
     `;
 
     $('#close-quiz-btn', card).addEventListener('click', closeQuizModal);
-    $('#quiz-back-cfg', card).addEventListener('click', () => renderQuizConfig());
+    $('#quiz-back-cfg', card).addEventListener('click', () => {
+      if (state.quizSession?.timerId) clearInterval(state.quizSession.timerId);
+      state.quizSession = null;
+      localStorage.removeItem('sai_quiz_session');
+      renderQuizConfig();
+    });
 
     sess.questions.forEach((q) => {
       const qEl = $(`[data-aq="${q.id}"]`, card);
@@ -1439,6 +1549,7 @@
           if (sess.cfg.reveal === 'instant') {
             saveProgress(q.moduleId, oi === q.correctIdx);
           }
+          saveQuizSession();
           renderActiveQuiz();
         });
       });
@@ -1460,6 +1571,7 @@
         if (chosen !== undefined) saveProgress(q.moduleId, chosen === q.correctIdx);
       });
     }
+    saveQuizSession();
     renderActiveQuiz();
   }
 
@@ -1541,7 +1653,7 @@
         return {
           lectureLabel: 'Mock Exam (50 Marks)',
           title: MOCK_PAPER.title,
-          topics: ['Full Syllabus L02–L22', 'Section A (20M)', 'Section B (16M)', 'Section C (14M)'],
+          topics: ['Full Syllabus L02–L22', '10 MCQs (10M)', '10 Fill-ups (10M)', '5 Short (15M)', '3 Long (15M)'],
           formulas: [],
           traps: ['Check bases, chmod octal sums, lazy baseline, p^N, and RAG vs Prompting']
         };
@@ -1551,6 +1663,46 @@
 
     renderHomepage();
     renderSidebar('');
+
+    // Restore exact view & scroll position on reload (hash overrides saved view if explicitly set)
+    const rawHash = window.location.hash.replace('#', '').trim();
+    const savedScroll = parseInt(localStorage.getItem('sai_scroll_pos') || '0', 10) || 0;
+    if (rawHash === 'mock') {
+      openMockPaper(false);
+    } else if (rawHash && rawHash !== 'home' && MODULES.some((m) => m.id === rawHash)) {
+      openModule(rawHash, false);
+    } else if (rawHash === 'home') {
+      showHome(false);
+    } else if (state.view === 'mock' && MOCK_PAPER) {
+      openMockPaper(false);
+    } else if (state.view === 'module') {
+      openModule(state.activeModuleId, false);
+    }
+    if (savedScroll > 0) {
+      requestAnimationFrame(() => window.scrollTo({ top: savedScroll, behavior: 'instant' }));
+    }
+
+    const savedQuiz = loadJson('sai_quiz_session', null);
+    if (savedQuiz && Array.isArray(savedQuiz.questions) && savedQuiz.questions.length) {
+      state.quizSession = { ...savedQuiz, timerId: null };
+      $('#quiz-modal').classList.add('open');
+      startQuizTimer();
+      renderActiveQuiz();
+    }
+
+    let scrollSaveTimer = null;
+    window.addEventListener('scroll', () => {
+      clearTimeout(scrollSaveTimer);
+      scrollSaveTimer = setTimeout(() => {
+        try { localStorage.setItem('sai_scroll_pos', String(Math.round(window.scrollY))); } catch (_) {}
+      }, 150);
+    }, { passive: true });
+    window.addEventListener('beforeunload', () => {
+      try {
+        localStorage.setItem('sai_scroll_pos', String(Math.round(window.scrollY)));
+        localStorage.setItem('sai_mock_timer_left', String(state.mockTimer.secondsLeft));
+      } catch (_) {}
+    });
 
     // Topbar actions
     $('#brand-home-btn').addEventListener('click', showHome);
