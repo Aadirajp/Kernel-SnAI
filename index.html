@@ -51,6 +51,14 @@
       <div class="aa-wrap">
         <button type="button" class="icon-btn" id="aa-btn" aria-label="Reading preferences">Aa</button>
         <div class="aa-popover" id="aa-popover">
+          <div class="aa-group aa-theme-group">
+            <div class="aa-label">Theme</div>
+            <div class="aa-options three">
+              <button type="button" data-set-theme="light">Light</button>
+              <button type="button" data-set-theme="cream" class="active">Cream</button>
+              <button type="button" data-set-theme="dark">Noir</button>
+            </div>
+          </div>
           <div class="aa-group">
             <div class="aa-label">Font Family</div>
             <div class="aa-options">
@@ -131,7 +139,12 @@
 
   <!-- PART 2: MODULE WORKSPACE VIEW -->
   <div id="workspace-view" class="workspace-view">
+    <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
     <aside class="sidebar" id="sidebar">
+      <div class="sidebar-mobile-head">
+        <span>Syllabus Lectures</span>
+        <button type="button" class="icon-btn" id="close-sidebar-btn" aria-label="Close syllabus sidebar">✕</button>
+      </div>
       <input type="search" class="sidebar-search" id="sidebar-search" placeholder="Filter lectures or topics...">
       <div id="sidebar-nav"></div>
     </aside>

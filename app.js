@@ -138,12 +138,17 @@
     }
   }
 
+  function setSidebarOpen(open) {
+    $('#sidebar')?.classList.toggle('open', open);
+    $('#sidebar-backdrop')?.classList.toggle('open', open);
+  }
+
   function showHome(scrollTop = true) {
     state.view = 'home';
     persistViewState();
     $('#home-view').classList.remove('hidden');
     $('#workspace-view').classList.remove('active');
-    $('#sidebar').classList.remove('open');
+    setSidebarOpen(false);
     renderRoadmap();
     if (scrollTop) {
       localStorage.setItem('sai_scroll_pos', '0');
@@ -161,7 +166,7 @@
     persistViewState();
     $('#home-view').classList.add('hidden');
     $('#workspace-view').classList.add('active');
-    $('#sidebar').classList.remove('open');
+    setSidebarOpen(false);
     renderSidebar($('#sidebar-search').value);
     renderModuleStage(mod);
     if (scrollTop) {
@@ -328,7 +333,7 @@
     persistViewState();
     $('#home-view').classList.add('hidden');
     $('#workspace-view').classList.add('active');
-    $('#sidebar').classList.remove('open');
+    setSidebarOpen(false);
     renderSidebar($('#sidebar-search').value);
     renderMockPaper();
     if (scrollTop) {
@@ -1707,9 +1712,15 @@
     // Topbar actions
     $('#brand-home-btn').addEventListener('click', showHome);
     $('#mobile-menu-btn').addEventListener('click', () => {
-      if (state.view === 'home') openModule(state.activeModuleId);
-      else $('#sidebar').classList.toggle('open');
+      if (state.view === 'home') {
+        openModule(state.activeModuleId);
+        setSidebarOpen(true);
+      } else {
+        setSidebarOpen(!$('#sidebar').classList.contains('open'));
+      }
     });
+    $('#sidebar-backdrop')?.addEventListener('click', () => setSidebarOpen(false));
+    $('#close-sidebar-btn')?.addEventListener('click', () => setSidebarOpen(false));
     $('#open-vault-btn').addEventListener('click', openVault);
     $('#hero-vault-btn').addEventListener('click', openVault);
     const heroMockBtn = $('#hero-mock-btn');
