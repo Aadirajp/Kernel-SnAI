@@ -68,7 +68,7 @@
         <div class="tutor-messages" id="tutor-messages">
           <div class="msg bot">
             <strong>Ready to help with S&amp;AI!</strong><br>
-            Ask any doubt from Lectures 2–22. <em>Crisp</em> mode gives exam-ready answers under 100 words; switch to <em>Detailed</em> anytime.
+            Ask any doubt from Lectures 1–21. <em>Crisp</em> mode gives exam-ready answers under 100 words; switch to <em>Detailed</em> anytime.
           </div>
         </div>
         <div class="tutor-quick-row">
@@ -137,7 +137,7 @@
     updateContext() {
       const mod = this.getActiveModule ? this.getActiveModule() : null;
       const lbl = this.drawer.querySelector('#tutor-ctx-label');
-      lbl.textContent = mod ? `Context: ${mod.lectureLabel} — ${mod.title}` : 'Context: Full S&AI Syllabus (L2–L22)';
+      lbl.textContent = mod ? `Context: ${mod.lectureLabel} — ${mod.title}` : 'Context: Full S&AI Syllabus (L1–L20)';
     }
 
     open(prefillQuestion) {
@@ -178,7 +178,7 @@
       const mod = this.getActiveModule ? this.getActiveModule() : null;
       const ctxInfo = mod
         ? `Active Module: ${mod.lectureLabel} — ${mod.title}\nTopics: ${mod.topics.join(', ')}\nKey Rules: ${(mod.formulas || []).map((f) => f.expr).join(' | ')}\nExam Traps: ${(mod.traps || []).join(' | ')}`
-        : 'Course: 03 System & AI Essentials (Lectures 2–22: Computer Systems, OS, CLI, Compilers, Binary/Hex, Git/GitHub, Networks, AI History, 10 Papers, Tokens/Embeddings/Attention, Transformers, Bigrams/Perplexity/Benchmarks, ML/DL/RL, Prompting/RAG/Agents/Harness).';
+        : 'Course: 03 System & AI Essentials (Lectures 1–21: Computer Systems, OS, CLI, Compilers, Binary/Hex, Git/GitHub, Networks, AI History, 10 Papers, Tokens/Embeddings/Attention, Transformers, Bigrams/Perplexity/Benchmarks, ML/DL/RL, Prompting/RAG/Agents/Harness).';
 
       if (this.mode === 'crisp') {
         return `You are Kernel, an S&AI exam tutor. ${ctxInfo}

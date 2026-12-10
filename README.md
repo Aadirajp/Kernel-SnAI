@@ -5,7 +5,7 @@
 # Kernel
 
 **Zero-build, 100% offline-capable interactive learning & exam portal for `03 System & AI Essentials`**  
-*NST Pune / ADYPU School of Engineering · Semester 1 End-Semester Syllabus (Lectures 2–22)*
+*NST Pune / ADYPU School of Engineering · Semester 1 End-Semester Syllabus (Lectures 1–21)*
 
 [![Live Portal](https://img.shields.io/badge/Live_Portal-kernel--snai.vercel.app-1D4ED8?style=for-the-badge&logo=vercel&logoColor=white)](https://kernel-snai.vercel.app)
 [![Syllabus Coverage](https://img.shields.io/badge/Modules-21_Lectures-B8432A?style=for-the-badge)](#syllabus-roadmap)
@@ -21,11 +21,11 @@
 
 ## Why Kernel?
 
-**Kernel** maps every slide, concept, formula, dry-run trace, and exam edge case from Lectures 2–22 into a single fast static site that runs straight from `index.html`, localhost, GitHub Pages, or Vercel with **zero build tools or framework dependencies**.
+**Kernel** maps every slide, concept, formula, dry-run trace, and exam edge case from Lectures 1–21 into a single fast static site that runs straight from `index.html`, localhost, GitHub Pages, or Vercel with **zero build tools or framework dependencies**.
 
 | 21 | 21 | 126 | 50 Marks | 3 Themes | 21 PDFs |
 | :---: | :---: | :---: | :---: | :---: | :---: |
-| Syllabus Modules (`L02–L22`) | HTML5 Canvas Simulators | Offline MCQs (`6` / module) | Interactive Full Exam (`28` Qs) | Warm Cream · Crisp Light · Noir | Printable Chapter Notes |
+| Syllabus Modules (`L01–L20`) | HTML5 Canvas Simulators | Offline MCQs (`6` / module) | Interactive Full Exam (`28` Qs) | Warm Cream · Crisp Light · Noir | Printable Chapter Notes |
 
 ---
 
@@ -69,55 +69,55 @@ Located at the bottom of the syllabus sidebar, the **End-Semester Mock Examinati
 ## Syllabus Roadmap
 
 <details open>
-<summary><strong>Part I — Computer Systems & OS Foundations (L02–L09 · 8 Modules)</strong></summary>
+<summary><strong>Part I — Computer Systems & OS Foundations (L01–L07 · 8 Modules)</strong></summary>
 
 | ID | Lecture Topic | Interactive Canvas Lab |
 | :---: | :--- | :--- |
-| `L02` | Computer Systems | Reprogrammable Computer vs Fixed-Function Machine |
-| `L03` | Computer Hardware and Software | CPU vs GPU Parallelism & Memory Hierarchy |
-| `L04` | Command-Line Interface (CLI) | CLI Command Anatomy & Pipe Simulator |
-| `L05` | Interfaces and Operating System | System Layers & Error Feedback Tracer (CLI / GUI / API / Kernel) |
-| `L06` | Operating System: Processes and Memory | CPU Timeslicing Scheduler & Process Memory Isolation |
-| `L07` | Operating System: Files | Unix `chmod` Permission Bitmask Calculator (`r=4, w=2, x=1`) |
-| `L08` | Computer Software: Compilers and Interpreters | Compiler vs Interpreter vs JIT Execution Latency |
-| `L09` | Number Representation & Data Encoding | 8-Bit Binary ↔ Decimal ↔ Hex & RGB Pixel Lab |
+| `L01` | Computer Systems | Reprogrammable Computer vs Fixed-Function Machine |
+| `L02` | Computer Hardware and Software | CPU vs GPU Parallelism & Memory Hierarchy |
+| `L03` | Command-Line Interface (CLI) | CLI Command Anatomy & Pipe Simulator |
+| `L04` | Interfaces and Operating System | System Layers & Error Feedback Tracer (CLI / GUI / API / Kernel) |
+| `L05` | Operating System: Processes and Memory | CPU Timeslicing Scheduler & Process Memory Isolation |
+| `L06` | Operating System: Files | Unix `chmod` Permission Bitmask Calculator (`r=4, w=2, x=1`) |
+| `L07` | Computer Software: Compilers and Interpreters | Compiler vs Interpreter vs JIT Execution Latency |
+| `L08` | Number Representation & Data Encoding | 8-Bit Binary ↔ Decimal ↔ Hex & RGB Pixel Lab |
 
 </details>
 
 <details open>
-<summary><strong>Part II — Version Control & Computer Networks (L10–L12 · 3 Modules)</strong></summary>
+<summary><strong>Part II — Version Control & Computer Networks (L08–L10 · 3 Modules)</strong></summary>
 
 | ID | Lecture Topic | Interactive Canvas Lab |
 | :---: | :--- | :--- |
-| `L10` | Version Control: Git | Git Three-Area Workflow & Commit Snapshot Chain |
-| `L11` | Version Control: GitHub | GitHub Branch, Push, Pull Request & Merge Flow |
-| `L12` | Computer Networks | Packet Switching, DNS Lookup & Multi-Hop Routing |
+| `L09` | Version Control: Git | Git Three-Area Workflow & Commit Snapshot Chain |
+| `L10` | Version Control: GitHub | GitHub Branch, Push, Pull Request & Merge Flow |
+| `L11` | Computer Networks | Packet Switching, DNS Lookup & Multi-Hop Routing |
 
 </details>
 
 <details open>
-<summary><strong>Part III — Foundations & Research Road to AI (L13–L17 · 5 Modules)</strong></summary>
+<summary><strong>Part III — Foundations & Research Road to AI (L11–L15 · 5 Modules)</strong></summary>
 
 | ID | Lecture Topic | Interactive Canvas Lab |
 | :---: | :--- | :--- |
-| `L13` | Artificial Intelligence: Introduction | Russell & Norvig 2×2 AI Matrix & Hardware Parallelism |
-| `L14` | How AI Actually Works | How AI Actually Works: The Ten-Paper Relay (`1936 → 2020`) |
-| `L15` | Artificial Intelligence: Coding 1.0 and 2.0 | Coding 1.0 (Explicit Rules) vs Coding 2.0 (Learned Patterns) |
-| `L16` | Research Road to AI (Part 1) | Perceptron Boundary, XOR Wall & Lamport Logical Clock |
-| `L17` | Research Road to AI (Part 2) | Backpropagation Blame Flow & PageRank Vote Concentrator |
+| `L12` | Artificial Intelligence: Introduction | Russell & Norvig 2×2 AI Matrix & Hardware Parallelism |
+| `L13` | How AI Actually Works | How AI Actually Works: The Ten-Paper Relay (`1936 → 2020`) |
+| `L14` | Artificial Intelligence: Coding 1.0 and 2.0 | Coding 1.0 (Explicit Rules) vs Coding 2.0 (Learned Patterns) |
+| `L15` | Research Road to AI (Part 1) | Perceptron Boundary, XOR Wall & Lamport Logical Clock |
+| `L16` | Research Road to AI (Part 2) | Backpropagation Blame Flow & PageRank Vote Concentrator |
 
 </details>
 
 <details open>
-<summary><strong>Part IV — Modern LLMs, Evaluation & AI Systems (L18–L22 · 5 Modules)</strong></summary>
+<summary><strong>Part IV — Modern LLMs, Evaluation & AI Systems (L16–L20 · 5 Modules)</strong></summary>
 
 | ID | Lecture Topic | Interactive Canvas Lab |
 | :---: | :--- | :--- |
-| `L18` | Tokens, Embeddings and Attention | Static vs Contextual Embeddings & Self-Attention Weights |
-| `L19` | Transformers and Large Language Models | Model Scale vs Data (Overfitting) & 70B Inference Memory |
-| `L20` | Evaluating Language Models | Loss Optimisation, Perplexity & Temperature Sampling Lab |
-| `L21` | The AI Landscape | Gradient Descent Valley Walk & Concentric AI Map |
-| `L22` | From LLM to Harness (Software 3.0) | RAG Chunk Selection vs Agent Reliability ($p^N$) Simulator |
+| `L17` | Tokens, Embeddings and Attention | Static vs Contextual Embeddings & Self-Attention Weights |
+| `L18` | Transformers and Large Language Models | Model Scale vs Data (Overfitting) & 70B Inference Memory |
+| `L19` | Evaluating Language Models | Loss Optimisation, Perplexity & Temperature Sampling Lab |
+| `L20` | The AI Landscape | Gradient Descent Valley Walk & Concentric AI Map |
+| `L21` | From LLM to Harness (Software 3.0) | RAG Chunk Selection vs Agent Reliability ($p^N$) Simulator |
 
 </details>
 
@@ -133,9 +133,9 @@ Located at the bottom of the syllabus sidebar, the **End-Semester Mock Examinati
 ├── assets/
 │   └── logo.svg                # Adaptive dark/light AI sparkle brand icon & favicon
 ├── data/
-│   ├── modules-part1.js        # Lectures L02–L08 lessons, trace tables, labs metadata & cram sheets
-│   ├── modules-part2.js        # Lectures L09–L15 content
-│   ├── modules-part3.js        # Lectures L16–L22 content
+│   ├── modules-part1.js        # Lectures L01–L06 lessons, trace tables, labs metadata & cram sheets
+│   ├── modules-part2.js        # Lectures L07–L13 content
+│   ├── modules-part3.js        # Lectures L14–L20 content
 │   ├── modules.js              # Aggregates parts into window.SAI_MODULES
 │   ├── quiz-bank.js            # 126 structured MCQs (6 per module across 3 difficulty tiers)
 │   └── mock-paper.js           # 50-mark Mock Exam (10 MCQ + 10 Fill-up + 5 Short + 3 Long Subjective)
@@ -148,7 +148,7 @@ Located at the bottom of the syllabus sidebar, the **End-Semester Mock Examinati
 │   │   └── ModuleLabs.js       # 21 interactive HTML5 Canvas parameter labs
 │   └── tutor/
 │       └── GroqTutor.js        # Streaming Groq AI doubt solver drawer
-└── pdfs/                       # 21 downloadable chapterwise exam notes PDFs (L02–L22)
+└── pdfs/                       # 21 downloadable chapterwise exam notes PDFs (L01–L20)
 ```
 
 ---

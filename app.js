@@ -19,9 +19,44 @@
     } catch (_) {}
   }
 
+  // One-time migration for users who saved progress when modules were numbered L02–L22
+  (function migrateModuleIdsToL01() {
+    try {
+      if (localStorage.getItem('sai_renumbered_l01') === '1') return;
+      const shiftId = (id) => {
+        const m = String(id || '').match(/^L(0[2-9]|1[0-9]|2[0-2])(.*)$/);
+        if (!m) return id;
+        const n = parseInt(m[1], 10) - 1;
+        return 'L' + String(n).padStart(2, '0') + m[2];
+      };
+      ['sai_completed', 'sai_progress', 'sai_checklist', 'sai_chapter_answers'].forEach((k) => {
+        const obj = loadJson(k, null);
+        if (!obj || typeof obj !== 'object') return;
+        if (k !== 'sai_chapter_answers' && 'L01' in obj) return;
+        const shifted = {};
+        Object.entries(obj).forEach(([key, val]) => { shifted[shiftId(key)] = val; });
+        saveJson(k, shifted);
+      });
+      const curMod = localStorage.getItem('sai_active_module');
+      if (curMod) localStorage.setItem('sai_active_module', shiftId(curMod));
+      const qs = loadJson('sai_quiz_session', null);
+      if (qs && Array.isArray(qs.questions)) {
+        qs.questions = qs.questions.map((q) => ({ ...q, id: shiftId(q.id), moduleId: shiftId(q.moduleId) }));
+        if (qs.answers) {
+          const ans = {};
+          Object.entries(qs.answers).forEach(([ak, av]) => { ans[shiftId(ak)] = av; });
+          qs.answers = ans;
+        }
+        if (qs.cfg?.moduleIds) qs.cfg.moduleIds = qs.cfg.moduleIds.map(shiftId);
+        saveJson('sai_quiz_session', qs);
+      }
+      localStorage.setItem('sai_renumbered_l01', '1');
+    } catch (_) {}
+  })();
+
   const state = {
     view: localStorage.getItem('sai_view') || 'home', // 'home' | 'module' | 'mock'
-    activeModuleId: localStorage.getItem('sai_active_module') || MODULES[0]?.id || 'L02',
+    activeModuleId: localStorage.getItem('sai_active_module') || MODULES[0]?.id || 'L01',
     lessonMode: localStorage.getItem('sai_lesson_mode') || 'guided', // 'guided' | 'cram'
     chapterQuizView: localStorage.getItem('sai_chapter_quiz_view') || 'interactive', // 'interactive' | 'all'
     theme: localStorage.getItem('sai_theme') || 'cream',
@@ -179,12 +214,12 @@
   // ==================== HOMEPAGE RENDERING ====================
   function renderHomepage() {
     const pills = [
-      { label: 'Systems & OS (L2–L7)', target: 'L02' },
-      { label: 'Compilers & Binary (L8–L9)', target: 'L08' },
-      { label: 'Git & GitHub (L10–L11)', target: 'L10' },
-      { label: 'Networks (L12)', target: 'L12' },
-      { label: '10 Papers & Coding 2.0 (L13–L17)', target: 'L16' },
-      { label: 'LLMs, Eval & Harness (L18–L22)', target: 'L18' }
+      { label: 'Systems & OS (L1–L6)', target: 'L01' },
+      { label: 'Compilers & Binary (L7–L8)', target: 'L07' },
+      { label: 'Git & GitHub (L08–L09)', target: 'L09' },
+      { label: 'Networks (L11)', target: 'L11' },
+      { label: '10 Papers & Coding 2.0 (L11–L15)', target: 'L15' },
+      { label: 'LLMs, Eval & Harness (L16–L20)', target: 'L17' }
     ];
     $('#subject-pills').innerHTML = pills
       .map((p) => `<button type="button" class="subject-pill" data-jump="${p.target}">${esc(p.label)}</button>`)
@@ -1310,7 +1345,7 @@
         <div class="form-field">
           <label>Scope</label>
           <select id="qb-scope">
-            <option value="all" ${scope === 'all' ? 'selected' : ''}>Full Syllabus / Mixed (L2–L22)</option>
+            <option value="all" ${scope === 'all' ? 'selected' : ''}>Full Syllabus / Mixed (L1–L20)</option>
             <option value="single" ${scope === 'single' ? 'selected' : ''}>Single Chapter</option>
             <option value="multi">Specific Chapters (Pick Below)</option>
           </select>
@@ -1658,7 +1693,7 @@
         return {
           lectureLabel: 'Mock Exam (50 Marks)',
           title: MOCK_PAPER.title,
-          topics: ['Full Syllabus L02–L22', '10 MCQs (10M)', '10 Fill-ups (10M)', '5 Short (15M)', '3 Long (15M)'],
+          topics: ['Full Syllabus L01–L20', '10 MCQs (10M)', '10 Fill-ups (10M)', '5 Short (15M)', '3 Long (15M)'],
           formulas: [],
           traps: ['Check bases, chmod octal sums, lazy baseline, p^N, and RAG vs Prompting']
         };

@@ -1,20 +1,20 @@
 // data/modules-part1.js
-// Syllabus Lectures 2–8 (Part I: Computer Systems, Hardware/Software, CLI, Interfaces, OS & Compilers)
+// Syllabus Lectures 1–7 (Part I: Computer Systems, Hardware/Software, CLI, Interfaces, OS & Compilers)
 window.SAI_MODULES_PART1 = [
   {
-    id: 'L02',
-    lectureLabel: 'Lecture 2',
+    id: 'L01',
+    lectureLabel: 'Lecture 1',
     part: 'Part I',
     partTitle: 'Computer Systems & OS Foundations',
     title: 'Computer Systems',
     topics: ['Input–Process–Output–Store', 'Reprogrammability', 'Embedded, PC, Server, Supercomputer', 'CPU / GPU / TPU', 'History: Babbage, ENIAC, IBM PC, Mac'],
-    pdfLink: './pdfs/L02-Computer-Systems.pdf',
+    pdfLink: './pdfs/L01-Computer-Systems.pdf',
     sourceDeck: '1st - Computer Systems.pdf',
     analogy: 'Think of a computer like a versatile kitchen chef rather than a juice machine. A juicer only crushes oranges (one fixed job). A computer can act as a calculator, camera, medical scanner, or AI tutor simply by swapping the recipe (program) you hand it.',
     deepDive: [
       {
         heading: 'One-Tool-ism & What Truly Defines a Computer',
-        body: 'Lecture 2 opens with **One-Tool-ism**: "Tools don’t just limit your solutions—they limit the problems you can see. To a hammer, a screw isn’t a screw; it’s a nail that won’t behave." From a mobile phone, MRI machine, robotic hand, and server datacenter, they all rely on computers.',
+        body: 'Lecture 1 opens with **One-Tool-ism**: "Tools don’t just limit your solutions—they limit the problems you can see. To a hammer, a screw isn’t a screw; it’s a nail that won’t behave." From a mobile phone, MRI machine, robotic hand, and server datacenter, they all rely on computers.',
         bullets: [
           '**Input → Process → Output → Store:** A computer is an electronic device that takes input, processes it according to stored instructions (a program), produces output, and stores information.',
           '**Juicer vs. Computer:** A juicer takes oranges (input), crushes them (process), and outputs juice—yet it is **not** a computer because it performs one fixed mechanical task and cannot be reprogrammed.',
@@ -100,7 +100,7 @@ window.SAI_MODULES_PART1 = [
       <text x="360" y="148" text-anchor="middle" fill="var(--svg-muted)" font-size="11">One-Tool-ism warning: Don't confuse fixed-purpose machines (juicer) with reprogrammable computers.</text>
     </svg>`,
     traceTable: {
-      caption: 'Computer Scale & Processor Comparison (from Lecture 2)',
+      caption: 'Computer Scale & Processor Comparison (from Lecture 1)',
       headers: ['System Type', 'Primary Purpose', 'Real Example', 'Key Processor Focus'],
       rows: [
         ['Embedded System', 'Small dedicated computer inside a device', 'Roomba, MRI, pacemaker, Tesla ECUs', 'Microcontroller / low-power CPU'],
@@ -164,13 +164,13 @@ window.SAI_MODULES_PART1 = [
     }
   },
   {
-    id: 'L03',
-    lectureLabel: 'Lecture 3',
+    id: 'L02',
+    lectureLabel: 'Lecture 2',
     part: 'Part I',
     partTitle: 'Computer Systems & OS Foundations',
     title: 'Computer Hardware and Software',
     topics: ['Computer Hardware', 'Computer Software', 'Operating System'],
-    pdfLink: './pdfs/L03-Computer-Hardware-and-Software.pdf',
+    pdfLink: './pdfs/L02-Computer-Hardware-and-Software.pdf',
     sourceDeck: '2nd - Computer Hardware and Software.pdf',
     analogy: 'Hardware is the physical kitchen (stove, knives, fridge, counter), Software is the recipe book, and the Operating System is the Head Chef who coordinates which dish gets burner time and counter space without chefs colliding.',
     deepDive: [
@@ -206,7 +206,7 @@ window.SAI_MODULES_PART1 = [
       },
       {
         heading: 'The Operating System: Face of the Machine (Windows vs. macOS vs. Linux vs. Android)',
-        body: 'When you power on a device, you interact with the **Operating System**, never bare CPU/RAM directly. Lecture 3 compares four major OSes and shows Ubuntu Linux running on the same physical laptop:',
+        body: 'When you power on a device, you interact with the **Operating System**, never bare CPU/RAM directly. Lecture 2 compares four major OSes and shows Ubuntu Linux running on the same physical laptop:',
         bullets: [
           '**macOS:** Runs on Apple MacBooks; tightly integrated with Apple hardware; very low learning curve, polished UX, minimal hardware customization.',
           '**GNU/Linux (e.g. Ubuntu):** Open-source OS powering laptops, servers, cloud infrastructure, and supercomputers worldwide; moderate-to-high learning curve, maximum customization and DIY control.',
@@ -319,13 +319,13 @@ window.SAI_MODULES_PART1 = [
     }
   },
   {
-    id: 'L04',
-    lectureLabel: 'Lecture 4',
+    id: 'L03',
+    lectureLabel: 'Lecture 3',
     part: 'Part I',
     partTitle: 'Computer Systems & OS Foundations',
     title: 'Command-Line Interface (CLI)',
     topics: ['Terminal', 'CLI File & Directory Management', 'CLI Package Management', 'CLI Flags, Options & Operators'],
-    pdfLink: './pdfs/L04-Command-Line-Interface-CLI.pdf',
+    pdfLink: './pdfs/L03-Command-Line-Interface-CLI.pdf',
     sourceDeck: '3rd - Command-Line Interface (CLI).pdf',
     analogy: 'A GUI (Finder) is like pointing at items on a restaurant picture menu one by one; the CLI (Terminal) is like speaking fluent shorthand to the chef—one typed line can create 1,000 folders or chain tools together in a blink.',
     deepDive: [
@@ -417,7 +417,7 @@ window.SAI_MODULES_PART1 = [
       <text x="360" y="136" text-anchor="middle" fill="var(--svg-ink)" font-size="11">Package managers: Homebrew (macOS), apt/yum/pacman/flatpak (Linux), Chocolatey (Windows)</text>
     </svg>`,
     traceTable: {
-      caption: 'Essential CLI Commands from Lecture 4',
+      caption: 'Essential CLI Commands from Lecture 3',
       headers: ['Command', 'Meaning', 'Example', 'Effect'],
       rows: [
         ['pwd', 'Print Working Directory', 'pwd', 'Shows exact current path (e.g. /Users/dev/Desktop)'],
@@ -484,13 +484,13 @@ window.SAI_MODULES_PART1 = [
     }
   },
   {
-    id: 'L05',
-    lectureLabel: 'Lecture 5',
+    id: 'L04',
+    lectureLabel: 'Lecture 4',
     part: 'Part I',
     partTitle: 'Computer Systems & OS Foundations',
     title: 'Interfaces and Operating System',
     topics: ['Interfaces', 'Command-Line Interface (CLI)', 'Graphical User Interface (GUI)', 'Application Programming Interface (API)', 'Operating System', 'Operating System Architecture', 'Device Management'],
-    pdfLink: './pdfs/L05-Interfaces-and-Operating-System.pdf',
+    pdfLink: './pdfs/L04-Interfaces-and-Operating-System.pdf',
     sourceDeck: '4th - Interfaces and Operating System.pdf',
     analogy: 'An interface is a "face-to-face" meeting point—like a steering wheel between driver and car, or a restaurant menu between customer and kitchen. You never walk into the kitchen to cook; you order through the menu (API).',
     deepDive: [
@@ -598,7 +598,7 @@ window.SAI_MODULES_PART1 = [
     practiceProblems: [
       {
         tier: 'Basic Concept',
-        prompt: 'What are the 4 traits that make a GUI "good" according to Lecture 5?',
+        prompt: 'What are the 4 traits that make a GUI "good" according to Lecture 4?',
         hint: 'Think complexity, action, feedback, language.',
         steps: ['1. Hides Complexity (shows only what’s needed now).', '2. Makes the Right Action Obvious (clear buttons/hierarchy).', '3. Gives Feedback (loading, success, errors, hover).', '4. Speaks the User’s Language (familiar icons/metaphors).'],
         solution: 'Hides complexity, makes right action obvious, gives visual feedback, and uses real-world metaphors.',
@@ -638,13 +638,13 @@ window.SAI_MODULES_PART1 = [
     }
   },
   {
-    id: 'L06',
-    lectureLabel: 'Lecture 6',
+    id: 'L05',
+    lectureLabel: 'Lecture 5',
     part: 'Part I',
     partTitle: 'Computer Systems & OS Foundations',
     title: 'Operating System: Processes and Memory',
     topics: ['Process Management', 'Memory Management'],
-    pdfLink: './pdfs/L06-Operating-System-Processes-and-Memory.pdf',
+    pdfLink: './pdfs/L05-Operating-System-Processes-and-Memory.pdf',
     sourceDeck: '5th - Operating System - Processes and Memory.pdf',
     analogy: 'A Program on disk is a frozen recipe in a book; a Process is that recipe actively being cooked on the stove with its own prep bowl (RAM). With Timeslicing, one fast chef (CPU) stirs Chrome for 6 ms, VS Code for 6 ms, and Spotify for 6 ms so fast that all dishes seem to cook at once.',
     deepDive: [
@@ -812,13 +812,13 @@ window.SAI_MODULES_PART1 = [
     }
   },
   {
-    id: 'L07',
-    lectureLabel: 'Lecture 7',
+    id: 'L06',
+    lectureLabel: 'Lecture 6',
     part: 'Part I',
     partTitle: 'Computer Systems & OS Foundations',
     title: 'Operating System: Files',
     topics: ['Filesystem Management', 'File Ownership and Permissions', 'PATH, OS Module'],
-    pdfLink: './pdfs/L07-Operating-System-Files.pdf',
+    pdfLink: './pdfs/L06-Operating-System-Files.pdf',
     sourceDeck: '6th - Operating System - Files.pdf',
     analogy: 'A computer without a filesystem is a warehouse with a million unmarked books dumped on the floor. Unix organizes everything into one clean tree starting at root `/`—and even devices, commands, and folders are treated as files with clear lock-and-key badges (`rwx`).',
     deepDive: [
@@ -970,13 +970,13 @@ window.SAI_MODULES_PART1 = [
     }
   },
   {
-    id: 'L08',
-    lectureLabel: 'Lecture 8',
+    id: 'L07',
+    lectureLabel: 'Lecture 7',
     part: 'Part I',
     partTitle: 'Computer Systems & OS Foundations',
     title: 'Computer Software: Compilers and Interpreters',
     topics: ['Compiler', 'Interpreter'],
-    pdfLink: './pdfs/L08-Computer-Software-Compilers-and-Interpreters.pdf',
+    pdfLink: './pdfs/L07-Computer-Software-Compilers-and-Interpreters.pdf',
     sourceDeck: '7th - Computer Software - Compilers and Interpreters.pdf',
     analogy: 'A Compiler is like translating an entire novel into Japanese once, printing the book, and letting readers read it instantly forever. An Interpreter is like hiring a live translator who translates one sentence at a time every single time you re-read the book.',
     deepDive: [
@@ -1059,7 +1059,7 @@ window.SAI_MODULES_PART1 = [
       <text x="593" y="139" text-anchor="middle" fill="var(--svg-ink)" font-size="11">Translates &amp; runs line 1, 2...</text>
     </svg>`,
     traceTable: {
-      caption: 'Compiler vs Interpreter vs JIT (from Lecture 8)',
+      caption: 'Compiler vs Interpreter vs JIT (from Lecture 7)',
       headers: ['Dimension', 'Compiler (C)', 'Interpreter (CPython)', 'JIT (V8 / PyPy)'],
       rows: [
         ['When translated', 'Ahead of time, once', 'On the fly, every run, line by line', 'Interprets first, compiles hot code live'],

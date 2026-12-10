@@ -1,8 +1,8 @@
 // js/hero/InteractiveAiWidget.js
 // Live S&AI Interactive Sandbox Card on the Homepage with 3 syllabus-grounded modes:
-// 1) Perceptron & XOR Boundary (Lecture 16)
-// 2) LLM Temperature & Perplexity (Lecture 20)
-// 3) Agent Reliability p^N (Lecture 22)
+// 1) Perceptron & XOR Boundary (Lecture 15)
+// 2) LLM Temperature & Perplexity (Lecture 19)
+// 3) Agent Reliability p^N (Lecture 21)
 
 (function () {
   class InteractiveAiWidget {
@@ -238,7 +238,7 @@
     }
 
     drawTemp(ctx, w, h, c) {
-      // Base logits from Lecture 20 ("Aaj class ke baad hum chalenge ___")
+      // Base logits from Lecture 19 ("Aaj class ke baad hum chalenge ___")
       const items = [
         { tok: 'canteen', logit: 2.6 },
         { tok: 'hostel',  logit: 1.5 },

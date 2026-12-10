@@ -1,5 +1,5 @@
 // js/labs/ModuleLabs.js
-// Interactive HTML5 Canvas Parameter Visualizers for every one of the 21 S&AI modules (L02–L22).
+// Interactive HTML5 Canvas Parameter Visualizers for every one of the 21 S&AI modules (L01–L20).
 // Every canvas reads CSS theme variables dynamically so Light / Cream / Noir updates instantaneously.
 
 (function () {
@@ -40,7 +40,7 @@
   }
 
   const LAB_CONFIGS = {
-    L02: {
+    L01: {
       title: 'Reprogrammable Computer vs Fixed-Function Machine',
       sliders: [
         { key: 'program', label: 'Loaded Program', min: 0, max: 3, step: 1, val: 0, labels: ['Calculator', 'Camera App', 'Chat App', 'AI Tutor'] },
@@ -85,7 +85,7 @@
       }
     },
 
-    L03: {
+    L02: {
       title: 'CPU vs GPU Parallelism & Memory Hierarchy',
       sliders: [
         { key: 'tasks', label: 'Parallel Pixels/Ops', min: 100, max: 5000, step: 100, val: 2000 },
@@ -134,7 +134,7 @@
       }
     },
 
-    L04: {
+    L03: {
       title: 'CLI Command Anatomy & Pipe Simulator',
       sliders: [
         { key: 'folders', label: 'Folders (mkdir)', min: 1, max: 1000, step: 50, val: 10 },
@@ -176,7 +176,7 @@
       }
     },
 
-    L05: {
+    L04: {
       title: 'System Layers & Error Feedback Tracer (CLI / GUI / API / Kernel)',
       sliders: [
         { key: 'layer', label: 'Layer', min: 0, max: 3, step: 1, val: 2, labels: ['CLI Shell', 'GUI App', 'API', 'OS Kernel'] },
@@ -208,7 +208,7 @@
       }
     },
 
-    L06: {
+    L05: {
       title: 'CPU Timeslicing Scheduler & Process Memory Isolation',
       sliders: [
         { key: 'slice', label: 'Time Slice (ms)', min: 2, max: 20, step: 2, val: 6 },
@@ -256,7 +256,7 @@
       }
     },
 
-    L07: {
+    L06: {
       title: 'Unix chmod Permission Bitmask Calculator (r=4, w=2, x=1)',
       sliders: [
         { key: 'owner', label: 'Owner (u)', min: 0, max: 7, step: 1, val: 7 },
@@ -299,7 +299,7 @@
       }
     },
 
-    L08: {
+    L07: {
       title: 'Compiler vs Interpreter vs JIT Execution Latency',
       sliders: [
         { key: 'runs', label: 'Program Runs', min: 1, max: 50, step: 1, val: 10 },
@@ -340,7 +340,7 @@
       }
     },
 
-    L09: {
+    L08: {
       title: '8-Bit Binary ↔ Decimal ↔ Hex & RGB Pixel Lab',
       sliders: [
         { key: 'val', label: '8-bit Value', min: 0, max: 256, step: 1, val: 25 },
@@ -391,7 +391,7 @@
       }
     },
 
-    L10: {
+    L09: {
       title: 'Git Three-Area Workflow & Commit Snapshot Chain',
       sliders: [
         { key: 'stage', label: 'Workflow Step', min: 0, max: 3, step: 1, val: 2, labels: ['Untracked/Modified', 'git add', 'git commit -m', 'git log'] }
@@ -431,7 +431,7 @@
       }
     },
 
-    L11: {
+    L10: {
       title: 'GitHub Branch, Push, Pull Request & Merge Flow',
       sliders: [
         { key: 'step', label: 'Collaboration Stage', min: 0, max: 3, step: 1, val: 2, labels: ['Local Branch', 'git push origin', 'Open Pull Request', 'Merge & git pull'] }
@@ -489,7 +489,7 @@
       }
     },
 
-    L12: {
+    L11: {
       title: 'Packet Switching, DNS Lookup & Multi-Hop Routing',
       sliders: [
         { key: 'hops', label: 'Router Hops', min: 1, max: 6, step: 1, val: 4 },
@@ -537,7 +537,7 @@
       }
     },
 
-    L13: {
+    L12: {
       title: 'Russell & Norvig 2×2 AI Matrix & Hardware Parallelism',
       sliders: [
         { key: 'quad', label: 'AI Approach', min: 0, max: 3, step: 1, val: 3, labels: ['Thinking Humanly', 'Acting Humanly', 'Thinking Rationally', 'Acting Rationally'] }
@@ -570,7 +570,7 @@
       }
     },
 
-    L14: {
+    L13: {
       title: 'How AI Actually Works: The Ten-Paper Relay (1936 → 2020)',
       sliders: [
         { key: 'idx', label: 'Milestone Paper', min: 1, max: 10, step: 1, val: 9 }
@@ -623,7 +623,7 @@
       }
     },
 
-    L15: {
+    L14: {
       title: 'Coding 1.0 (Explicit Rules) vs Coding 2.0 (Learned Patterns)',
       sliders: [
         { key: 'mode', label: 'Paradigm', min: 0, max: 1, step: 1, val: 1, labels: ['Coding 1.0 (Rules)', 'Coding 2.0 (ML)'] },
@@ -659,7 +659,7 @@
       }
     },
 
-    L16: {
+    L15: {
       title: 'Perceptron Boundary, XOR Wall & Lamport Logical Clock',
       sliders: [
         { key: 'wD', label: 'Dial w_D (Digits)', min: -1, max: 3, step: 0.5, val: 1 },
@@ -715,7 +715,7 @@
       }
     },
 
-    L17: {
+    L16: {
       title: 'Backpropagation Blame Flow & PageRank Vote Concentrator',
       sliders: [
         { key: 'helperA', label: 'Helper A Points', min: 1, max: 6, step: 1, val: 3 },
@@ -764,7 +764,7 @@
       }
     },
 
-    L18: {
+    L17: {
       title: 'Static vs Contextual Embeddings & Self-Attention Weights',
       sliders: [
         { key: 'ctxWord', label: 'Sentence Context', min: 0, max: 1, step: 1, val: 1, labels: ['"river bank"', '"deposited in bank"'] },
@@ -812,7 +812,7 @@
       }
     },
 
-    L19: {
+    L18: {
       title: 'Model Scale vs Data (Overfitting) & 70B Inference Memory',
       sliders: [
         { key: 'paramsB', label: 'Parameters (B)', min: 1, max: 175, step: 1, val: 70 },
@@ -844,7 +844,7 @@
       }
     },
 
-    L20: {
+    L19: {
       title: 'Loss Optimisation, Perplexity & Temperature Sampling Lab',
       sliders: [
         { key: 'temp', label: 'Temperature T', min: 0.1, max: 1.8, step: 0.1, val: 0.5 },
@@ -852,7 +852,7 @@
       ],
       draw(canvas, st) {
         const { ctx, w, h, c } = setupCanvas(canvas, 250);
-        // Left: Loss curve over rounds (9, 6, 4, 2 wrong out of 10 from Lecture 20)
+        // Left: Loss curve over rounds (9, 6, 4, 2 wrong out of 10 from Lecture 19)
         const losses = [9, 6, 4, 2];
         const lw = Math.min(240, w * 0.42);
         roundBox(ctx, 20, 24, lw, 196, 10, c.panel, c.grid);
@@ -889,7 +889,7 @@
       }
     },
 
-    L21: {
+    L20: {
       title: 'Gradient Descent Valley Walk & Concentric AI Map',
       sliders: [
         { key: 'stepSize', label: 'Step Size (η)', min: 0.05, max: 0.95, step: 0.05, val: 0.25 },
@@ -938,7 +938,7 @@
       }
     },
 
-    L22: {
+    L21: {
       title: 'RAG Chunk Selection vs Agent Reliability (p^N) Simulator',
       sliders: [
         { key: 'pStep', label: 'Step Acc (p)', min: 0.70, max: 0.99, step: 0.01, val: 0.90 },

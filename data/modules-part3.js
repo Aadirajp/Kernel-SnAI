@@ -1,14 +1,14 @@
 // data/modules-part3.js
-// Syllabus Lectures 16–22 (Research Road Part 1 & 2, Tokens/Embeddings/Attention, Transformers/LLMs, Evaluation, AI Landscape, Harness)
+// Syllabus Lectures 15–21 (Research Road Part 1 & 2, Tokens/Embeddings/Attention, Transformers/LLMs, Evaluation, AI Landscape, Harness)
 window.SAI_MODULES_PART3 = [
   {
-    id: 'L16',
-    lectureLabel: 'Lecture 16',
+    id: 'L15',
+    lectureLabel: 'Lecture 15',
     part: 'Part III',
     partTitle: 'Foundations & Research Road to AI',
     title: 'Research Road to AI (Part 1)',
     topics: ['Research Paper', 'Research Road to AI', 'Turing: Computer', 'Shannon: Information Theory', 'Rosenblatt: The Perceptron', 'Minsky & Papert: AI Winter', 'Lamport: Time, Clocks and the Ordering of Events'],
-    pdfLink: './pdfs/L16-Research-Road-to-AI-Part-1.pdf',
+    pdfLink: './pdfs/L15-Research-Road-to-AI-Part-1.pdf',
     sourceDeck: 'How AI Actually Works/S&AI Lecture 15 Notes.pdf & Worksheet.pdf',
     analogy: 'Imagine Raju’s pizza shop phone receiving 5,572 text messages: Turing’s machine follows rules on a tape to add 1 order; Shannon measures each pizza choice in yes/no bits; Rosenblatt’s perceptron nudges two weight dials after every spam mistake; Minsky & Papert show one straight line fails the 2-switch staircase light (XOR); and Lamport gives Amit and Bunty logical counters so orders stay ordered without trusting wall watches.',
     deepDive: [
@@ -176,13 +176,13 @@ window.SAI_MODULES_PART3 = [
     }
   },
   {
-    id: 'L17',
-    lectureLabel: 'Lecture 17',
+    id: 'L16',
+    lectureLabel: 'Lecture 16',
     part: 'Part III',
     partTitle: 'Foundations & Research Road to AI',
     title: 'Research Road to AI (Part 2)',
     topics: ['Hinton: Artificial Learning', 'Page & Brin: The Google', 'Hinton: Deep Neural Network', 'Attention Is All You Need', 'Scaling Laws'],
-    pdfLink: './pdfs/L17-Research-Road-to-AI-Part-2.pdf',
+    pdfLink: './pdfs/L16-Research-Road-to-AI-Part-2.pdf',
     sourceDeck: 'How AI Actually Works/Lecture 16/Lecture 16 Notes.pdf & student-worksheet.pdf',
     analogy: 'Six months later, Raju’s shop goes online: Backpropagation shares blame backward through a 3-layer helper team (`share × share`); PageRank counts *who* recommends your pizza shop rather than fake link counts; AlexNet pairs deep layers + 1.2M photos + gaming GPUs to spot burnt crust; Attention lets `"it"` vote on `"pizza"` vs `"box"`; and GPT-3 learns new tasks from two examples in the prompt!',
     deepDive: [
@@ -350,13 +350,13 @@ window.SAI_MODULES_PART3 = [
     }
   },
   {
-    id: 'L18',
-    lectureLabel: 'Lecture 18',
+    id: 'L17',
+    lectureLabel: 'Lecture 17',
     part: 'Part IV',
     partTitle: 'Modern LLMs, Evaluation & AI Systems',
     title: 'Tokens, Embeddings and Attention',
     topics: ['Tokens', 'Embeddings', 'Static and Contextual Embeddings', 'Context Length', 'Vocabulary of AI', 'Embedding Length', 'Attention'],
-    pdfLink: './pdfs/L18-Tokens-Embeddings-and-Attention.pdf',
+    pdfLink: './pdfs/L17-Tokens-Embeddings-and-Attention.pdf',
     sourceDeck: '13th - Tokens, Embeddings and Attention.pdf (Inside the Modern LLM pp. 1–88)',
     analogy: 'An LLM can’t read raw letters like "c-a-t" directly—it breaks text into puzzle pieces (Tokens, like `un | believe | able`), looks up each piece’s GPS pin on a meaning map (Static Embedding), lets every word chat with every other word at once (Self-Attention) to move `"bank"` near `"river"` or `"money"` (Contextual Embedding), and tags seat numbers (Positional Encoding) so `"Dog bites man"` isn’t confused with `"Man bites dog"`.',
     deepDive: [
@@ -511,13 +511,13 @@ window.SAI_MODULES_PART3 = [
     }
   },
   {
-    id: 'L19',
-    lectureLabel: 'Lecture 19',
+    id: 'L18',
+    lectureLabel: 'Lecture 18',
     part: 'Part IV',
     partTitle: 'Modern LLMs, Evaluation & AI Systems',
     title: 'Transformers and Large Language Models',
     topics: ['Transformers', 'Parameters and Weights', 'Pre-Training', 'Base Model', 'Fine-Tuning and RLHF', 'Generative vs Classification AI', 'Zero Shot Prompting', 'Few Shot Prompting', 'Inference', 'Foundational Models', 'LLM and LMM'],
-    pdfLink: './pdfs/L19-Transformers-and-Large-Language-Models.pdf',
+    pdfLink: './pdfs/L18-Transformers-and-Large-Language-Models.pdf',
     sourceDeck: '14th - Transformers and Large Language Models.pdf (Inside the Modern LLM pp. 89–161)',
     analogy: 'Pre-training is like reading the entire internet to build a super-knowledgeable Base Model that only knows how to auto-complete text. Fine-tuning (Instruction Tuning + RLHF) is etiquette & job school—teaching that raw Base Model to answer questions politely, follow instructions, and stay safe.',
     deepDive: [
@@ -598,7 +598,7 @@ window.SAI_MODULES_PART3 = [
       <text x="360" y="148" text-anchor="middle" fill="var(--svg-muted)" font-size="11">Zero-Shot = task instruction only  |  Few-Shot = 2–5 examples in prompt  |  Swiss-Cheese Intelligence = smart yet patchy holes</text>
     </svg>`,
     traceTable: {
-      caption: 'Key LLM Concepts & Distinctions (Lecture 19)',
+      caption: 'Key LLM Concepts & Distinctions (Lecture 18)',
       headers: ['Pair / Concept', 'Left Side', 'Right Side'],
       rows: [
         ['Training vs Inference', 'Updates parameters once on huge data', 'Freezes parameters; runs every chat prompt'],
@@ -663,13 +663,13 @@ window.SAI_MODULES_PART3 = [
     }
   },
   {
-    id: 'L20',
-    lectureLabel: 'Lecture 20',
+    id: 'L19',
+    lectureLabel: 'Lecture 19',
     part: 'Part IV',
     partTitle: 'Modern LLMs, Evaluation & AI Systems',
     title: 'Evaluating Language Models',
     topics: ['Hallucinations', 'Bigram Models', 'Training Optimisation Functions', 'Surprise and Perplexity', 'Creativity and Hallucinations', 'Benchmarks'],
-    pdfLink: './pdfs/L20-Evaluating-Language-Models.pdf',
+    pdfLink: './pdfs/L19-Evaluating-Language-Models.pdf',
     sourceDeck: '15th - Evaluating Language Models.pdf (From Bigrams to Benchmarks)',
     analogy: 'A Bigram model is like the hero of *Ghajini*: it only remembers the very last word (`raha`), so it mixes `"wo canteen jaa raha hoon"` (wrong Hindi!). To judge any language model, Perplexity asks "how many options is it torn between on average?", Temperature controls wildness, and Benchmarks act like standard JEE exams—though leaked or saturated papers mislead!',
     deepDive: [
@@ -764,7 +764,7 @@ window.SAI_MODULES_PART3 = [
       <text x="360" y="139" text-anchor="middle" fill="var(--svg-ink)" font-size="11">Same guessing engine: "Suggest fest name" → Creativity (win)  |  "Who won last year?" → Hallucination (lie)</text>
     </svg>`,
     traceTable: {
-      caption: 'Bigram Count Table from Lecture 20 (4 Hindi Training Sentences)',
+      caption: 'Bigram Count Table from Lecture 19 (4 Hindi Training Sentences)',
       headers: ['Current Word', 'Possible Next Words', 'Generated Behavior'],
       rows: [
         ['START', 'main (2), wo (2)', '50/50 coin toss between `main` and `wo`'],
@@ -796,7 +796,7 @@ window.SAI_MODULES_PART3 = [
       },
       {
         tier: 'Standard Exam Problem',
-        prompt: 'Classify each benchmark failure mode from Lecture 20: (a) Over 16% of MMLU appeared in LLaMA-2’s training set; (b) Everyone scores 90%+ so MMLU can’t separate models; (c) Olympiad gold math model fails to count `"r"`s in `"strawberry"`.',
+        prompt: 'Classify each benchmark failure mode from Lecture 19: (a) Over 16% of MMLU appeared in LLaMA-2’s training set; (b) Everyone scores 90%+ so MMLU can’t separate models; (c) Olympiad gold math model fails to count `"r"`s in `"strawberry"`.',
         hint: 'Saturation, Contamination, Jagged Ability.',
         steps: ['(a) Contamination (exam paper leaked into training set).', '(b) Saturation (everyone clusters near ceiling).', '(c) Jagged Ability (superhuman on hard exams yet fails trivial tasks).'],
         solution: '(a) Contamination, (b) Saturation, (c) Jagged Ability.',
@@ -829,13 +829,13 @@ window.SAI_MODULES_PART3 = [
     }
   },
   {
-    id: 'L21',
-    lectureLabel: 'Lecture 21',
+    id: 'L20',
+    lectureLabel: 'Lecture 20',
     part: 'Part IV',
     partTitle: 'Modern LLMs, Evaluation & AI Systems',
     title: 'The AI Landscape',
     topics: ['Machine Learning', 'Supervised Machine Learning', 'Unsupervised Machine Learning', 'Reinforcement Learning', 'Deep Learning', 'Generative AI', 'Stable Diffusion', 'Model', 'ChatGPT/Claude', 'Agents'],
-    pdfLink: './pdfs/L21-The-AI-Landscape.pdf',
+    pdfLink: './pdfs/L20-The-AI-Landscape.pdf',
     sourceDeck: '16th - The AI Landscape.pdf (Lecture 20· The Whole Map of AI)',
     analogy: 'Picture 5 nested Russian dolls: AI (the whole goal) contains Machine Learning (finds rules from data), which contains Deep Learning (many-layer neural nets), which contains Generative AI (creates new content), which contains LLMs (text loop) & Diffusion models (de-noises static into images like Stable Diffusion). And remember: ChatGPT is a *Product* wrapped around a *Model*, whereas an *Agent* adds tools and an action loop!',
     deepDive: [
@@ -925,7 +925,7 @@ window.SAI_MODULES_PART3 = [
       <text x="408" y="147" fill="var(--svg-ink)" font-size="11"><tspan font-weight="700" fill="var(--svg-accent)">3. AGENT:</tspan> Product + Tools + Action Loop</text>
     </svg>`,
     traceTable: {
-      caption: 'The Four Ways a Machine Learns (Lecture 21)',
+      caption: 'The Four Ways a Machine Learns (Lecture 20)',
       headers: ['Learning Type', 'Feedback / Human Cost', 'Real Example from Course'],
       rows: [
         ['Supervised', 'Correct label on every item (expensive: 14M ImageNet, $14.3B Scale AI)', 'Classification (Gmail spam) & Regression (Swiggy ETA / rickshaw fare)'],
@@ -989,13 +989,13 @@ window.SAI_MODULES_PART3 = [
     }
   },
   {
-    id: 'L22',
-    lectureLabel: 'Lecture 22',
+    id: 'L21',
+    lectureLabel: 'Lecture 21',
     part: 'Part IV',
     partTitle: 'Modern LLMs, Evaluation & AI Systems',
     title: 'From LLM to Harness (Software 3.0)',
     topics: ['Making the Model Answer: Prompting, Context and RAG', 'Making the Model Act: Tools, Agents and MCP', 'Building the Harness'],
-    pdfLink: './pdfs/L22-From-LLM-to-Harness.pdf',
+    pdfLink: './pdfs/L21-From-LLM-to-Harness.pdf',
     sourceDeck: '17th - From LLM to Harness (Software 3.0).pdf',
     analogy: 'An LLM alone is like a brilliant car engine sitting on a garage floor—powerful, yet it stops after emitting one burst of text. The Harness (prompts, RAG library lookup, tools, MCP connectors, verification loops, and guardrails) is the steering wheel, wheels, and brakes that turn the engine into a drivable car (an Agent)!',
     deepDive: [
@@ -1110,7 +1110,7 @@ window.SAI_MODULES_PART3 = [
     practiceProblems: [
       {
         tier: 'Basic Concept',
-        prompt: 'Why does Lecture 22 recommend RAG over (a) retraining the model and (b) pasting all 180 pages of college regulations into the prompt?',
+        prompt: 'Why does Lecture 21 recommend RAG over (a) retraining the model and (b) pasting all 180 pages of college regulations into the prompt?',
         hint: 'Compare cost, memory blurriness, speed, and "lost in the middle".',
         steps: ['Retraining is slow, costly, and still leaves only blurry weight memory.', 'Pasting 180 pages is expensive, slow, and key details get lost in the middle of a giant context.', 'RAG pre-chunks the PDF once and retrieves only the top ~3 exact chunks per question—fast, cheap, and exact.'],
         solution: 'RAG is cheaper and fresher than retraining, and sharper/faster than stuffing all 180 pages into context.',

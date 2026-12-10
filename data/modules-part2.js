@@ -1,14 +1,14 @@
 // data/modules-part2.js
-// Syllabus Lectures 9–15 (Number Systems, Git, GitHub, Networks, AI Intro, How AI Works, Coding 1.0 vs 2.0)
+// Syllabus Lectures 8–14 (Number Systems, Git, GitHub, Networks, AI Intro, How AI Works, Coding 1.0 vs 2.0)
 window.SAI_MODULES_PART2 = [
   {
-    id: 'L09',
-    lectureLabel: 'Lecture 9',
+    id: 'L08',
+    lectureLabel: 'Lecture 8',
     part: 'Part I',
     partTitle: 'Computer Systems & OS Foundations',
     title: 'Number Representation & Data Encoding',
     topics: ['Number Systems', 'Decimal Number System', 'Binary Number System', 'Hexadecimal Number System', 'Number System Conversion'],
-    pdfLink: './pdfs/L09-Number-Representation-and-Data-Encoding.pdf',
+    pdfLink: './pdfs/L08-Number-Representation-and-Data-Encoding.pdf',
     sourceDeck: '8th - Number Representation & Data Encoding.pdf',
     analogy: 'Computers are built from billions of tiny light switches (transistors) that only know ON (1) and OFF (0). Binary is the native language of those switches; Hexadecimal is just a compact shorthand where 4 switches collapse into 1 readable symbol (0–9, A–F).',
     deepDive: [
@@ -89,7 +89,7 @@ window.SAI_MODULES_PART2 = [
       <text x="360" y="138" text-anchor="middle" fill="var(--svg-muted)" font-size="11">All files (text, PNG pixels, audio, code) are stored as bytes; file signatures (magic numbers) identify true format.</text>
     </svg>`,
     traceTable: {
-      caption: 'Decimal → Binary Conversion Trace for 25₁₀ (from Lecture 9)',
+      caption: 'Decimal → Binary Conversion Trace for 25₁₀ (from Lecture 8)',
       headers: ['Division Step', 'Quotient', 'Remainder (Bit)', 'Bit Position'],
       rows: [
         ['25 ÷ 2', '12', '1', 'LSB (2⁰ = 1)'],
@@ -154,13 +154,13 @@ window.SAI_MODULES_PART2 = [
     }
   },
   {
-    id: 'L10',
-    lectureLabel: 'Lecture 10',
+    id: 'L09',
+    lectureLabel: 'Lecture 9',
     part: 'Part II',
     partTitle: 'Version Control & Computer Networks',
     title: 'Version Control: Git',
     topics: ['Repository', 'Git', 'Git Commands'],
-    pdfLink: './pdfs/L10-Version-Control-Git.pdf',
+    pdfLink: './pdfs/L09-Version-Control-Git.pdf',
     sourceDeck: '9th - Version Control - Git.pdf',
     analogy: 'Saving `notes-final.txt`, `notes-final2.txt`, `notes-old.txt` is chaos, and Editor Undo forgets everything once closed. Git is a time machine for your folder: you pick which edits go into the box (`git add`), take a labeled snapshot (`git commit`), and browse the timeline anytime (`git log`).',
     deepDive: [
@@ -307,19 +307,19 @@ window.SAI_MODULES_PART2 = [
     }
   },
   {
-    id: 'L11',
-    lectureLabel: 'Lecture 11',
+    id: 'L10',
+    lectureLabel: 'Lecture 10',
     part: 'Part II',
     partTitle: 'Version Control & Computer Networks',
     title: 'Version Control: GitHub',
     topics: ['GitHub', 'Remote Repository Management', 'GitHub Collaboration', 'GitHub Pull Requests'],
-    pdfLink: './pdfs/L11-Version-Control-GitHub.pdf',
+    pdfLink: './pdfs/L10-Version-Control-GitHub.pdf',
     sourceDeck: '10th - Version Control - GitHub.pdf',
     analogy: 'Local Git is a personal diary locked inside your laptop drawer—if the laptop breaks, it’s gone, and teammates can’t read it. GitHub is the shared cloud headquarters where everyone pushes updates, opens Pull Requests for code review, and stays synced.',
     deepDive: [
       {
         heading: 'Why Local Git Alone Isn’t Enough (The Collaboration & Backup Problem)',
-        body: 'After Lecture 10, your entire Git history sits inside `.git` on **one physical machine—your laptop**. Two real disasters happen without a remote:',
+        body: 'After Lecture 9, your entire Git history sits inside `.git` on **one physical machine—your laptop**. Two real disasters happen without a remote:',
         bullets: [
           '**Single Point of Failure:** If your laptop is lost or damaged, all commits, snapshots, and history are gone with zero recovery.',
           '**Team Sync Chaos:** When Akash edits `payment.js` and Priya edits `login.js`—or both edit `login.js` simultaneously—emailing zips over WhatsApp, Email, USB, or Google Drive collapses into conflicting overwrites. At scale (Amazon with 1,000+ engineers), teams need a **central remote repository**.'
@@ -462,13 +462,13 @@ window.SAI_MODULES_PART2 = [
     }
   },
   {
-    id: 'L12',
-    lectureLabel: 'Lecture 12',
+    id: 'L11',
+    lectureLabel: 'Lecture 11',
     part: 'Part II',
     partTitle: 'Version Control & Computer Networks',
     title: 'Computer Networks',
     topics: ['LAN, MAN, WAN', 'DNS', 'Packet Switching', 'Network Protocols', 'Router', 'Network Tools'],
-    pdfLink: './pdfs/L12-Computer-Networks.pdf',
+    pdfLink: './pdfs/L11-Computer-Networks.pdf',
     sourceDeck: '11th - Computer Networks.pdf',
     analogy: 'Sending a large file across the internet is like mailing an encyclopedia via postcards: you chop it into numbered Packets, put the recipient’s street address (IPv4) + room door (Port 443) using the phonebook (DNS), and Routers pass each postcard hop-by-hop.',
     deepDive: [
@@ -549,7 +549,7 @@ window.SAI_MODULES_PART2 = [
       <text x="360" y="150" text-anchor="middle" fill="var(--svg-muted)" font-size="11">Network tool: ping tests basic reachability (no reply ≠ always down; some servers block ICMP ping).</text>
     </svg>`,
     traceTable: {
-      caption: 'Network Scales & Key Protocols (Lecture 12)',
+      caption: 'Network Scales & Key Protocols (Lecture 11)',
       headers: ['Term / Protocol', 'Full Name / Scope', 'Role in Modern Networking'],
       rows: [
         ['LAN / MAN / WAN', 'Local / Metropolitan / Wide Area', 'Room/building → City/campus → Cross-country/global; Internet connects them all'],
@@ -570,7 +570,7 @@ window.SAI_MODULES_PART2 = [
         'Many production servers intentionally block `ping` requests for security—so no reply does NOT always mean the website is down.'
       ],
       solution: '(a) 45 cables; (b) Not necessarily—servers often block ping requests even while serving HTTPS traffic normally.',
-      sanityCheck: 'Check `N=3`: `3×2/2 = 3` cables (matches Lecture 12 slide 7!).'
+      sanityCheck: 'Check `N=3`: `3×2/2 = 3` cables (matches Lecture 11 slide 7!).'
     },
     practiceProblems: [
       {
@@ -587,7 +587,7 @@ window.SAI_MODULES_PART2 = [
         hint: 'Protocol, Domain, Port, Path; IPv4 octets are 8-bit (`0–255`).',
         steps: ['`https` = Protocol (encrypted web); `github.com` = Domain; `443` = Port; `/newton-school/project` = Path.', 'IPv4 has four 8-bit octets, each strictly `0–255`. `300 > 255`, so `300.10.1.5` is INVALID.'],
         solution: 'Protocol=`https`, Domain=`github.com`, Port=`443`, Path=`/newton-school/project`. `300.10.1.5` is invalid because 300 exceeds 255.',
-        sanityCheck: 'Max 8-bit unsigned integer is 2⁸−1 = 255 (connects back to Lecture 9!).'
+        sanityCheck: 'Max 8-bit unsigned integer is 2⁸−1 = 255 (connects back to Lecture 8!).'
       },
       {
         tier: 'Multi-Concept / Tricky',
@@ -615,13 +615,13 @@ window.SAI_MODULES_PART2 = [
     }
   },
   {
-    id: 'L13',
-    lectureLabel: 'Lecture 13',
+    id: 'L12',
+    lectureLabel: 'Lecture 12',
     part: 'Part III',
     partTitle: 'Foundations & Research Road to AI',
     title: 'Artificial Intelligence: Introduction',
     topics: ['Humans & Rationality', 'Acting & Thinking'],
-    pdfLink: './pdfs/L13-Artificial-Intelligence-Introduction.pdf',
+    pdfLink: './pdfs/L12-Artificial-Intelligence-Introduction.pdf',
     sourceDeck: '12th - Artificial Intelligence - Introduction.pdf',
     analogy: 'You know instantly when a photo shows a cat—yet if forced to write exact Python `if-else` rules checking pixels, every rule has 1,000 exceptions. Alan Turing bypassed the philosophical trap of "Can machines think?" by checking observable behaviour instead.',
     deepDive: [
@@ -706,7 +706,7 @@ window.SAI_MODULES_PART2 = [
       <text x="550" y="147" text-anchor="middle" fill="var(--svg-ink)" font-size="10">Rational Agent: best action for goal</text>
     </svg>`,
     traceTable: {
-      caption: 'AI Milestones & Hardware Shift (Lecture 13)',
+      caption: 'AI Milestones & Hardware Shift (Lecture 12)',
       headers: ['Milestone / Concept', 'Year / Person', 'Core Significance'],
       rows: [
         ['Imitation Game (Turing Test)', '1950 · Alan Turing', 'Replaced "Can machines think?" with observable text conversation test'],
@@ -750,7 +750,7 @@ window.SAI_MODULES_PART2 = [
         hint: 'Speed of 1 processor vs massive parallelism.',
         steps: ['Biological neurons are slow individually, but the brain uses massive parallelism across billions of connections.', 'Traditional CPUs run fast sequential instructions.', 'GPUs were built to compute millions of screen pixels simultaneously—matching the parallel matrix math neural networks require.'],
         solution: 'GPUs supplied massive parallel computation ("millions of slow processors") needed to scale deep neural networks.',
-        sanityCheck: 'Connects directly to Lecture 3 (CPU vs GPU) and Lecture 17 (AlexNet 2012).'
+        sanityCheck: 'Connects directly to Lecture 2 (CPU vs GPU) and Lecture 16 (AlexNet 2012).'
       }
     ],
     traps: [
@@ -770,13 +770,13 @@ window.SAI_MODULES_PART2 = [
     }
   },
   {
-    id: 'L14',
-    lectureLabel: 'Lecture 14',
+    id: 'L13',
+    lectureLabel: 'Lecture 13',
     part: 'Part III',
     partTitle: 'Foundations & Research Road to AI',
     title: 'How AI Actually Works',
     topics: ['Ten Papers', 'Modern LLM'],
-    pdfLink: './pdfs/L14-How-AI-Actually-Works.pdf',
+    pdfLink: './pdfs/L13-How-AI-Actually-Works.pdf',
     sourceDeck: 'How AI Actually Works/ (Ten Papers + Modern LLM overview)',
     analogy: 'Modern AI is not one magic invention—it is a 10-person relay race run from 1936 to 2020. Each runner handed the next runner one missing piece: a general machine, digital bits, weight learning, deep blame-sharing, web text, fast GPUs, attention, and massive scale.',
     deepDive: [
@@ -906,14 +906,14 @@ window.SAI_MODULES_PART2 = [
     }
   },
   {
-    id: 'L15',
-    lectureLabel: 'Lecture 15',
+    id: 'L14',
+    lectureLabel: 'Lecture 14',
     part: 'Part III',
     partTitle: 'Foundations & Research Road to AI',
     title: 'Artificial Intelligence: Coding 1.0 and 2.0',
     topics: ['Coding 1.0', 'Coding 2.0'],
-    pdfLink: './pdfs/L15-Coding-1-and-2.pdf',
-    sourceDeck: 'Syllabus L15 (grounded in Lecture 15/16/21 course materials)',
+    pdfLink: './pdfs/L14-Coding-1-and-2.pdf',
+    sourceDeck: 'Syllabus L14 (grounded in Lecture 15/16/21 course materials)',
     analogy: 'Coding 1.0 is teaching a friend to cook by writing a rigid checklist ("add 2.5g salt, stir 12 times"). Coding 2.0 is letting them taste 1,000 dishes labeled "great" or "too salty" until they develop their own intuition for seasoning.',
     deepDive: [
       {
