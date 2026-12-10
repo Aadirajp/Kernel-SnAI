@@ -392,9 +392,14 @@
 
       const systemMsg =
         (isQwen ? '/no_think\n' : '') +
-        'You are a fair, strict engineering university examiner grading "03 System & AI Essentials". ' +
-        'Award partial marks in 0.5 increments between 0 and maxMarks for each item. If studentAnswer is "(No answer written)", award 0. ' +
-        'Return ONLY valid JSON matching {"results":[{"num":"Q21","marksAwarded":2.5,"feedback":"1-2 crisp sentences noting what was right and what was missing."}]}.';
+        'You are a generous, encouraging, and lenient university grader checking "03 System & AI Essentials". ' +
+        'Grade based on core understanding rather than exact wording or textbook phrasing. ' +
+        'LENIENT RUBRIC: ' +
+        '(1) For subjective questions: if the student captures the core idea even briefly or in informal/plain language, award generous marks (80%-100% of maxMarks). Do NOT penalize minor typos, missing extra examples, or slightly shorter answers. If an answer is partially right or shows relevant reasoning, still award encouraging partial credit (at least 50%-70% of maxMarks). ' +
+        '(2) For fill-in-the-blank items: accept synonyms, equivalent phrasing, or minor spelling mistakes for full marks. ' +
+        '(3) Only award 0 when studentAnswer is "(No answer written)" or completely unrelated/wrong. ' +
+        'Round marksAwarded in 0.5 increments (always rounding up on borderline answers) between 0 and maxMarks. ' +
+        'Return ONLY valid JSON matching {"results":[{"num":"Q21","marksAwarded":3,"feedback":"1-2 encouraging sentences highlighting what they got right and a quick tip if anything minor helps."}]}.';
 
       const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
