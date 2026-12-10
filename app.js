@@ -13,6 +13,7 @@
     font: localStorage.getItem('sai_font') || 'sans',
     scale: localStorage.getItem('sai_scale') || 'standard',
     progress: JSON.parse(localStorage.getItem('sai_progress') || '{}'),
+    completed: JSON.parse(localStorage.getItem('sai_completed') || '{}'),
     checklist: JSON.parse(localStorage.getItem('sai_checklist') || '{}'),
     mockScores: JSON.parse(localStorage.getItem('sai_mock_scores') || '{}'),
     mockTimer: { running: false, secondsLeft: 120 * 60, id: null },
@@ -165,8 +166,11 @@
         <div class="module-grid">
           ${grp.items.map((m) => {
             const acc = getModAccuracy(m.id);
-            const cls = acc === null ? '' : acc >= 70 ? 'good' : 'weak';
-            const txt = acc === null ? 'Not quizzed' : `${acc}% accuracy`;
+            const isDone = Boolean(state.completed[m.id]);
+            const cls = isDone || (acc !== null && acc >= 70) ? 'good' : acc !== null ? 'weak' : '';
+            const txt = isDone
+              ? (acc !== null ? `Done ✓ (${acc}%)` : 'Done ✓')
+              : (acc === null ? 'Remaining' : `${acc}% accuracy`);
             return `
               <button type="button" class="roadmap-card" data-open-mod="${m.id}">
                 <div class="roadmap-card-top">
@@ -187,7 +191,31 @@
     });
   }
 
+  function toggleModuleComplete(moduleId, forceVal = null) {
+    const next = forceVal === null ? !state.completed[moduleId] : Boolean(forceVal);
+    if (next) state.completed[moduleId] = true;
+    else delete state.completed[moduleId];
+    localStorage.setItem('sai_completed', JSON.stringify(state.completed));
+    updateStatsAndNav();
+  }
+
   function updateStatsAndNav() {
+    const totalMods = MODULES.length || 21;
+    const doneCount = MODULES.filter((m) => Boolean(state.completed[m.id])).length;
+    const remCount = totalMods - doneCount;
+    const pct = totalMods ? Math.round((doneCount / totalMods) * 100) : 0;
+
+    const fillEl = $('#prog-fill');
+    const compEl = $('#prog-completed-txt');
+    const remEl = $('#prog-remaining-txt');
+    if (fillEl) fillEl.style.width = `${pct}%`;
+    if (compEl) compEl.innerHTML = `Completed: <strong>${doneCount} / ${totalMods}</strong> (${pct}%)`;
+    if (remEl) {
+      remEl.innerHTML = remCount === 0
+        ? `<strong>All ${totalMods} Done!</strong>`
+        : `Remaining: <strong>${remCount}</strong>`;
+    }
+
     const attempted = MODULES.filter((m) => (state.progress[m.id]?.attempts || 0) > 0);
     const totalAttempts = attempted.reduce((s, m) => s + state.progress[m.id].attempts, 0);
     const totalCorrect = attempted.reduce((s, m) => s + state.progress[m.id].correct, 0);
@@ -196,7 +224,8 @@
     if (statEl) {
       statEl.innerHTML = `<strong>${overall}%</strong> Accuracy (${attempted.length}/21 quizzed)`;
     }
-    if (state.view === 'module') renderSidebar($('#sidebar-search').value);
+    if (state.view === 'module' || state.view === 'mock') renderSidebar($('#sidebar-search').value);
+    else if (state.view === 'home') renderRoadmap();
   }
 
   // ==================== SIDEBAR ====================
@@ -214,12 +243,13 @@
         html += `<div class="sidebar-part">${esc(m.part)} · ${esc(m.partTitle)}</div>`;
       }
       const acc = getModAccuracy(m.id);
-      const statusCls = acc === null ? '' : acc >= 70 ? 'done' : 'weak';
+      const isDone = Boolean(state.completed[m.id]);
+      const statusCls = isDone || (acc !== null && acc >= 70) ? 'done' : acc !== null ? 'weak' : '';
       html += `
         <button type="button" class="nav-item ${state.view === 'module' && m.id === state.activeModuleId ? 'active' : ''}" data-nav-mod="${m.id}">
           <span class="nav-num">${esc(m.id)}</span>
           <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(m.title)}</span>
-          <span class="nav-status ${statusCls}" title="${acc === null ? 'Not quizzed' : acc + '%'}"></span>
+          <span class="nav-status ${statusCls}" title="${isDone ? 'Completed' : acc === null ? 'Remaining' : acc + '%'}"></span>
         </button>
       `;
     });
@@ -434,6 +464,9 @@
             <button type="button" data-lmode="cram" class="${state.lessonMode === 'cram' ? 'active' : ''}">Last 20-Min Cram Sheet</button>
           </div>
           <div class="toolbar-actions">
+            <button type="button" class="pill-btn ${state.completed[mod.id] ? 'primary' : ''}" id="mod-complete-btn">
+              ${state.completed[mod.id] ? '✓ Completed' : 'Mark Completed'}
+            </button>
             <a class="pill-btn" href="${esc(mod.pdfLink)}" target="_blank" rel="noopener">📄 Exam Notes PDF</a>
             <button type="button" class="pill-btn" id="mod-quiz-btn">📝 Chapter Quiz</button>
           </div>
@@ -451,7 +484,7 @@
 
       <div class="module-pager">
         ${prevMod ? `<button type="button" class="pill-btn" data-go-mod="${prevMod.id}">← ${esc(prevMod.lectureLabel)}: ${esc(prevMod.title)}</button>` : '<span></span>'}
-        ${nextMod ? `<button type="button" class="pill-btn primary" data-go-mod="${nextMod.id}">${esc(nextMod.lectureLabel)}: ${esc(nextMod.title)} →</button>` : '<span></span>'}
+        ${nextMod ? `<button type="button" class="pill-btn primary" id="mod-next-complete-btn" data-go-mod="${nextMod.id}">${state.completed[mod.id] ? '' : 'Complete & '}Next: ${esc(nextMod.lectureLabel)} →</button>` : `<button type="button" class="pill-btn primary" id="mod-finish-mock-btn">Complete &amp; Open 50M Mock Exam →</button>`}
       </div>
     `;
 
@@ -466,10 +499,27 @@
       b.addEventListener('click', () => state.tutor.open(b.dataset.ask));
     });
 
+    $('#mod-complete-btn', stage).addEventListener('click', () => {
+      toggleModuleComplete(mod.id);
+      renderModuleStage(mod);
+      showToast(state.completed[mod.id] ? `${mod.lectureLabel} marked completed!` : `${mod.lectureLabel} marked remaining.`);
+    });
     $('#mod-quiz-btn', stage).addEventListener('click', () => openQuizBuilder(mod.id));
     $$('[data-go-mod]', stage).forEach((b) => {
-      b.addEventListener('click', () => openModule(b.dataset.goMod));
+      b.addEventListener('click', () => {
+        if (b.id === 'mod-next-complete-btn' && !state.completed[mod.id]) {
+          toggleModuleComplete(mod.id, true);
+        }
+        openModule(b.dataset.goMod);
+      });
     });
+    const finMock = $('#mod-finish-mock-btn', stage);
+    if (finMock) {
+      finMock.addEventListener('click', () => {
+        if (!state.completed[mod.id]) toggleModuleComplete(mod.id, true);
+        openMockPaper();
+      });
+    }
 
     const body = $('#lesson-body', stage);
     if (state.lessonMode === 'cram') {
@@ -726,6 +776,10 @@
             <div style="margin-top:0.2rem;color:var(--ink-muted);"><em>Sanity check: ${fmt(q.sanityCheck)}</em></div>
           `;
           saveProgress(moduleId, ok);
+          const answeredInCard = $$('[data-answered="1"]', mount).length;
+          if (answeredInCard === prepared.length && !state.completed[moduleId]) {
+            toggleModuleComplete(moduleId, true);
+          }
         });
       });
     });

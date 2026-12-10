@@ -53,6 +53,7 @@
   --radius-md: 14px;
   --radius-lg: 20px;
   --topbar-h: 62px;
+  --progress-h: 34px;
   --sidebar-w: 295px;
 }
 
@@ -350,6 +351,47 @@ button {
   border-color: var(--accent);
   color: var(--accent);
 }
+
+/* Sticky Syllabus Progress Bar */
+.progress-strip {
+  position: sticky;
+  top: var(--topbar-h);
+  z-index: 55;
+  height: var(--progress-h);
+  background: color-mix(in srgb, var(--bg-subtle) 92%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 1.25rem;
+}
+.progress-strip-inner {
+  max-width: 1220px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+.progress-strip-inner strong { color: var(--ink); font-family: var(--font-mono); }
+.prog-track {
+  flex: 1;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.prog-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--green));
+  transition: width 0.28s ease;
+}
+.prog-label, .prog-rem { white-space: nowrap; }
 
 /* ==========================================================================
    HOMEPAGE (ENTRY VIEW)
@@ -664,7 +706,7 @@ button {
    ========================================================================== */
 .workspace-view {
   display: none;
-  min-height: calc(100vh - var(--topbar-h));
+  min-height: calc(100vh - var(--topbar-h) - var(--progress-h));
 }
 .workspace-view.active {
   display: grid;
@@ -673,8 +715,8 @@ button {
 
 .sidebar {
   position: sticky;
-  top: var(--topbar-h);
-  height: calc(100vh - var(--topbar-h));
+  top: calc(var(--topbar-h) + var(--progress-h));
+  height: calc(100vh - var(--topbar-h) - var(--progress-h));
   overflow-y: auto;
   border-right: 1px solid var(--border);
   background: var(--bg-elevated);
@@ -1426,7 +1468,8 @@ button {
   .sidebar {
     position: fixed;
     left: 0;
-    top: var(--topbar-h);
+    top: calc(var(--topbar-h) + var(--progress-h));
+    height: calc(100vh - var(--topbar-h) - var(--progress-h));
     z-index: 75;
     width: min(300px, 85vw);
     transform: translateX(-105%);
